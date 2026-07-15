@@ -3,12 +3,8 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { useStore } from "@/lib/store";
-import {
-  addNewsletterEmail,
-  fmtMoney,
-  markDepositPaid,
-  markPaid,
-} from "@/lib/actions";
+import { fmtMoney, markDepositPaid, markPaid } from "@/lib/actions";
+import NewsletterSignup from "@/components/NewsletterSignup";
 
 const DEMO_CARD = { name: "", number: "4242 4242 4242 4242", exp: "12/28", cvc: "123" };
 
@@ -22,8 +18,6 @@ export default function PayPage() {
   const [card, setCard] = useState({ name: "", number: "", exp: "", cvc: "" });
   const [processing, setProcessing] = useState(false);
   const [paidKind, setPaidKind] = useState(null);
-  const [email, setEmail] = useState("");
-  const [joined, setJoined] = useState(false);
 
   if (!state) return <div className="min-h-screen bg-[#0A0A0A]" />;
   const job = state.jobs.find((j) => j.id === id);
@@ -95,37 +89,7 @@ export default function PayPage() {
 
           {/* newsletter capture */}
           <div className="mt-5 rounded-xl border border-white/10 bg-graphite p-4 text-left">
-            {joined ? (
-              <p className="animate-pop py-1 text-center text-sm font-semibold text-brand-bright">
-                You&rsquo;re on the list ✓. Seasonal tips & priority scheduling, no spam.
-              </p>
-            ) : (
-              <>
-                <p className="text-sm font-semibold">Get seasonal maintenance tips</p>
-                <p className="mb-2.5 text-xs text-slate-500">
-                  Freeze warnings, water heater flush reminders & priority scheduling.
-                </p>
-                <div className="flex gap-2">
-                  <input
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    type="email"
-                    placeholder="you@email.com"
-                    className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-sm outline-none placeholder:text-slate-600 focus:border-brand/60"
-                  />
-                  <button
-                    disabled={!/.+@.+\..+/.test(email)}
-                    onClick={() => {
-                      addNewsletterEmail(email.trim().toLowerCase());
-                      setJoined(true);
-                    }}
-                    className="rounded-xl bg-brand px-4 py-2.5 text-sm font-bold transition hover:bg-brand-bright disabled:opacity-40"
-                  >
-                    Join
-                  </button>
-                </div>
-              </>
-            )}
+            <NewsletterSignup />
           </div>
         </div>
       ) : (
