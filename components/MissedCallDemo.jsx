@@ -19,9 +19,12 @@ export default function MissedCallDemo({ onClose }) {
     if (step === "missed") later(() => setStep("transcript"), 3000);
     if (step === "transcript") {
       if (shown < SARAH_TRANSCRIPT.length) {
-        later(() => setShown((n) => n + 1), shown === 0 ? 900 : 2600);
+        // hold each bubble long enough to read it: base + per-word time
+        const prev = SARAH_TRANSCRIPT[shown - 1];
+        const readMs = prev ? 1600 + prev.body.split(" ").length * 150 : 900;
+        later(() => setShown((n) => n + 1), readMs);
       } else {
-        later(() => setStep("textback"), 2000);
+        later(() => setStep("textback"), 3200);
       }
     }
     if (step === "textback") later(() => setStep("job"), 5500);
