@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import {
-  assignToDanny,
+  SCHEDULE_SLOTS,
+  assignJob,
   fmtMoney,
   jobTotal,
   markDepositPaid,
@@ -10,6 +11,7 @@ import {
   moveJob,
   sendInvoice,
   sendQuote,
+  setSchedule,
 } from "@/lib/actions";
 import { SourceBadge } from "./Board";
 
@@ -49,15 +51,15 @@ function QuoteBuilder({ job }) {
 
   if (job.quote?.status === "approved") {
     return (
-      <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">
-        <p className="text-sm font-semibold text-emerald-400">
+      <div className="rounded-xl border border-brand/30 bg-brand/10 p-3">
+        <p className="text-sm font-semibold text-brand-bright">
           Work authorization signed ✓
         </p>
-        <p className="mt-1 text-xs text-zinc-300">
+        <p className="mt-1 text-xs text-silver">
           Signed by <span className="font-semibold">{job.quote.signedBy}</span> ·{" "}
           {job.quote.signedAt}
         </p>
-        <p className="mt-1 text-sm font-bold text-emerald-400">{fmtMoney(jobTotal(job))}</p>
+        <p className="mt-1 text-sm font-bold text-brand-bright">{fmtMoney(jobTotal(job))}</p>
       </div>
     );
   }
@@ -70,18 +72,18 @@ function QuoteBuilder({ job }) {
             value={li.desc}
             onChange={(e) => setItem(i, { desc: e.target.value })}
             placeholder="Line item (e.g. 50-gal gas water heater, installed)"
-            className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none placeholder:text-zinc-600 focus:border-red-500/50"
+            className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-brand/50"
           />
           <input
             value={li.amount}
             onChange={(e) => setItem(i, { amount: e.target.value.replace(/[^0-9.]/g, "") })}
             placeholder="$"
             inputMode="decimal"
-            className="w-20 rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-right text-sm outline-none placeholder:text-zinc-600 focus:border-red-500/50"
+            className="w-20 rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-right text-sm outline-none placeholder:text-slate-600 focus:border-brand/50"
           />
           <button
             onClick={() => setItems(items.filter((_, k) => k !== i))}
-            className="px-1 text-zinc-600 hover:text-red-400"
+            className="px-1 text-slate-600 hover:text-brand-bright"
             aria-label="Remove line item"
           >
             ✕
@@ -90,7 +92,7 @@ function QuoteBuilder({ job }) {
       ))}
       <button
         onClick={() => setItems([...items, { desc: "", amount: "" }])}
-        className="text-xs font-semibold text-zinc-400 hover:text-white"
+        className="text-xs font-semibold text-slate-400 hover:text-white"
       >
         + Add line item
       </button>
@@ -100,13 +102,13 @@ function QuoteBuilder({ job }) {
           type="checkbox"
           checked={offerAddOn}
           onChange={(e) => setOfferAddOn(e.target.checked)}
-          className="h-4 w-4 accent-red-600"
+          className="h-4 w-4 accent-brand"
         />
-        <span className="flex-1 text-zinc-300">
+        <span className="flex-1 text-silver">
           Offer optional add-on:{" "}
           <span className="font-semibold text-white">{addOn.desc}</span>
         </span>
-        <span className="text-emerald-400">+{fmtMoney(addOn.amount)}</span>
+        <span className="text-brand-bright">+{fmtMoney(addOn.amount)}</span>
       </label>
 
       <label className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 p-2.5 text-sm">
@@ -114,9 +116,9 @@ function QuoteBuilder({ job }) {
           type="checkbox"
           checked={depositOn}
           onChange={(e) => setDepositOn(e.target.checked)}
-          className="h-4 w-4 accent-red-600"
+          className="h-4 w-4 accent-brand"
         />
-        <span className="flex-1 text-zinc-300">Require deposit at approval</span>
+        <span className="flex-1 text-silver">Require deposit at approval</span>
         {depositOn && (
           <span className="flex items-center gap-1">
             <input
@@ -125,8 +127,8 @@ function QuoteBuilder({ job }) {
               inputMode="numeric"
               className="w-12 rounded-md border border-white/10 bg-black/40 px-1.5 py-1 text-right text-sm outline-none"
             />
-            <span className="text-zinc-500">%</span>
-            <span className="ml-1 font-semibold text-amber-400">
+            <span className="text-slate-500">%</span>
+            <span className="ml-1 font-semibold text-silver">
               {fmtMoney(Math.round((subtotal * Number(depositPct || 0)) / 100))}
             </span>
           </span>
@@ -134,20 +136,20 @@ function QuoteBuilder({ job }) {
       </label>
 
       <div className="flex items-center justify-between pt-1">
-        <p className="text-sm text-zinc-400">
-          Quote total: <span className="text-base font-bold text-emerald-400">{fmtMoney(subtotal)}</span>
+        <p className="text-sm text-slate-400">
+          Quote total: <span className="text-base font-bold text-brand-bright">{fmtMoney(subtotal)}</span>
         </p>
         <button
           onClick={send}
           disabled={subtotal <= 0}
-          className="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-red-500 disabled:opacity-40"
+          className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-bright disabled:opacity-40"
         >
           {job.quote?.status === "sent" ? "Re-send quote" : "Text quote to customer"}
         </button>
       </div>
       {job.quote?.status === "sent" && (
-        <p className="text-xs text-amber-400">
-          Quote sent — waiting on customer signature.
+        <p className="text-xs text-silver">
+          Quote sent, waiting on customer signature.
         </p>
       )}
     </div>
@@ -165,22 +167,22 @@ export default function JobDetail({ job, onClose }) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="animate-slide-up max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-white/10 bg-zinc-950 p-4 sm:rounded-2xl"
+        className="animate-slide-up max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-white/10 bg-charcoal p-4 sm:rounded-2xl"
       >
         {/* header */}
         <div className="mb-3 flex items-start justify-between gap-2">
           <div>
             <h2 className="font-display text-2xl font-bold">{job.customer.name}</h2>
-            <p className="text-sm text-zinc-400">
+            <p className="text-sm text-slate-400">
               {job.customer.address} · {job.customer.city}
             </p>
-            <a href={`tel:${job.customer.phone}`} className="text-sm text-red-400">
+            <a href={`tel:${job.customer.phone}`} className="text-sm text-brand-bright">
               {job.customer.phone}
             </a>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-2 text-zinc-500 hover:bg-white/10 hover:text-white"
+            className="rounded-lg p-2 text-slate-500 hover:bg-white/10 hover:text-white"
             aria-label="Close"
           >
             ✕
@@ -190,20 +192,20 @@ export default function JobDetail({ job, onClose }) {
         <div className="mb-3 flex flex-wrap items-center gap-1.5">
           <SourceBadge job={job} />
           {job.urgent && (
-            <span className="rounded-md bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+            <span className="rounded-md bg-brand px-1.5 py-0.5 text-[10px] font-bold text-white">
               URGENT
             </span>
           )}
         </div>
 
-        <div className="mb-3 rounded-xl border border-white/10 bg-zinc-900 p-3">
+        <div className="mb-3 rounded-xl border border-white/10 bg-graphite p-3">
           <p className="text-sm font-semibold">{job.service}</p>
-          <p className="mt-1 text-sm leading-snug text-zinc-400">{job.desc}</p>
+          <p className="mt-1 text-sm leading-snug text-slate-400">{job.desc}</p>
         </div>
 
         {/* status */}
         <div className="mb-3">
-          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Status
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -213,8 +215,8 @@ export default function JobDetail({ job, onClose }) {
                 onClick={() => moveJob(job.id, key)}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                   job.status === key
-                    ? "bg-red-600 text-white"
-                    : "bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-white"
+                    ? "bg-brand text-white"
+                    : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
                 }`}
               >
                 {label}
@@ -225,41 +227,89 @@ export default function JobDetail({ job, onClose }) {
 
         {/* assignment */}
         <div className="mb-3">
-          {job.assignedTo === "danny" ? (
-            <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-zinc-900 p-3 text-sm">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 font-bold">
-                D
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Assigned to
+          </p>
+          <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-graphite p-2">
+            {[
+              [null, "Unassigned"],
+              ["danny", "Danny"],
+              ["colton", "Colton"],
+            ].map(([who, label]) => {
+              const active = (job.assignedTo || null) === who;
+              return (
+                <button
+                  key={label}
+                  onClick={() => assignJob(job.id, who)}
+                  className={`flex-1 rounded-lg px-2.5 py-2 text-xs font-bold transition ${
+                    active
+                      ? who
+                        ? "bg-brand text-white"
+                        : "bg-white/15 text-white"
+                      : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  {who && (
+                    <span className="mr-1.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-white/20 text-[9px]">
+                      {label[0]}
+                    </span>
+                  )}
+                  {label}
+                </button>
+              );
+            })}
+            {job.enroute && (
+              <span className="rounded-md bg-brand px-1.5 py-0.5 text-[10px] font-bold">
+                EN ROUTE
               </span>
-              <span className="text-zinc-300">
-                Assigned to <span className="font-semibold text-white">Danny</span>
+            )}
+          </div>
+          <p className="mt-1 text-[10px] text-slate-600">
+            Assigning or reassigning texts the customer a booking update automatically.
+          </p>
+        </div>
+
+        {/* schedule */}
+        <div className="mb-3">
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Schedule
+            {job.scheduledFor && (
+              <span className="ml-2 normal-case tracking-normal text-brand-bright">
+                📅 {job.scheduledFor}
               </span>
-              {job.enroute && (
-                <span className="ml-auto rounded-md bg-red-600 px-1.5 py-0.5 text-[10px] font-bold">
-                  EN ROUTE
-                </span>
-              )}
-            </div>
-          ) : (
-            <button
-              onClick={() => assignToDanny(job.id)}
-              className="w-full rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-black transition hover:bg-zinc-200"
-            >
-              Assign to Danny → texts booking confirmation
-            </button>
-          )}
+            )}
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {SCHEDULE_SLOTS.map((slot) => (
+              <button
+                key={slot}
+                onClick={() => setSchedule(job.id, slot)}
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                  job.scheduledFor === slot
+                    ? "bg-brand text-white"
+                    : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                {slot}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1 text-[10px] text-slate-600">
+            Picking or changing a window texts the customer automatically.
+          </p>
         </div>
 
         {/* quote */}
         <div className="mb-3">
           <div className="mb-1.5 flex items-center justify-between">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Quote & work authorization
             </p>
             {job.quote?.status === "sent" && (
               <a
                 href={`/quote/${job.id}`}
                 target="_blank"
-                className="text-xs font-semibold text-red-400 hover:text-red-300"
+                className="text-xs font-semibold text-brand-bright hover:text-white"
               >
                 Open customer link ↗
               </a>
@@ -270,50 +320,61 @@ export default function JobDetail({ job, onClose }) {
 
         {/* deposit */}
         {job.depositInvoice && (
-          <div className="mb-3 flex items-center justify-between rounded-xl border border-white/10 bg-zinc-900 p-3 text-sm">
-            <span className="text-zinc-300">
+          <div className="mb-3 flex items-center justify-between rounded-xl border border-white/10 bg-graphite p-3 text-sm">
+            <span className="text-silver">
               Deposit invoice ·{" "}
               <span className="font-bold text-white">{fmtMoney(job.depositInvoice.amount)}</span>
             </span>
             {job.depositInvoice.status === "paid" ? (
-              <span className="font-semibold text-emerald-400">Paid ✓</span>
+              <span className="font-semibold text-brand-bright">Paid ✓</span>
             ) : (
-              <button
-                onClick={() => markDepositPaid(job.id)}
-                className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold hover:bg-emerald-500"
-              >
-                Mark paid (Stripe)
-              </button>
+              <span className="flex items-center gap-2">
+                <a
+                  href={`/pay/${job.id}`}
+                  target="_blank"
+                  className="text-xs font-semibold text-brand-bright hover:text-white"
+                >
+                  Payment link ↗
+                </a>
+                <button
+                  onClick={() => markDepositPaid(job.id)}
+                  className="rounded-lg bg-brand px-3 py-1.5 text-xs font-bold hover:bg-brand-bright"
+                >
+                  Mark paid (Stripe)
+                </button>
+              </span>
             )}
           </div>
         )}
 
         {/* tracking */}
-        {job.enroute && (
-          <a
-            href={`/track/${job.id}`}
-            target="_blank"
-            className="mb-3 block rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm font-semibold text-red-400 hover:bg-red-500/20"
-          >
-            Danny is en route — open live customer tracking ↗
-          </a>
-        )}
+        <a
+          href={`/track/${job.id}`}
+          target="_blank"
+          className={`mb-3 block rounded-xl border p-3 text-sm font-semibold ${
+            job.enroute
+              ? "border-brand/40 bg-brand/10 text-brand-bright hover:bg-brand/20"
+              : "border-white/10 bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
+          }`}
+        >
+          🛻 Track me {job.enroute ? "· Danny is en route now ↗" : "· customer tracking page ↗"}
+        </a>
 
         {/* completion */}
         {job.completion && (
-          <div className="mb-3 rounded-xl border border-white/10 bg-zinc-900 p-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+          <div className="mb-3 rounded-xl border border-white/10 bg-graphite p-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Job completion
             </p>
             <div className="mt-2 flex items-center gap-3">
-              <div className="flex h-14 w-20 items-center justify-center rounded-lg bg-gradient-to-br from-zinc-700 to-zinc-800 text-[10px] text-zinc-400">
+              <div className="flex h-14 w-20 items-center justify-center rounded-lg bg-gradient-to-br from-slate-700 to-slate-800 text-[10px] text-slate-400">
                 IMG_4213
               </div>
               <div className="text-sm">
-                <p className="text-zinc-300">
+                <p className="text-silver">
                   Signed: <span className="font-semibold text-white">{job.completion.signedBy}</span>
                 </p>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-slate-500">
                   &ldquo;Work completed as described&rdquo; · {job.completion.ts}
                 </p>
               </div>
@@ -327,25 +388,34 @@ export default function JobDetail({ job, onClose }) {
             {!job.invoice ? (
               <button
                 onClick={() => sendInvoice(job.id)}
-                className="w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold transition hover:bg-emerald-500"
+                className="w-full rounded-xl bg-brand px-4 py-3 text-sm font-bold transition hover:bg-brand-bright"
               >
-                Send invoice — {fmtMoney(Math.max(0, total - (job.depositInvoice?.status === "paid" ? job.depositInvoice.amount : 0)))}
+                Send invoice · {fmtMoney(Math.max(0, total - (job.depositInvoice?.status === "paid" ? job.depositInvoice.amount : 0)))}
               </button>
             ) : job.invoice.status === "pending" ? (
-              <div className="flex items-center justify-between rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
-                <span className="text-amber-400">
+              <div className="flex items-center justify-between rounded-xl border border-silver/25 bg-silver/10 p-3 text-sm">
+                <span className="text-silver">
                   Invoice sent · <span className="font-bold">{fmtMoney(job.invoice.amount)}</span> · pending
                 </span>
-                <button
-                  onClick={() => markPaid(job.id)}
-                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold hover:bg-emerald-500"
-                >
-                  Mark paid (Stripe)
-                </button>
+                <span className="flex items-center gap-2">
+                  <a
+                    href={`/pay/${job.id}`}
+                    target="_blank"
+                    className="text-xs font-semibold text-brand-bright hover:text-white"
+                  >
+                    Payment link ↗
+                  </a>
+                  <button
+                    onClick={() => markPaid(job.id)}
+                    className="rounded-lg bg-brand px-3 py-1.5 text-xs font-bold hover:bg-brand-bright"
+                  >
+                    Mark paid (Stripe)
+                  </button>
+                </span>
               </div>
             ) : (
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm font-semibold text-emerald-400">
-                Paid {fmtMoney(job.invoice.amount)} ✓ — review request texted automatically
+              <div className="rounded-xl border border-brand/30 bg-brand/10 p-3 text-sm font-semibold text-brand-bright">
+                Paid {fmtMoney(job.invoice.amount)} ✓, review request texted automatically
               </div>
             )}
           </div>
@@ -353,22 +423,22 @@ export default function JobDetail({ job, onClose }) {
 
         {/* messages */}
         <div>
-          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Text thread · {job.customer.phone}
           </p>
-          <div className="space-y-1.5 rounded-xl border border-white/10 bg-zinc-900 p-3">
+          <div className="space-y-1.5 rounded-xl border border-white/10 bg-graphite p-3">
             {(job.messages || []).length === 0 && (
-              <p className="text-xs text-zinc-600">No messages yet.</p>
+              <p className="text-xs text-slate-600">No messages yet.</p>
             )}
             {(job.messages || []).map((m, i) => (
               <div key={i} className={`flex ${m.from === "bronco" ? "justify-end" : "justify-start"}`}>
                 <div
                   className={`max-w-[85%] rounded-2xl px-3 py-1.5 text-xs leading-snug ${
-                    m.from === "bronco" ? "bg-red-600/90 text-white" : "bg-white/10 text-zinc-200"
+                    m.from === "bronco" ? "bg-brand/90 text-white" : "bg-white/10 text-chrome"
                   }`}
                 >
                   {m.body}
-                  <div className={`mt-0.5 text-[9px] ${m.from === "bronco" ? "text-red-200" : "text-zinc-500"}`}>
+                  <div className={`mt-0.5 text-[9px] ${m.from === "bronco" ? "text-white/75" : "text-slate-500"}`}>
                     {m.auto ? "Auto · " : ""}
                     {m.ts}
                   </div>

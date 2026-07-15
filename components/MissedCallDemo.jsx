@@ -15,22 +15,22 @@ export default function MissedCallDemo({ onClose }) {
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   useEffect(() => {
-    if (step === "ring") later(() => setStep("missed"), 3200);
-    if (step === "missed") later(() => setStep("transcript"), 1600);
+    if (step === "ring") later(() => setStep("missed"), 4500);
+    if (step === "missed") later(() => setStep("transcript"), 3000);
     if (step === "transcript") {
       if (shown < SARAH_TRANSCRIPT.length) {
-        later(() => setShown((n) => n + 1), shown === 0 ? 600 : 1500);
+        later(() => setShown((n) => n + 1), shown === 0 ? 900 : 2600);
       } else {
-        later(() => setStep("textback"), 1000);
+        later(() => setStep("textback"), 2000);
       }
     }
-    if (step === "textback") later(() => setStep("job"), 3200);
+    if (step === "textback") later(() => setStep("job"), 5500);
     if (step === "job") {
       if (!created.current) {
         created.current = true;
         createSarahJob();
       }
-      later(() => setStep("notify"), 2400);
+      later(() => setStep("notify"), 4000);
     }
   }, [step, shown]);
 
@@ -38,7 +38,7 @@ export default function MissedCallDemo({ onClose }) {
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
       <div className="w-full max-w-sm">
         {/* skip / close */}
-        <div className="mb-2 flex items-center justify-between text-xs text-zinc-500">
+        <div className="mb-2 flex items-center justify-between text-xs text-slate-500">
           <span className="font-display font-semibold uppercase tracking-widest">
             Live demo · missed call
           </span>
@@ -48,13 +48,13 @@ export default function MissedCallDemo({ onClose }) {
         </div>
 
         {step === "ring" && (
-          <div className="animate-pop rounded-3xl border border-white/10 bg-zinc-900 p-8 text-center shadow-2xl">
-            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-zinc-700 text-3xl font-bold">
+          <div className="animate-pop rounded-3xl border border-white/10 bg-graphite p-8 text-center shadow-2xl">
+            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-slate-700 text-3xl font-bold">
               S
             </div>
             <p className="font-display text-3xl font-bold">Sarah M.</p>
-            <p className="text-sm text-zinc-400">Keller, TX · Mobile</p>
-            <p className="mt-2 text-xs text-zinc-600">
+            <p className="text-sm text-slate-400">Keller, TX · Mobile</p>
+            <p className="mt-2 text-xs text-slate-600">
               Colton&rsquo;s under a house in Saginaw. He can&rsquo;t pick up.
             </p>
             <div className="mt-6 flex justify-center gap-14">
@@ -69,24 +69,24 @@ export default function MissedCallDemo({ onClose }) {
         )}
 
         {step === "missed" && (
-          <div className="animate-pop rounded-3xl border border-red-500/40 bg-zinc-900 p-8 text-center shadow-2xl">
+          <div className="animate-pop rounded-3xl border border-brand/40 bg-graphite p-8 text-center shadow-2xl">
             <p className="text-4xl">📵</p>
-            <p className="mt-2 font-display text-2xl font-bold text-red-500">Missed call · 2:14 PM</p>
-            <p className="mt-1 text-sm text-zinc-400">
+            <p className="mt-2 font-display text-2xl font-bold text-brand-bright">Missed call · 2:14 PM</p>
+            <p className="mt-1 text-sm text-slate-400">
               For most shops, that lead is gone. Not here.
             </p>
           </div>
         )}
 
         {step === "transcript" && (
-          <div className="animate-pop rounded-3xl border border-white/10 bg-zinc-900 p-4 shadow-2xl">
+          <div className="animate-pop rounded-3xl border border-white/10 bg-graphite p-4 shadow-2xl">
             <div className="mb-3 flex items-center gap-2 border-b border-white/10 pb-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-sm font-bold">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-sm font-bold">
                 B
               </span>
               <div>
                 <p className="text-sm font-semibold">Bronco assistant picked up</p>
-                <p className="text-[10px] text-zinc-500">
+                <p className="text-[10px] text-slate-500">
                   Answers every missed call · never quotes prices
                 </p>
               </div>
@@ -99,7 +99,7 @@ export default function MissedCallDemo({ onClose }) {
                 >
                   <div
                     className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-snug ${
-                      m.from === "ai" ? "bg-white/10 text-zinc-100" : "bg-red-600 text-white"
+                      m.from === "ai" ? "bg-white/10 text-chrome" : "bg-brand text-white"
                     }`}
                   >
                     {m.body}
@@ -109,9 +109,9 @@ export default function MissedCallDemo({ onClose }) {
               {shown < SARAH_TRANSCRIPT.length && (
                 <div className={`flex ${SARAH_TRANSCRIPT[shown].from === "ai" ? "justify-start" : "justify-end"}`}>
                   <div className="flex gap-1 rounded-2xl bg-white/10 px-3 py-2.5">
-                    <span className="typing-dot h-1.5 w-1.5 rounded-full bg-zinc-400" />
-                    <span className="typing-dot h-1.5 w-1.5 rounded-full bg-zinc-400" />
-                    <span className="typing-dot h-1.5 w-1.5 rounded-full bg-zinc-400" />
+                    <span className="typing-dot h-1.5 w-1.5 rounded-full bg-slate-400" />
+                    <span className="typing-dot h-1.5 w-1.5 rounded-full bg-slate-400" />
+                    <span className="typing-dot h-1.5 w-1.5 rounded-full bg-slate-400" />
                   </div>
                 </div>
               )}
@@ -120,45 +120,45 @@ export default function MissedCallDemo({ onClose }) {
         )}
 
         {step === "textback" && (
-          <div className="animate-pop rounded-3xl border border-emerald-500/30 bg-zinc-900 p-5 shadow-2xl">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+          <div className="animate-pop rounded-3xl border border-brand/30 bg-graphite p-5 shadow-2xl">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-brand-bright">
               Instant text-back → Sarah&rsquo;s phone
             </p>
-            <div className="rounded-2xl bg-white/10 p-3 text-sm leading-snug text-zinc-100">
-              Hi Sarah — this is Bronco Plumbing&rsquo;s assistant. Sorry we missed you! I&rsquo;ve got
+            <div className="rounded-2xl bg-white/10 p-3 text-sm leading-snug text-chrome">
+              Hi Sarah, this is Bronco Plumbing&rsquo;s assistant. Sorry we missed you! I&rsquo;ve got
               your info and marked your water heater leak urgent. Colton will follow up ASAP.
             </div>
-            <p className="mt-2 text-xs text-zinc-500">
+            <p className="mt-2 text-xs text-slate-500">
               Sent 8 seconds after the missed call. Zero effort from Colton.
             </p>
           </div>
         )}
 
         {step === "job" && (
-          <div className="animate-pop rounded-3xl border border-emerald-500/40 bg-zinc-900 p-8 text-center shadow-2xl">
+          <div className="animate-pop rounded-3xl border border-brand/40 bg-graphite p-8 text-center shadow-2xl">
             <p className="animate-check text-5xl">✅</p>
             <p className="mt-3 font-display text-2xl font-bold">Job created on the board</p>
-            <p className="mt-1 text-sm text-zinc-400">
-              New column · badge: <span className="font-semibold text-red-400">Missed Call · AI answered</span>
+            <p className="mt-1 text-sm text-slate-400">
+              New column · badge: <span className="font-semibold text-brand-bright">Missed Call · AI answered</span>
             </p>
           </div>
         )}
 
         {(step === "notify" || step === "done") && (
-          <div className="animate-pop rounded-3xl border border-white/10 bg-zinc-900 p-5 shadow-2xl">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+          <div className="animate-pop rounded-3xl border border-white/10 bg-graphite p-5 shadow-2xl">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Colton&rsquo;s phone · lock screen
             </p>
             <div className="rounded-2xl border border-white/10 bg-black/50 p-3">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-600 text-xs font-bold">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand text-xs font-bold">
                   B
                 </span>
-                <p className="text-xs font-semibold text-zinc-400">
-                  BRONCO OPS <span className="text-zinc-600">· now</span>
+                <p className="text-xs font-semibold text-slate-400">
+                  BRONCO OPS <span className="text-slate-600">· now</span>
                 </p>
               </div>
-              <p className="mt-2 text-sm leading-snug text-zinc-100">
+              <p className="mt-2 text-sm leading-snug text-chrome">
                 New lead: water heater leak, Keller. Wants ASAP. Tap to confirm.
               </p>
             </div>
@@ -168,20 +168,20 @@ export default function MissedCallDemo({ onClose }) {
                   confirmSarahLead();
                   setStep("done");
                 }}
-                className="mt-3 w-full rounded-xl bg-red-600 py-3 text-sm font-bold transition hover:bg-red-500"
+                className="mt-3 w-full rounded-xl bg-brand py-3 text-sm font-bold transition hover:bg-brand-bright"
               >
                 One tap: confirm & text Sarah
               </button>
             ) : (
-              <div className="animate-slide-up mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">
-                <p className="text-sm font-semibold text-emerald-400">Confirmation sent ✓</p>
-                <p className="mt-1 text-xs text-zinc-400">
+              <div className="animate-slide-up mt-3 rounded-xl border border-brand/30 bg-brand/10 p-3">
+                <p className="text-sm font-semibold text-brand-bright">Confirmation sent ✓</p>
+                <p className="mt-1 text-xs text-slate-400">
                   Missed call → qualified, confirmed lead in under 90 seconds. Colton never left the
                   crawlspace.
                 </p>
                 <button
                   onClick={onClose}
-                  className="mt-3 w-full rounded-lg bg-white py-2.5 text-sm font-bold text-black hover:bg-zinc-200"
+                  className="mt-3 w-full rounded-lg bg-white py-2.5 text-sm font-bold text-black hover:bg-chrome"
                 >
                   See it on the board →
                 </button>

@@ -11,12 +11,12 @@ const TrackMap = dynamic(() => import("@/components/TrackMap"), { ssr: false });
 function Brand() {
   return (
     <div className="flex items-center gap-2">
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-600 font-display text-lg font-bold">
+      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand font-display text-lg font-bold">
         B
       </span>
       <div className="leading-none">
-        <p className="font-display text-base font-bold uppercase tracking-wider">Bronco Plumbing</p>
-        <p className="text-[10px] text-zinc-400">(682) 540-5053 · Blue Mound, TX</p>
+        <p className="chrome-text font-display text-base font-bold uppercase tracking-wider">Bronco Plumbing</p>
+        <p className="text-[10px] text-slate-400">(682) 540-5053 · Blue Mound, TX</p>
       </div>
     </div>
   );
@@ -43,7 +43,7 @@ export default function TrackPage() {
   if (!job) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6">
-        <p className="text-zinc-500">Tracking link not found.</p>
+        <p className="text-slate-500">Tracking link not found.</p>
       </div>
     );
   }
@@ -64,7 +64,7 @@ export default function TrackPage() {
         </div>
       ) : (
         <div className="absolute inset-0 flex items-center justify-center">
-          <p className="max-w-xs text-center text-sm text-zinc-500">
+          <p className="max-w-xs text-center text-sm text-slate-500">
             We&rsquo;ll activate live tracking here the moment Danny heads your way.
           </p>
         </div>
@@ -79,36 +79,36 @@ export default function TrackPage() {
 
       {/* bottom card */}
       <div className="absolute inset-x-0 bottom-0 z-[500] p-3">
-        <div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-zinc-950/95 p-4 shadow-2xl backdrop-blur">
+        <div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-charcoal/95 p-4 shadow-2xl backdrop-blur">
           <div className="flex items-center gap-3">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-600 text-xl font-bold">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand text-xl font-bold">
               D
             </span>
             <div className="min-w-0 flex-1">
               <p className="font-semibold">Danny · Bronco Plumbing</p>
-              <p className="text-xs text-zinc-500">Licensed & insured · Lic. M-40213</p>
+              <p className="text-xs text-slate-500">Licensed & insured · Lic. M-40213</p>
             </div>
             <div className="text-right">
               {finished ? (
-                <p className="font-display text-xl font-bold text-emerald-400">Done ✓</p>
+                <p className="font-display text-xl font-bold text-brand-bright">Done ✓</p>
               ) : working ? (
-                <p className="font-display text-xl font-bold text-emerald-400">On the job</p>
+                <p className="font-display text-xl font-bold text-brand-bright">On the job</p>
               ) : arrived ? (
-                <p className="font-display text-xl font-bold text-emerald-400">Arrived ✓</p>
+                <p className="font-display text-xl font-bold text-brand-bright">Arrived ✓</p>
               ) : tr ? (
                 <>
                   <p className="font-display text-3xl font-bold leading-none text-white">
-                    {etaMin} <span className="text-base text-zinc-400">min</span>
+                    {etaMin} <span className="text-base text-slate-400">min</span>
                   </p>
-                  <p className="text-[10px] uppercase tracking-wider text-zinc-500">ETA</p>
+                  <p className="text-[10px] uppercase tracking-wider text-slate-500">ETA</p>
                 </>
               ) : (
-                <p className="text-sm text-zinc-500">Scheduled</p>
+                <p className="text-sm text-slate-500">Scheduled</p>
               )}
             </div>
           </div>
 
-          <div className="mt-3 rounded-xl bg-white/5 px-3 py-2 text-sm text-zinc-300">
+          <div className="mt-3 rounded-xl bg-white/5 px-3 py-2 text-sm text-silver">
             {job.service} · {job.customer.address}, {job.customer.city}
           </div>
 
@@ -126,10 +126,10 @@ export default function TrackPage() {
                 <div key={label} className="flex flex-1 items-center gap-1.5">
                   <span
                     className={`h-2 w-2 shrink-0 rounded-full ${
-                      active ? "animate-pulse bg-red-500" : done ? "bg-emerald-400" : "bg-white/15"
+                      active ? "animate-pulse bg-brand-bright" : done ? "bg-brand-bright" : "bg-white/15"
                     }`}
                   />
-                  <span className={active ? "text-white" : done ? "text-emerald-400" : "text-zinc-600"}>
+                  <span className={active ? "text-white" : done ? "text-brand-bright" : "text-slate-600"}>
                     {label}
                   </span>
                   {i < 2 && <span className="h-px flex-1 bg-white/10" />}
@@ -140,7 +140,7 @@ export default function TrackPage() {
 
           <a
             href="tel:+16825405053"
-            className="mt-3 block w-full rounded-xl bg-white py-3 text-center text-sm font-bold text-black transition hover:bg-zinc-200"
+            className="mt-3 block w-full rounded-xl bg-white py-3 text-center text-sm font-bold text-black transition hover:bg-chrome"
           >
             Call Bronco Plumbing
           </a>
