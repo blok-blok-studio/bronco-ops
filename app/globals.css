@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: #0a0a0a;
+}
+
+body {
+  background: #0a0a0a;
+  color: #fff;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* --- demo animations --- */
+@keyframes pop-in {
+  0% { transform: scale(0.85) translateY(10px); opacity: 0; }
+  60% { transform: scale(1.03); }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+.animate-pop { animation: pop-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+
+@keyframes slide-up {
+  from { transform: translateY(18px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.animate-slide-up { animation: slide-up 0.35s ease-out both; }
+
+@keyframes ring-shake {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(-14deg); }
+  30% { transform: rotate(11deg); }
+  45% { transform: rotate(-9deg); }
+  60% { transform: rotate(7deg); }
+  75% { transform: rotate(-4deg); }
+}
+.animate-ring { animation: ring-shake 1.1s ease-in-out infinite; }
+
+@keyframes enroute-ping {
+  0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+  100% { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
+}
+.animate-enroute { animation: enroute-ping 1.6s ease-out infinite; }
+
+@keyframes dot-blink {
+  0%, 80%, 100% { opacity: 0.2; }
+  40% { opacity: 1; }
+}
+.typing-dot { animation: dot-blink 1.2s infinite; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes check-pop {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.animate-check { animation: check-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+
+/* --- map --- */
+.leaflet-container { background: #0a0a0a; font-family: inherit; }
+.truck-marker { filter: drop-shadow(0 2px 8px rgba(220, 38, 38, 0.6)); }
+
+/* --- misc --- */
+.scroll-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 3px; }
+
+@media print {
+  .no-print { display: none !important; }
+  html, body { background: #fff !important; }
+}

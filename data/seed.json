@@ -1,0 +1,178 @@
+{
+  "jobs": [
+    {
+      "id": "bp-3307",
+      "customer": { "name": "Linda Reyes", "phone": "(817) 555-0139", "address": "964 Meandering Way", "city": "Keller" },
+      "service": "Burst Pipe Emergency",
+      "desc": "Pipe burst behind the washer box. Water main is shut off. Needs same-day repair.",
+      "value": 720,
+      "status": "scheduled",
+      "source": "Missed Call",
+      "aiAnswered": true,
+      "assignedTo": "danny",
+      "order": 1,
+      "enroute": true,
+      "coords": [32.9343, -97.252],
+      "messages": [
+        { "from": "bronco", "body": "You're booked with Bronco Plumbing for today. We'll text you the moment Danny heads your way. Questions? Call (682) 540-5053.", "ts": "8:42 AM", "auto": true },
+        { "from": "customer", "body": "Thank you! Water is off at the main for now.", "ts": "8:45 AM" },
+        { "from": "bronco", "body": "Danny from Bronco Plumbing is on the way! Track him live here: [tracking link]", "ts": "9:58 AM", "auto": true }
+      ]
+    },
+    {
+      "id": "bp-1042",
+      "customer": { "name": "Mike Torres", "phone": "(817) 555-0118", "address": "1420 Oakhurst Scenic Dr", "city": "Fort Worth" },
+      "service": "Water Heater Install",
+      "desc": "50-gal gas unit in the garage. Haul away old tank. Gate code 4482, dog is friendly.",
+      "value": 1850,
+      "status": "scheduled",
+      "source": "Call",
+      "assignedTo": "danny",
+      "order": 2,
+      "coords": [32.7827, -97.3205],
+      "messages": [
+        { "from": "bronco", "body": "You're booked with Bronco Plumbing for Tuesday, 1–3 PM — 50-gal water heater install. Reply here or call (682) 540-5053 if anything changes.", "ts": "Mon 4:12 PM", "auto": true },
+        { "from": "bronco", "body": "Reminder: Bronco Plumbing is scheduled at your place tomorrow between 1–3 PM. See you then!", "ts": "7:30 AM", "auto": true }
+      ]
+    },
+    {
+      "id": "bp-2210",
+      "customer": { "name": "Karen Whitfield", "phone": "(817) 555-0177", "address": "233 Ranch House Rd", "city": "Saginaw" },
+      "service": "Slab Leak Repair",
+      "desc": "Hot-side slab leak under the master bath. Recommending a reroute through the attic.",
+      "value": 4850,
+      "status": "quoted",
+      "source": "Call",
+      "coords": [32.8601, -97.3639],
+      "quote": {
+        "status": "sent",
+        "lineItems": [
+          { "desc": "Slab leak detection & access", "amount": 1200 },
+          { "desc": "Reroute hot line through attic (PEX)", "amount": 2900 },
+          { "desc": "Drywall & concrete patch-back", "amount": 750 }
+        ],
+        "addOn": { "desc": "Water softener flush", "amount": 99, "enabled": false },
+        "depositPct": 40
+      },
+      "messages": [
+        { "from": "bronco", "body": "Your quote from Bronco Plumbing is ready — review and approve here: [quote link]", "ts": "Yesterday 5:20 PM", "auto": true }
+      ]
+    },
+    {
+      "id": "bp-6003",
+      "customer": { "name": "Robert Hanley", "phone": "(817) 555-0184", "address": "12904 Saddle Club Ct", "city": "Haslet" },
+      "service": "Whole-House Re-Pipe",
+      "desc": "1978 build, galvanized supply lines failing. Full PEX re-pipe, 2.5 bath.",
+      "value": 12400,
+      "status": "quoted",
+      "source": "Web Form",
+      "coords": [32.9746, -97.3481],
+      "quote": {
+        "status": "sent",
+        "lineItems": [
+          { "desc": "Whole-house PEX re-pipe, 2.5 bath", "amount": 9800 },
+          { "desc": "Drywall patch-back & texture", "amount": 1600 },
+          { "desc": "City permit & inspection", "amount": 1000 }
+        ],
+        "addOn": { "desc": "Water softener flush", "amount": 99, "enabled": false },
+        "depositPct": 40
+      },
+      "messages": [
+        { "from": "bronco", "body": "Your re-pipe quote from Bronco Plumbing is ready — review and approve here: [quote link]", "ts": "Mon 9:05 AM", "auto": true }
+      ]
+    },
+    {
+      "id": "bp-5561",
+      "customer": { "name": "Jess Park", "phone": "(817) 555-0161", "address": "5817 Whitman Ave", "city": "Watauga" },
+      "service": "Toilet Repair",
+      "desc": "Master bath toilet rocking and seeping at the base. Likely wax ring, possibly flange.",
+      "value": 240,
+      "status": "new",
+      "source": "Instagram DM",
+      "coords": [32.871, -97.287],
+      "messages": []
+    },
+    {
+      "id": "bp-9032",
+      "customer": { "name": "Angela Fry", "phone": "(817) 555-0195", "address": "3520 Lackland Rd", "city": "Fort Worth" },
+      "service": "Sewer Camera Inspection",
+      "desc": "Buying the house — inspector flagged slow drains. Wants a camera down the main line before closing.",
+      "value": 275,
+      "status": "new",
+      "source": "Web Form",
+      "coords": [32.722, -97.418],
+      "messages": []
+    },
+    {
+      "id": "bp-4118",
+      "customer": { "name": "DeAndre Mills", "phone": "(682) 555-0122", "address": "1108 Crestview Ln", "city": "Blue Mound" },
+      "service": "Drain Cleaning",
+      "desc": "Kitchen line backing up into both sinks. Referred by Shane S. — $20 referral paid.",
+      "value": 385,
+      "status": "done",
+      "source": "Referral",
+      "assignedTo": "danny",
+      "coords": [32.856, -97.3389],
+      "completion": { "photo": true, "signedBy": "DeAndre Mills", "ts": "Yesterday 3:40 PM" },
+      "messages": [
+        { "from": "bronco", "body": "All done at your place! Danny cleared the kitchen line and ran water for 10 minutes to verify. Thanks for trusting Bronco Plumbing.", "ts": "Yesterday 3:42 PM", "auto": true }
+      ]
+    },
+    {
+      "id": "bp-1077",
+      "customer": { "name": "Marcus Lee", "phone": "(817) 555-0113", "address": "512 Bayberry Dr", "city": "Saginaw" },
+      "service": "Kitchen Sink Leak",
+      "desc": "Drip under the kitchen sink at the trap. Replaced P-trap and supply line.",
+      "value": 180,
+      "status": "done",
+      "source": "Call",
+      "assignedTo": "danny",
+      "coords": [32.8655, -97.3702],
+      "completion": { "photo": true, "signedBy": "Marcus Lee", "ts": "Yesterday 11:20 AM" },
+      "invoice": { "amount": 180, "status": "pending", "ts": "Yesterday 11:30 AM" },
+      "messages": [
+        { "from": "bronco", "body": "Here's your invoice from Bronco Plumbing — $180. Pay securely online: [invoice link]", "ts": "Yesterday 11:30 AM", "auto": true }
+      ]
+    },
+    {
+      "id": "bp-7284",
+      "customer": { "name": "Tina Alvarez", "phone": "(817) 555-0126", "address": "700 S Blue Mound Rd", "city": "Blue Mound" },
+      "service": "Gas Line Inspection",
+      "desc": "Annual gas line pressure test + water heater connection check.",
+      "value": 310,
+      "status": "paid",
+      "source": "Call",
+      "coords": [32.8541, -97.3402],
+      "invoice": { "amount": 310, "status": "paid", "ts": "Mon 2:10 PM" },
+      "messages": [
+        { "from": "bronco", "body": "Thanks for choosing Bronco Plumbing! It'd mean a lot if you left us a quick review: [review link]", "ts": "Mon 2:12 PM", "auto": true },
+        { "from": "customer", "body": "Done! Y'all were great.", "ts": "Mon 6:03 PM" }
+      ]
+    },
+    {
+      "id": "bp-8195",
+      "customer": { "name": "Curtis Boyd", "phone": "(817) 555-0148", "address": "6220 Chapel Park Dr", "city": "N. Richland Hills" },
+      "service": "Water Softener Install",
+      "desc": "Install customer-supplied softener in garage loop. Added bypass valve.",
+      "value": 1200,
+      "status": "paid",
+      "source": "Referral",
+      "coords": [32.8601, -97.2181],
+      "invoice": { "amount": 1200, "status": "paid", "ts": "Fri 4:45 PM" },
+      "messages": []
+    }
+  ],
+  "newsletter": [
+    { "email": "t.alvarez78@gmail.com", "ts": "Jul 8" },
+    { "email": "curtisboyd@yahoo.com", "ts": "Jul 3" },
+    { "email": "shane.sutton@gmail.com", "ts": "Jun 29" },
+    { "email": "marcus.lee.tx@gmail.com", "ts": "Jun 24" },
+    { "email": "kwhitfield233@gmail.com", "ts": "Jun 18" },
+    { "email": "jparkwatauga@gmail.com", "ts": "Jun 11" }
+  ],
+  "notifications": [
+    { "body": "Quote viewed: Robert Hanley opened the re-pipe quote (2nd time today)", "ts": "9:14 AM" },
+    { "body": "Marcus Lee's invoice ($180) is still unpaid — sent yesterday", "ts": "8:00 AM" }
+  ],
+  "runOrderTs": 0
+}
