@@ -1,6 +1,7 @@
 "use client";
 
 import NewsletterSignup from "@/components/NewsletterSignup";
+import { GOOGLE_REVIEW_URL } from "@/components/ReviewQrPopup";
 
 export default function ReviewPage() {
   return (
@@ -30,7 +31,7 @@ export default function ReviewPage() {
           ))}
         </div>
         <a
-          href="https://www.google.com/maps/search/Bronco+Plumbing+Blue+Mound+TX"
+          href={GOOGLE_REVIEW_URL}
           target="_blank"
           className="block w-full rounded-2xl bg-white py-4 text-base font-bold text-black transition hover:bg-chrome"
         >
