@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useStore } from "@/lib/store";
+import { useEffect, useRef, useState } from "react";
+import { resetDemo, useStore } from "@/lib/store";
 import { fmtMoney, jobTotal } from "@/lib/actions";
 import Board, { DannyRunOrder } from "@/components/Board";
 import CalendarView from "@/components/CalendarView";
@@ -35,6 +35,19 @@ export default function Home() {
   const [showNotifs, setShowNotifs] = useState(false);
   const [showQr, setShowQr] = useState(false);
   const [view, setView] = useState("board");
+  const [confirmReset, setConfirmReset] = useState(false);
+  const resetTimer = useRef(null);
+
+  const onReset = () => {
+    if (confirmReset) {
+      clearTimeout(resetTimer.current);
+      resetDemo();
+      return;
+    }
+    setConfirmReset(true);
+    clearTimeout(resetTimer.current);
+    resetTimer.current = setTimeout(() => setConfirmReset(false), 3500);
+  };
 
   useEffect(() => {
     const saved = sessionStorage.getItem("bronco-role");
@@ -118,6 +131,16 @@ export default function Home() {
                 )}
               </div>
             )}
+            <button
+              onClick={onReset}
+              className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
+                confirmReset
+                  ? "bg-white text-black"
+                  : "bg-white/5 text-silver hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              {confirmReset ? "Tap again to reset" : "↺ Reset"}
+            </button>
             <button
               onClick={() => setShowQr(true)}
               className="rounded-lg bg-white/5 px-3 py-2 text-xs font-bold text-silver transition hover:bg-white/10 hover:text-white"
