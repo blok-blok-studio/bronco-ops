@@ -12,6 +12,7 @@ import {
   moveJob,
   sendInvoice,
   sendQuote,
+  setJobValue,
   setSchedule,
 } from "@/lib/actions";
 import { SourceBadge } from "./Board";
@@ -26,6 +27,37 @@ const STATUSES = [
   ["paid", "Paid"],
 ];
 
+function PricePoint({ job }) {
+  const [val, setVal] = useState(String(job.value || ""));
+  const dirty = Number(val || 0) !== (job.value || 0);
+  return (
+    <div className="mb-2 flex items-center gap-2 rounded-xl border border-white/10 bg-graphite p-3">
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          Price point
+        </p>
+        <p className="text-[10px] leading-snug text-slate-600">
+          Shown on the board until a quote replaces it. Change it anytime while you negotiate.
+        </p>
+      </div>
+      <span className="text-sm font-bold text-brand-bright">$</span>
+      <input
+        value={val}
+        onChange={(e) => setVal(e.target.value.replace(/[^0-9]/g, ""))}
+        inputMode="numeric"
+        className="w-20 rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-right text-sm font-bold outline-none focus:border-brand/60"
+      />
+      <button
+        disabled={!dirty}
+        onClick={() => setJobValue(job.id, val)}
+        className="rounded-lg bg-brand px-3 py-2 text-xs font-bold transition hover:bg-brand-bright disabled:opacity-30"
+      >
+        Set
+      </button>
+    </div>
+  );
+}
+
 function QuoteBuilder({ job }) {
   const [items, setItems] = useState(
     job.quote?.lineItems?.length
@@ -38,6 +70,7 @@ function QuoteBuilder({ job }) {
   const [offerAddOn, setOfferAddOn] = useState(Boolean(job.quote?.addOn));
   const [depositOn, setDepositOn] = useState(Boolean(job.quote?.depositPct));
   const [depositPct, setDepositPct] = useState(job.quote?.depositPct || 40);
+  const [renegotiating, setRenegotiating] = useState(false);
 
   const subtotal = items.reduce((s, li) => s + Number(li.amount || 0), 0);
   const setItem = (i, patch) =>
@@ -51,7 +84,7 @@ function QuoteBuilder({ job }) {
     });
   };
 
-  if (job.quote?.status === "approved") {
+  if (job.quote?.status === "approved" && !renegotiating) {
     return (
       <div className="rounded-xl border border-brand/30 bg-brand/10 p-3">
         <p className="text-sm font-semibold text-brand-bright">
@@ -61,13 +94,35 @@ function QuoteBuilder({ job }) {
           Signed by <span className="font-semibold">{job.quote.signedBy}</span> ·{" "}
           {job.quote.signedAt}
         </p>
-        <p className="mt-1 text-sm font-bold text-brand-bright">{fmtMoney(jobTotal(job))}</p>
+        <div className="mt-1 flex items-center justify-between">
+          <p className="text-sm font-bold text-brand-bright">{fmtMoney(jobTotal(job))}</p>
+          <button
+            onClick={() => setRenegotiating(true)}
+            className="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold hover:bg-white/20"
+          >
+            Renegotiate price
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="space-y-2">
+      {renegotiating && (
+        <div className="flex items-center justify-between rounded-lg border border-silver/25 bg-silver/10 p-2.5 text-xs text-silver">
+          <span>
+            Renegotiating a signed quote. Sending asks {job.customer.name.split(" ")[0]} to re-sign
+            at the new price.
+          </span>
+          <button
+            onClick={() => setRenegotiating(false)}
+            className="ml-2 shrink-0 font-bold hover:text-white"
+          >
+            Cancel
+          </button>
+        </div>
+      )}
       {items.map((li, i) => (
         <div key={i} className="flex gap-2">
           <input
@@ -146,7 +201,11 @@ function QuoteBuilder({ job }) {
           disabled={subtotal <= 0}
           className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-bright disabled:opacity-40"
         >
-          {job.quote?.status === "sent" ? "Re-send quote" : "Text quote to customer"}
+          {renegotiating
+            ? "Text updated quote (re-sign)"
+            : job.quote?.status === "sent"
+              ? "Re-send quote"
+              : "Text quote to customer"}
         </button>
       </div>
       {job.quote?.status === "sent" && (
@@ -323,6 +382,7 @@ export default function JobDetail({ job, onClose }) {
               </a>
             )}
           </div>
+          {!job.quote?.lineItems?.length && <PricePoint job={job} />}
           <QuoteBuilder key={job.quote?.status || "draft"} job={job} />
         </div>
 
