@@ -38,6 +38,7 @@ export function SourceBadge({ job }) {
 
 function JobCard({ job, onOpen }) {
   const total = jobTotal(job);
+  const live = job.enroute || (job.status === "in_progress" && job.assignedTo);
   return (
     <div
       role="button"
@@ -48,7 +49,7 @@ function JobCard({ job, onOpen }) {
       onKeyDown={(e) => e.key === "Enter" && onOpen(job.id)}
       className={`w-full cursor-pointer rounded-xl border border-white/10 bg-graphite p-3 text-left transition hover:border-white/25 active:scale-[0.99] ${
         job.fresh ? "animate-pop ring-1 ring-brand/60" : ""
-      } ${job.enroute ? "animate-enroute border-brand/50" : ""}`}
+      } ${live ? "animate-enroute border-brand/50" : ""}`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -70,6 +71,11 @@ function JobCard({ job, onOpen }) {
         {job.enroute && (
           <span className="rounded-md bg-brand px-1.5 py-0.5 text-[10px] font-bold text-white">
             EN ROUTE
+          </span>
+        )}
+        {!job.enroute && live && (
+          <span className="rounded-md bg-brand px-1.5 py-0.5 text-[10px] font-bold text-white">
+            ON SITE
           </span>
         )}
         {job.quote?.status === "sent" && (
@@ -109,12 +115,12 @@ function JobCard({ job, onOpen }) {
         target="_blank"
         onClick={(e) => e.stopPropagation()}
         className={`mt-2 flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-bold transition ${
-          job.enroute
-            ? "bg-brand text-white hover:bg-brand-bright"
+          live
+            ? "animate-enroute bg-brand text-white hover:bg-brand-bright"
             : "bg-white/5 text-brand-bright hover:bg-white/10"
         }`}
       >
-        🛻 Track me
+        🛻 Track me{live ? " · LIVE" : ""}
       </a>
     </div>
   );

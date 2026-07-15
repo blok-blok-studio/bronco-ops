@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   SCHEDULE_SLOTS,
+  TECH_NAMES,
   assignJob,
   fmtMoney,
   jobTotal,
@@ -352,12 +353,17 @@ export default function JobDetail({ job, onClose }) {
           href={`/track/${job.id}`}
           target="_blank"
           className={`mb-3 block rounded-xl border p-3 text-sm font-semibold ${
-            job.enroute
-              ? "border-brand/40 bg-brand/10 text-brand-bright hover:bg-brand/20"
+            job.enroute || (job.status === "in_progress" && job.assignedTo)
+              ? "animate-enroute border-brand/40 bg-brand/10 text-brand-bright hover:bg-brand/20"
               : "border-white/10 bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
           }`}
         >
-          🛻 Track me {job.enroute ? "· Danny is en route now ↗" : "· customer tracking page ↗"}
+          🛻 Track me{" "}
+          {job.enroute
+            ? `· ${TECH_NAMES[job.assignedTo] || "the tech"} is en route now ↗`
+            : job.status === "in_progress" && job.assignedTo
+              ? `· ${TECH_NAMES[job.assignedTo]} is on the job now ↗`
+              : "· customer tracking page ↗"}
         </a>
 
         {/* completion */}
