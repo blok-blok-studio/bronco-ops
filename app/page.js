@@ -8,6 +8,7 @@ import CalendarView from "@/components/CalendarView";
 import DannyView from "@/components/DannyView";
 import JobDetail from "@/components/JobDetail";
 import MissedCallDemo from "@/components/MissedCallDemo";
+import ReviewQrPopup from "@/components/ReviewQrPopup";
 import DemoGuide from "@/components/DemoGuide";
 import Toasts from "@/components/Toasts";
 
@@ -32,6 +33,7 @@ export default function Home() {
   const [showCall, setShowCall] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const [showNotifs, setShowNotifs] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const [view, setView] = useState("board");
 
   useEffect(() => {
@@ -116,6 +118,12 @@ export default function Home() {
                 )}
               </div>
             )}
+            <button
+              onClick={() => setShowQr(true)}
+              className="rounded-lg bg-white/5 px-3 py-2 text-xs font-bold text-silver transition hover:bg-white/10 hover:text-white"
+            >
+              ★ Review QR
+            </button>
             <button
               onClick={() => setShowGuide(true)}
               className="rounded-lg bg-brand px-3 py-2 text-xs font-bold transition hover:bg-brand-bright"
@@ -210,6 +218,7 @@ export default function Home() {
         <JobDetail job={openJob} onClose={() => setOpenJobId(null)} />
       )}
       {showCall && <MissedCallDemo onClose={() => setShowCall(false)} />}
+      {showQr && <ReviewQrPopup onClose={() => setShowQr(false)} />}
       {showGuide && (
         <DemoGuide
           state={state}
