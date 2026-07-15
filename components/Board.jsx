@@ -88,6 +88,16 @@ function JobCard({ job, onOpen }) {
             Signed ✓
           </span>
         )}
+        {job.contract?.status === "sent" && (
+          <span className="rounded-md bg-silver/15 px-1.5 py-0.5 text-[10px] font-semibold text-silver">
+            Contract sent
+          </span>
+        )}
+        {job.contract?.status === "signed" && (
+          <span className="rounded-md bg-brand/15 px-1.5 py-0.5 text-[10px] font-semibold text-brand-bright">
+            Contract ✓
+          </span>
+        )}
         {job.depositInvoice && (
           <span
             className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${

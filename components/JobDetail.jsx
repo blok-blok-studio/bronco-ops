@@ -15,6 +15,7 @@ import {
   setSchedule,
 } from "@/lib/actions";
 import { SourceBadge } from "./Board";
+import ContractModal from "./ContractModal";
 
 const STATUSES = [
   ["new", "New"],
@@ -158,6 +159,7 @@ function QuoteBuilder({ job }) {
 }
 
 export default function JobDetail({ job, onClose }) {
+  const [showContract, setShowContract] = useState(false);
   if (!job) return null;
   const total = jobTotal(job);
 
@@ -319,6 +321,49 @@ export default function JobDetail({ job, onClose }) {
           <QuoteBuilder key={job.quote?.status || "draft"} job={job} />
         </div>
 
+        {/* contract */}
+        <div className="mb-3">
+          <div className="mb-1.5 flex items-center justify-between">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              Service agreement
+            </p>
+            {job.contract && (
+              <a
+                href={`/contract/${job.id}`}
+                target="_blank"
+                className="text-xs font-semibold text-brand-bright hover:text-white"
+              >
+                Open contract ↗
+              </a>
+            )}
+          </div>
+          {job.contract?.status === "signed" ? (
+            <div className="rounded-xl border border-brand/30 bg-brand/10 p-3">
+              <p className="text-sm font-semibold text-brand-bright">Contract signed ✓</p>
+              <p className="mt-1 text-xs text-silver">
+                Signed by <span className="font-semibold">{job.contract.signedBy}</span> ·{" "}
+                {job.contract.signedAt}
+              </p>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-graphite p-3">
+              <p className="text-xs leading-snug text-slate-400">
+                {job.contract?.status === "sent"
+                  ? "Sent, waiting on the customer's signature."
+                  : job.contract
+                    ? "Draft saved, not sent yet."
+                    : "The legal structure is pre-built. AI drafts it, you tweak the small details."}
+              </p>
+              <button
+                onClick={() => setShowContract(true)}
+                className="shrink-0 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold hover:bg-white/20"
+              >
+                {job.contract ? "Edit contract" : "✦ Generate contract"}
+              </button>
+            </div>
+          )}
+        </div>
+
         {/* deposit */}
         {job.depositInvoice && (
           <div className="mb-3 flex items-center justify-between rounded-xl border border-white/10 bg-graphite p-3 text-sm">
@@ -454,6 +499,7 @@ export default function JobDetail({ job, onClose }) {
           </div>
         </div>
       </div>
+      {showContract && <ContractModal job={job} onClose={() => setShowContract(false)} />}
     </div>
   );
 }

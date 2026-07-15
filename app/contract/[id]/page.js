@@ -1,0 +1,241 @@
+"use client";
+
+import { useState } from "react";
+import { useParams } from "next/navigation";
+import { useStore } from "@/lib/store";
+import {
+  TECH_NAMES,
+  contractDefaults,
+  fmtMoney,
+  jobTotal,
+  signContract,
+} from "@/lib/actions";
+
+function Section({ n, title, children }) {
+  return (
+    <div className="mt-4">
+      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        {n}. {title}
+      </p>
+      <div className="mt-1 text-[13px] leading-relaxed text-slate-800">{children}</div>
+    </div>
+  );
+}
+
+export default function ContractPage() {
+  const { id } = useParams();
+  const state = useStore();
+  const [agree, setAgree] = useState(false);
+  const [name, setName] = useState("");
+
+  if (!state) return <div className="min-h-screen bg-[#0A0A0A]" />;
+  const job = state.jobs.find((j) => j.id === id);
+
+  if (!job) {
+    return (
+      <div className="flex min-h-screen items-center justify-center p-6">
+        <p className="text-slate-500">Contract not found. Call us at (682) 540-5053.</p>
+      </div>
+    );
+  }
+
+  const c = { ...contractDefaults(job), ...(job.contract || {}) };
+  const status = job.contract?.status;
+  const signed = status === "signed";
+  const total = jobTotal(job);
+  const depositPct = job.quote?.depositPct || 0;
+  const deposit = depositPct ? Math.round((total * depositPct) / 100) : 0;
+  const preparedName = TECH_NAMES[c.preparedBy] || "Colton";
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-6">
+      {!status && (
+        <p className="no-print mb-3 rounded-xl border border-silver/25 bg-silver/10 p-3 text-xs text-silver">
+          Preview. This contract hasn&rsquo;t been saved or sent yet.
+        </p>
+      )}
+
+      {/* the document */}
+      <div className="rounded-2xl bg-white p-6 text-black shadow-2xl sm:p-8">
+        <div className="flex items-start justify-between gap-3 border-b border-zinc-200 pb-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand font-display text-xl font-bold text-white">
+              B
+            </span>
+            <div className="leading-tight">
+              <p className="font-display text-lg font-bold uppercase tracking-wider">
+                Bronco Plumbing
+              </p>
+              <p className="text-[11px] text-slate-600">
+                (682) 540-5053 · Blue Mound, TX · TX Lic. M-40213 · Licensed & insured
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => window.print()}
+            className="no-print rounded-lg bg-black px-3 py-1.5 text-xs font-bold text-white hover:bg-zinc-700"
+          >
+            Print
+          </button>
+        </div>
+
+        <p className="mt-4 font-display text-2xl font-bold uppercase">
+          Residential Plumbing Service Agreement
+        </p>
+
+        <Section n={1} title="Parties">
+          This agreement is between <b>Bronco Plumbing</b>{" "}
+          (the &ldquo;Contractor&rdquo;), TX License M-40213, and <b>{job.customer.name}</b>{" "}
+          (the &ldquo;Customer&rdquo;) at{" "}
+          {job.customer.address}, {job.customer.city}, TX. Prepared by {preparedName} on behalf of
+          the Contractor.
+        </Section>
+
+        <Section n={2} title="Scope of work">
+          {c.scope}
+          {job.quote?.lineItems?.length > 0 && (
+            <ul className="mt-1.5 list-disc pl-5">
+              {job.quote.lineItems.map((li, i) => (
+                <li key={i}>
+                  {li.desc} ({fmtMoney(li.amount)})
+                </li>
+              ))}
+              {job.quote.addOn?.enabled && (
+                <li>
+                  {job.quote.addOn.desc} ({fmtMoney(job.quote.addOn.amount)})
+                </li>
+              )}
+            </ul>
+          )}
+        </Section>
+
+        <Section n={3} title="Schedule">
+          Work is set to begin <b>{c.startWindow}</b> and is estimated to take{" "}
+          {c.duration.toLowerCase()}. The Contractor will notify the Customer of any delay as soon
+          as practical.
+        </Section>
+
+        <Section n={4} title="Price and payment">
+          {total > 0 ? (
+            <>
+              The total contract price is <b>{fmtMoney(total)}</b>.{" "}
+              {deposit > 0
+                ? `A ${depositPct}% deposit (${fmtMoney(deposit)}) is due at signing and is applied to the final invoice. The balance is due on completion.`
+                : "Payment in full is due on completion."}{" "}
+            </>
+          ) : (
+            <>Price will be confirmed by written quote before work begins. </>
+          )}
+          Payment is accepted by card, ACH or check.
+        </Section>
+
+        <Section n={5} title="Change orders">
+          Any work outside the scope above requires the Customer&rsquo;s approval (written or by
+          text) with a price before that work proceeds. Approved changes become part of this
+          agreement.
+        </Section>
+
+        <Section n={6} title="Materials and permits">
+          {c.materials === "customer"
+            ? "The Customer supplies the fixtures. The Contractor supplies all other materials"
+            : "The Contractor supplies all materials"}
+          , and obtains any permits required by the local authority.
+        </Section>
+
+        <Section n={7} title="Warranty">
+          The Contractor warrants its workmanship for one year from completion. Parts and fixtures
+          carry the manufacturer&rsquo;s warranty. The warranty does not cover damage from misuse,
+          freezing or work performed by others.
+        </Section>
+
+        <Section n={8} title="Exclusions">{c.exclusions}</Section>
+
+        {c.notes && <Section n={9} title="Job notes">{c.notes}</Section>}
+
+        <Section n={c.notes ? 10 : 9} title="Cancellation">
+          The Customer may cancel without penalty within 3 business days of signing, as provided by
+          Texas law. If work has already begun, the Customer owes for the portion completed and
+          materials purchased.
+        </Section>
+
+        <Section n={c.notes ? 11 : 10} title="Liability and disputes">
+          The Contractor carries liability insurance and is responsible for damage caused by its
+          own work. The Contractor is not responsible for pre-existing conditions or defects hidden
+          inside walls, slabs or lines. Both parties agree to resolve disputes in good faith first;
+          this agreement is governed by Texas law, venue Tarrant County.
+        </Section>
+
+        {/* signatures */}
+        <div className="mt-6 border-t border-zinc-200 pt-4">
+          <div className="grid grid-cols-2 gap-4 text-[13px]">
+            <div>
+              <p className="border-b border-zinc-400 pb-1 font-semibold italic">{preparedName}</p>
+              <p className="mt-1 text-[11px] text-slate-600">Bronco Plumbing · {preparedName}</p>
+            </div>
+            <div>
+              {signed ? (
+                <>
+                  <p className="border-b border-zinc-400 pb-1 font-semibold italic">
+                    {job.contract.signedBy}
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-600">
+                    Customer · signed {job.contract.signedAt}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="border-b border-zinc-400 pb-4" />
+                  <p className="mt-1 text-[11px] text-slate-600">Customer · {job.customer.name}</p>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <p className="mt-5 text-[9px] leading-relaxed text-slate-500">
+          Demo template for demonstration purposes only, not legal advice. Have a Texas
+          construction attorney review before real-world use.
+        </p>
+      </div>
+
+      {/* signing */}
+      {signed ? (
+        <div className="no-print animate-pop mt-4 rounded-2xl border border-brand/40 bg-brand/10 p-4 text-center">
+          <p className="font-display text-xl font-bold text-brand-bright">Agreement signed ✓</p>
+          <p className="mt-1 text-sm text-silver">
+            Signed by <span className="font-semibold">{job.contract.signedBy}</span> ·{" "}
+            {job.contract.signedAt}
+          </p>
+        </div>
+      ) : (
+        <div className="no-print mt-4 rounded-2xl border border-white/10 bg-graphite p-4">
+          <label className="flex items-start gap-2.5 text-sm text-silver">
+            <input
+              type="checkbox"
+              checked={agree}
+              onChange={(e) => setAgree(e.target.checked)}
+              className="mt-0.5 h-5 w-5 accent-brand"
+            />
+            I have read this agreement and authorize Bronco Plumbing to perform the work described.
+          </label>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Type your full legal name to sign"
+            className="mt-3 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-3 text-base outline-none placeholder:text-slate-600 focus:border-brand/60"
+          />
+          <button
+            disabled={!agree || name.trim().length < 3}
+            onClick={() => signContract(job.id, name.trim())}
+            className="mt-3 w-full rounded-xl bg-brand py-3.5 text-base font-bold transition hover:bg-brand-bright disabled:opacity-40"
+          >
+            Sign agreement
+          </button>
+          <p className="mt-2 text-center text-[10px] text-slate-600">
+            Your typed name + timestamp are stored as your signature.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

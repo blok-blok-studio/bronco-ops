@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { completeJob, onMyWay, startJob } from "@/lib/actions";
+import ContractModal from "./ContractModal";
 
 function SignaturePad({ onInk }) {
   const canvasRef = useRef(null);
@@ -127,6 +128,7 @@ function CompleteModal({ job, onClose }) {
 
 export default function DannyView({ state }) {
   const [closing, setClosing] = useState(null);
+  const [contractJobId, setContractJobId] = useState(null);
   const [updated, setUpdated] = useState(false);
   const seenTs = useRef(null);
 
@@ -241,6 +243,18 @@ export default function DannyView({ state }) {
                   On my way 🛻 (texts customer + live tracking)
                 </button>
               )}
+              {j.status !== "done" && (
+                <button
+                  onClick={() => setContractJobId(j.id)}
+                  className="mt-2 w-full rounded-xl bg-white/5 py-2.5 text-sm font-semibold text-slate-400 transition hover:bg-white/10 hover:text-white"
+                >
+                  {j.contract?.status === "signed"
+                    ? "📄 Contract signed ✓"
+                    : j.contract
+                      ? "📄 Contract (edit or send)"
+                      : "✦ Generate contract on site"}
+                </button>
+              )}
             </div>
           </div>
         ))}
@@ -252,6 +266,12 @@ export default function DannyView({ state }) {
       </div>
 
       {closing && <CompleteModal job={closing} onClose={() => setClosing(null)} />}
+      {contractJobId && (
+        <ContractModal
+          job={state.jobs.find((j) => j.id === contractJobId)}
+          onClose={() => setContractJobId(null)}
+        />
+      )}
     </div>
   );
 }
