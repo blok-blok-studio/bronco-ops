@@ -83,6 +83,19 @@ export default function DemoGuide({ state, onClose, onSimulateCall, onOpenJob, s
       ),
     },
     {
+      title: "Google Maps → book online",
+      body: "The Google Business Profile appointment link points at /book. Customer describes the job and picks a window, it lands in New with a Google badge, and Colton texts the quote from the board. No sight-unseen pricing.",
+      action: (
+        <a
+          href="/book"
+          target="_blank"
+          className="inline-block rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold hover:bg-white/20"
+        >
+          Open /book ↗
+        </a>
+      ),
+    },
+    {
       title: "Paid → review → QR",
       body: "Mark an invoice paid and the review request texts itself. Scan the QR below live off your screen: email capture + straight to Google stars.",
       action: (

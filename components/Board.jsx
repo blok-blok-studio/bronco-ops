@@ -15,6 +15,7 @@ const SOURCE_STYLE = {
   Call: "bg-slate-500/20 text-silver",
   "Missed Call": "bg-brand/20 text-brand-bright",
   "Web Form": "bg-silver/15 text-silver",
+  Google: "bg-brand-deep/40 text-brand-bright",
   "Instagram DM": "bg-chrome/15 text-chrome",
   Referral: "bg-white/10 text-white",
 };

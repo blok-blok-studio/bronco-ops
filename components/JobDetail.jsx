@@ -299,6 +299,11 @@ export default function JobDetail({ job, onClose }) {
           </div>
           <p className="mt-1 text-[10px] text-slate-600">
             Picking or changing a window texts the customer automatically.
+            {job.requestedWindow && !job.scheduledFor && (
+              <span className="ml-1 font-semibold text-silver">
+                Customer asked for {job.requestedWindow}.
+              </span>
+            )}
           </p>
         </div>
 
