@@ -231,6 +231,12 @@ export default function ContractPage() {
           >
             Sign agreement
           </button>
+          {job.quote?.lineItems?.length > 0 && job.quote.status !== "approved" && (
+            <p className="mt-2 text-center text-xs text-silver">
+              One signature covers everything: signing here also approves your quoted price and
+              books your window. Nothing else to sign.
+            </p>
+          )}
           <p className="mt-2 text-center text-[10px] text-slate-600">
             Your typed name + timestamp are stored as your signature.
           </p>
