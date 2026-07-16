@@ -1,0 +1,65 @@
+# Bronco Ops: path to full production
+
+Status: the app is live and safe to use as Colton's command center today. Data
+still lives per-browser (no shared database yet), texts shown in the app are
+simulated, and the checkout only accepts the demo test card. The steps below
+turn each simulation real. Items marked **(Chase)** need an account or key only
+a human can create.
+
+## Interim safeguards already live
+
+- Ops board and settings are behind a crew passcode (`OPS_PASSCODE` env var,
+  default `bronco`; change it in Vercel → Project → Settings → Environment
+  Variables).
+- `/book` submissions hand the customer a prefilled text to Colton's number,
+  so real leads are never lost to browser storage.
+- `/pay` refuses anything except the documented 4242 demo card and tells real
+  customers how to actually pay.
+
+## Phase 1: shared database (unblocks everything)
+
+1. **(Chase)** Create a Postgres database (Neon free tier or Vercel Postgres)
+   and add `DATABASE_URL` to Vercel env.
+2. Move jobs/customers/messages/newsletter/settings from localStorage to the
+   DB behind API routes; keep the same UI. Board sync then works across
+   Colton's phone, Luke's phone and the web.
+3. Replace the passcode cookie with per-user logins (Colton, Luke, Chase).
+
+## Phase 2: real payments (Stripe)
+
+1. **(Chase/Colton)** Activate the Stripe account for Bronco Plumbing LLC
+   (Colton enters his own business/bank details), add `STRIPE_SECRET_KEY` and
+   `STRIPE_WEBHOOK_SECRET` to Vercel.
+2. Replace the simulated card form with Stripe Checkout sessions (hosted by
+   Stripe, PCI handled, Klarna/Affirm financing enabled there).
+3. Point the Stripe webhook at `/api/stripe/webhook` (stub already in place)
+   so paid invoices flip the board automatically.
+
+## Phase 3: real phone + texting (Twilio)
+
+1. **(Chase)** Create the Twilio account, buy a DFW-area number, set
+   `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_NUMBER`,
+   `FORWARD_TO_NUMBER` in Vercel. Complete A2P 10DLC registration (required
+   for business SMS in the US, takes days, start early).
+2. Point the number's voice webhook at `/api/twilio/voice` and SMS webhook at
+   `/api/twilio/sms` (stubs in place: ring Colton first, AI answers on miss).
+3. All outbound texts in `lib/actions.js` (`pushSms`) switch from toast
+   simulation to real Twilio sends server-side.
+
+## Phase 4: AI answering (Claude API + ElevenLabs)
+
+1. **(Chase)** Add `ANTHROPIC_API_KEY` and `ELEVENLABS_API_KEY` to Vercel.
+2. Missed-call flow: Twilio streams the caller to the AI dialog (Claude with
+   Bronco's rules: always disclose it's an AI, never quote prices, capture
+   name/address/callback/urgency), ElevenLabs voices the replies, and the
+   transcript creates the job like the demo's Sarah flow.
+3. Same rules engine answers inbound texts within guardrails.
+
+## Phase 5: polish for real use
+
+- Custom domain (e.g. broncoplumbing.com) on Vercel, `/book` on the Google
+  Business Profile booking field, review QRs re-printed with the real domain.
+- Attorney review of the service-agreement template (it says so in its
+  footer; keep that until reviewed).
+- Newsletter sends via Resend/Mailchimp with real unsubscribe links.
+- Remove demo-only affordances (Simulate missed call, demo guide, demo card).
