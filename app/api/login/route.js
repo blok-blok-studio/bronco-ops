@@ -62,7 +62,7 @@ export async function POST(req) {
   }
 
   attempts.delete(ip);
-  const res = NextResponse.json({ ok: true, name: user.name });
+  const res = NextResponse.json({ ok: true, name: user.name, onboarded: user.onboarded });
   res.cookies.set(SESSION_COOKIE, await createSessionToken(user.username), {
     httpOnly: true,
     sameSite: "lax",

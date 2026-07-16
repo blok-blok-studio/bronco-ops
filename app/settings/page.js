@@ -60,7 +60,7 @@ export default function SettingsPage() {
         </div>
         <div className="flex items-center gap-1.5">
           <span className="rounded-lg bg-white/5 px-3 py-2 text-xs font-bold text-brand-bright">
-            {state.user ? `Signed in: ${state.user}` : ""}
+            {state.user ? `Signed in: ${state.user.name || state.user.username}` : ""}
           </span>
           <button
             onClick={async () => {

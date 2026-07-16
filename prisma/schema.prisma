@@ -73,6 +73,7 @@ model User {
   name         String
   role         String   @default("tech")
   passwordHash String?
+  onboarded    Boolean  @default(false)
   createdAt    DateTime @default(now())
 }
 

@@ -28,7 +28,8 @@ function LoginForm() {
       body: JSON.stringify({ username, password, passcode: needsSetup ? passcode : undefined }),
     });
     if (res.ok) {
-      location.href = params.get("from") || "/";
+      const data = await res.json().catch(() => ({}));
+      location.href = data.onboarded === false ? "/welcome" : params.get("from") || "/";
       return;
     }
     const data = await res.json().catch(() => ({}));
