@@ -22,6 +22,23 @@ body {
   background: #0a0a0a;
   color: #fff;
   -webkit-tap-highlight-color: transparent;
+  /* iPhone notch / home-indicator safe areas (standalone PWA especially) */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* iOS zooms the page when a focused input's font-size is under 16px.
+   Force 16px on touch devices; desktop keeps the compact sizing. */
+@media (pointer: coarse) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* smooth momentum scrolling for the board/calendar strips on iOS */
+.scroll-thin {
+  -webkit-overflow-scrolling: touch;
 }
 
 /* --- demo animations --- */
