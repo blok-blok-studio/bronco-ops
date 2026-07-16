@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { SCHEDULE_SLOTS, createBookingJob } from "@/lib/actions";
+import { SCHEDULE_SLOTS, createBookingJob, setJobCoords } from "@/lib/actions";
+import { geocodeAddress } from "@/lib/geo";
 import { useStore } from "@/lib/store";
 
 const SERVICES = [
@@ -133,7 +134,10 @@ export default function BookPage() {
             <button
               disabled={!ready}
               onClick={() => {
-                createBookingJob(form);
+                const id = createBookingJob(form);
+                geocodeAddress(form.address, form.city).then(
+                  (c) => c && setJobCoords(id, c)
+                );
                 setDone(true);
               }}
               className="w-full rounded-xl bg-brand py-3.5 text-base font-bold transition hover:bg-brand-bright disabled:opacity-40"
