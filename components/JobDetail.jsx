@@ -19,6 +19,7 @@ import {
   setSchedule,
 } from "@/lib/actions";
 import { SourceBadge } from "./Board";
+import { addJobNote } from "@/lib/actions";
 import ContractModal from "./ContractModal";
 
 const STATUSES = [
@@ -96,7 +97,7 @@ function MaterialsRow({ job }) {
   );
 }
 
-function QuoteBuilder({ job }) {
+function QuoteBuilder({ job, priceBook = [] }) {
   const [items, setItems] = useState(
     job.quote?.lineItems?.length
       ? job.quote.lineItems
@@ -185,12 +186,34 @@ function QuoteBuilder({ job }) {
           </button>
         </div>
       ))}
-      <button
-        onClick={() => setItems([...items, { desc: "", amount: "" }])}
-        className="text-xs font-semibold text-slate-400 hover:text-white"
-      >
-        + Add line item
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          onClick={() => setItems([...items, { desc: "", amount: "" }])}
+          className="text-xs font-semibold text-slate-400 hover:text-white"
+        >
+          + Add line item
+        </button>
+        {priceBook.filter((i) => i.active).length > 0 && (
+          <select
+            value=""
+            onChange={(e) => {
+              const item = priceBook.find((i) => i.id === e.target.value);
+              if (!item) return;
+              const blank = (li) => !li.desc && !li.amount;
+              const next = [...items.filter((li) => !blank(li)), { desc: item.name, amount: item.price }];
+              setItems(next);
+            }}
+            className="rounded-lg border border-brand/40 bg-brand/10 px-2 py-1.5 text-xs font-bold text-brand-bright outline-none"
+          >
+            <option value="">＋ From price book…</option>
+            {priceBook.filter((i) => i.active).map((i) => (
+              <option key={i.id} value={i.id}>
+                {i.name} · ${i.price.toLocaleString()}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
 
       <label className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 p-2.5 text-sm">
         <input
@@ -269,7 +292,49 @@ function QuoteBuilder({ job }) {
   );
 }
 
-export default function JobDetail({ job, onClose }) {
+function JobNotes({ job }) {
+  const [draft, setDraft] = useState("");
+  const notes = job.notes || [];
+  return (
+    <div className="mb-3 rounded-xl border border-white/10 bg-graphite p-3">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+        Crew notes <span className="normal-case tracking-normal text-slate-600">(customers never see these)</span>
+      </p>
+      {notes.map((n, i) => (
+        <p key={i} className="mt-1.5 text-sm leading-snug text-silver">
+          {n.body}
+          <span className="ml-1 text-[10px] text-slate-600">· {n.by}, {n.ts}</span>
+        </p>
+      ))}
+      <div className="mt-2 flex gap-2">
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && draft.trim()) {
+              addJobNote(job.id, draft.trim());
+              setDraft("");
+            }
+          }}
+          placeholder="Gate code, what you found, anything the crew should know…"
+          className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-brand/60"
+        />
+        <button
+          disabled={!draft.trim()}
+          onClick={() => {
+            addJobNote(job.id, draft.trim());
+            setDraft("");
+          }}
+          className="rounded-lg bg-white/10 px-3 py-2 text-xs font-bold hover:bg-white/20 disabled:opacity-30"
+        >
+          Add
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function JobDetail({ job, priceBook = [], onClose }) {
   const [showContract, setShowContract] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   if (!job) return null;
@@ -317,6 +382,9 @@ export default function JobDetail({ job, onClose }) {
           <p className="text-sm font-semibold">{job.service}</p>
           <p className="mt-1 text-sm leading-snug text-slate-400">{job.desc}</p>
         </div>
+
+        {/* crew notes */}
+        <JobNotes job={job} />
 
         {/* status */}
         <div className="mb-3">
@@ -435,7 +503,7 @@ export default function JobDetail({ job, onClose }) {
             )}
           </div>
           {!job.quote?.lineItems?.length && <PricePoint job={job} />}
-          <QuoteBuilder key={job.quote?.status || "draft"} job={job} />
+          <QuoteBuilder key={job.quote?.status || "draft"} job={job} priceBook={priceBook} />
         </div>
 
         {/* contract */}

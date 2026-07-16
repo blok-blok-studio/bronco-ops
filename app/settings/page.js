@@ -1,7 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import { useStore } from "@/lib/store";
-import { getSettings, saveSettings } from "@/lib/actions";
+import {
+  deletePriceBookItem,
+  fmtMoney,
+  getSettings,
+  savePriceBookItem,
+  saveSettings,
+} from "@/lib/actions";
 
 const VOICES = [
   "Weston (TX male, warm)",
@@ -44,6 +51,62 @@ function Toggle({ label, hint, checked, onChange, locked }) {
   );
 }
 
+function PriceBook({ items }) {
+  const [name, setName] = useState("");
+  const [price, setPrice] = useState("");
+  const inputCls =
+    "rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-brand/60";
+  return (
+    <div className="mb-4 rounded-2xl border border-white/10 bg-graphite p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <p className="font-display text-lg font-bold uppercase tracking-wide">Price book</p>
+        <span className="rounded-md bg-brand/15 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-brand-bright">
+          {items.length} items
+        </span>
+      </div>
+      <p className="mb-2 text-xs leading-snug text-slate-500">
+        Your flat-rate menu. These show up as one-tap line items in the quote builder, so quoting
+        on the porch takes seconds and prices stay consistent.
+      </p>
+      <div className="space-y-1.5">
+        {items.map((i) => (
+          <div key={i.id} className="group flex items-center justify-between rounded-lg bg-black/30 px-2.5 py-2 text-sm">
+            <span className="min-w-0 truncate text-chrome">{i.name}</span>
+            <span className="flex shrink-0 items-center gap-2">
+              <span className="font-bold text-brand-bright">{fmtMoney(i.price)}</span>
+              <button
+                onClick={() => deletePriceBookItem(i.id)}
+                className="hidden text-slate-600 hover:text-red-400 group-hover:block"
+                aria-label="Delete price book item"
+              >
+                ✕
+              </button>
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex gap-2">
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Service (e.g. 40-gal gas water heater, installed)" className={inputCls + " min-w-0 flex-1"} />
+        <label className={`flex items-center gap-1 ${inputCls}`}>
+          <span className="font-bold text-brand-bright">$</span>
+          <input value={price} onChange={(e) => setPrice(e.target.value.replace(/[^0-9]/g, ""))} inputMode="numeric" placeholder="0" className="w-16 bg-transparent text-right outline-none" />
+        </label>
+        <button
+          disabled={name.trim().length < 2 || !Number(price)}
+          onClick={() => {
+            savePriceBookItem({ name: name.trim(), price: Number(price) });
+            setName("");
+            setPrice("");
+          }}
+          className="rounded-lg bg-brand px-3 py-2 text-xs font-bold transition hover:bg-brand-bright disabled:opacity-40"
+        >
+          Add
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function SettingsPage() {
   const state = useStore();
   if (!state) return <div className="min-h-screen bg-[#0A0A0A]" />;
@@ -79,6 +142,8 @@ export default function SettingsPage() {
           </a>
         </div>
       </div>
+
+      <PriceBook items={state.priceBook || []} />
 
       <Section title="Phone & texting" badge="Twilio">
         <div className="space-y-2.5">
