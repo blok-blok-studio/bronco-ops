@@ -6,9 +6,7 @@ import { GOOGLE_REVIEW_URL } from "@/components/ReviewQrPopup";
 export default function ReviewPage() {
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-5 py-10 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand font-display text-3xl font-bold">
-        B
-      </span>
+      <img src="/bronco.png" alt="Bronco Plumbing" className="h-14 w-14 rounded-xl shrink-0 bg-white object-contain" />
       <h1 className="mt-4 font-display text-4xl font-bold uppercase tracking-wide">
         Thanks for choosing Bronco!
       </h1>

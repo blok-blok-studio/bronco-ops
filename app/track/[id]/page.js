@@ -11,9 +11,7 @@ const TrackMap = dynamic(() => import("@/components/TrackMap"), { ssr: false });
 function Brand() {
   return (
     <div className="flex items-center gap-2">
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand font-display text-lg font-bold">
-        B
-      </span>
+      <img src="/bronco.png" alt="Bronco Plumbing" className="h-8 w-8 rounded-lg shrink-0 bg-white object-contain" />
       <div className="leading-none">
         <p className="chrome-text font-display text-base font-bold uppercase tracking-wider">Bronco Plumbing</p>
         <p className="text-[10px] text-slate-400">(682) 540-5053 · Blue Mound, TX</p>

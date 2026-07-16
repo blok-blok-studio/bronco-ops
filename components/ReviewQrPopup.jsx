@@ -19,9 +19,7 @@ export default function ReviewQrPopup({ onClose }) {
         className="animate-pop w-full max-w-xs rounded-3xl bg-white p-6 text-center text-black shadow-2xl"
       >
         <div className="flex items-center justify-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand font-display text-lg font-bold text-white">
-            B
-          </span>
+          <img src="/bronco.png" alt="Bronco Plumbing" className="h-8 w-8 rounded-lg shrink-0 bg-white object-contain" />
           <p className="font-display text-lg font-bold uppercase tracking-wider">
             Bronco Plumbing
           </p>

@@ -59,9 +59,7 @@ export default function ContractPage() {
       <div className="rounded-2xl bg-white p-6 text-black shadow-2xl sm:p-8">
         <div className="flex items-start justify-between gap-3 border-b border-zinc-200 pb-4">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand font-display text-xl font-bold text-white">
-              B
-            </span>
+            <img src="/bronco.png" alt="Bronco Plumbing" className="h-10 w-10 rounded-lg shrink-0 bg-white object-contain" />
             <div className="leading-tight">
               <p className="font-display text-lg font-bold uppercase tracking-wider">
                 Bronco Plumbing

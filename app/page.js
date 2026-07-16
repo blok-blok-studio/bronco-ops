@@ -17,9 +17,7 @@ import Toasts from "@/components/Toasts";
 function Logo() {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand font-display text-xl font-bold">
-        B
-      </span>
+      <img src="/bronco.png" alt="Bronco Plumbing" className="h-9 w-9 rounded-lg shrink-0 bg-white object-contain" />
       <div className="leading-none">
         <p className="chrome-text font-display text-xl font-bold uppercase tracking-wider">Bronco Ops</p>
         <p className="text-[10px] tracking-wide text-slate-500">Bronco Plumbing · Blue Mound, TX</p>
@@ -66,9 +64,7 @@ export default function Home() {
   if (!state) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <span className="flex h-14 w-14 animate-pulse items-center justify-center rounded-xl bg-brand font-display text-3xl font-bold">
-          B
-        </span>
+        <img src="/bronco.png" alt="Bronco Plumbing" className="h-14 w-14 animate-pulse rounded-xl shrink-0 bg-white object-contain" />
       </div>
     );
   }

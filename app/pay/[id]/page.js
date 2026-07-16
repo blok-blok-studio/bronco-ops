@@ -60,9 +60,7 @@ export default function PayPage() {
     <div className="mx-auto max-w-md px-4 py-8">
       {/* brand */}
       <div className="mb-6 flex items-center gap-2.5">
-        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand font-display text-xl font-bold">
-          B
-        </span>
+        <img src="/bronco.png" alt="Bronco Plumbing" className="h-10 w-10 rounded-lg shrink-0 bg-white object-contain" />
         <div className="leading-tight">
           <p className="chrome-text font-display text-xl font-bold uppercase tracking-wider">
             Bronco Plumbing

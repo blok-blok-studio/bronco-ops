@@ -32,9 +32,7 @@ export default function QuotePage() {
     <div className="mx-auto max-w-lg px-4 py-6">
       {/* brand */}
       <div className="mb-5 flex items-center gap-2.5">
-        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand font-display text-xl font-bold">
-          B
-        </span>
+        <img src="/bronco.png" alt="Bronco Plumbing" className="h-10 w-10 rounded-lg shrink-0 bg-white object-contain" />
         <div className="leading-tight">
           <p className="chrome-text font-display text-xl font-bold uppercase tracking-wider">Bronco Plumbing</p>
           <p className="text-xs text-slate-500">(682) 540-5053 · Blue Mound, TX · Lic. M-40213</p>

@@ -84,9 +84,7 @@ export default function MissedCallDemo({ onClose }) {
         {step === "transcript" && (
           <div className="animate-pop rounded-3xl border border-white/10 bg-graphite p-4 shadow-2xl">
             <div className="mb-3 flex items-center gap-2 border-b border-white/10 pb-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-sm font-bold">
-                B
-              </span>
+              <img src="/bronco.png" alt="Bronco Plumbing" className="h-8 w-8 rounded-full shrink-0 bg-white object-contain" />
               <div>
                 <p className="text-sm font-semibold">Bronco assistant picked up</p>
                 <p className="text-[10px] text-slate-500">
@@ -154,9 +152,7 @@ export default function MissedCallDemo({ onClose }) {
             </p>
             <div className="rounded-2xl border border-white/10 bg-black/50 p-3">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand text-xs font-bold">
-                  B
-                </span>
+                <img src="/bronco.png" alt="Bronco Plumbing" className="h-7 w-7 rounded-lg shrink-0 bg-white object-contain" />
                 <p className="text-xs font-semibold text-slate-400">
                   BRONCO OPS <span className="text-slate-600">· now</span>
                 </p>
