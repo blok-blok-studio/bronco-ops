@@ -1,6 +1,6 @@
 "use client";
 
-import { TECH_NAMES, fmtMoney, jobTotal, moveJob, nudgeRunOrder } from "@/lib/actions";
+import { TECH_NAMES, fmtMoney, jobTotal, moveJob, nudgeRunOrder, optimizeRunOrder } from "@/lib/actions";
 
 const COLS = [
   ["new", "New"],
@@ -18,6 +18,7 @@ const SOURCE_STYLE = {
   Google: "bg-brand-deep/40 text-brand-bright",
   "Instagram DM": "bg-chrome/15 text-chrome",
   Referral: "bg-white/10 text-white",
+  Membership: "bg-brand/25 text-brand-bright",
 };
 
 export function SourceBadge({ job }) {
@@ -144,9 +145,17 @@ export function DannyRunOrder({ state }) {
   if (!list.length) return null;
   return (
     <div className="mb-3 rounded-xl border border-white/10 bg-graphite/60 p-3">
-      <p className="mb-2 font-display text-sm font-semibold uppercase tracking-wider text-slate-400">
-        Luke&rsquo;s run order today
-      </p>
+      <div className="mb-2 flex items-center justify-between">
+        <p className="font-display text-sm font-semibold uppercase tracking-wider text-slate-400">
+          Luke&rsquo;s run order today
+        </p>
+        <button
+          onClick={() => optimizeRunOrder()}
+          className="rounded-lg bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-brand-bright transition hover:bg-white/10"
+        >
+          ⚡ Optimize by drive time
+        </button>
+      </div>
       <div className="scroll-thin flex gap-2 overflow-x-auto pb-1">
         {list.map((j, i) => (
           <div

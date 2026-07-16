@@ -19,7 +19,7 @@ import {
   setSchedule,
 } from "@/lib/actions";
 import { SourceBadge } from "./Board";
-import { addJobNote } from "@/lib/actions";
+import { MEMBERSHIP_PLANS, addJobNote, sellMembership } from "@/lib/actions";
 import ContractModal from "./ContractModal";
 
 const STATUSES = [
@@ -443,7 +443,42 @@ function JobNotes({ job }) {
   );
 }
 
-export default function JobDetail({ job, priceBook = [], onClose }) {
+function MembershipPitch({ job, customers }) {
+  const cust = (customers || []).find((c) => c.phone === job.customer.phone);
+  if (!cust) return null;
+  if (cust.membership) {
+    return (
+      <div className="mb-3 flex items-center justify-between rounded-xl border border-brand/30 bg-brand/10 p-3 text-sm">
+        <span className="text-silver">
+          <span className="font-bold text-brand-bright">{cust.membership.plan}</span> member ·
+          next visit{" "}
+          {new Date(cust.membership.nextVisitDue).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+        </span>
+      </div>
+    );
+  }
+  return (
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-graphite p-3">
+      <p className="text-xs leading-snug text-slate-400">
+        Not a member yet. Sell the plan on the porch: seasonal visits included, priority
+        scheduling, keeps them yours.
+      </p>
+      <div className="flex gap-1.5">
+        {MEMBERSHIP_PLANS.map((m) => (
+          <button
+            key={m.plan}
+            onClick={() => sellMembership({ jobId: job.id, plan: m.plan })}
+            className="rounded-lg bg-brand px-2.5 py-1.5 text-[11px] font-bold transition hover:bg-brand-bright"
+          >
+            {m.plan.replace("Bronco Care ", "")} · ${m.pricePerYear}/yr
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function JobDetail({ job, priceBook = [], customers = [], onClose }) {
   const [showContract, setShowContract] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   if (!job) return null;
@@ -585,7 +620,7 @@ export default function JobDetail({ job, priceBook = [], onClose }) {
               </button>
             ))}
           </div>
-          <p className="mt-1 text-[10px] text-slate-600">
+          <p className="mb-3 mt-1 text-[10px] text-slate-600">
             Picking or changing a window texts the customer automatically.
             {job.requestedWindow && !job.scheduledFor && (
               <span className="ml-1 font-semibold text-silver">
@@ -686,6 +721,9 @@ export default function JobDetail({ job, priceBook = [], onClose }) {
             )}
           </div>
         )}
+
+        {/* membership */}
+        <MembershipPitch job={job} customers={customers} />
 
         {/* tracking */}
         <a
