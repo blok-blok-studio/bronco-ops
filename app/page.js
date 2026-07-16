@@ -21,7 +21,7 @@ function Logo() {
       <img src="/bronco.png" alt="Bronco Plumbing" className="h-9 w-9 rounded-lg shrink-0 bg-white object-contain" />
       <div className="leading-none">
         <p className="chrome-text font-display text-xl font-bold uppercase tracking-wider">Bronco Ops</p>
-        <p className="text-[10px] tracking-wide text-slate-500">Bronco Plumbing · Blue Mound, TX</p>
+        <p className="hidden text-[10px] tracking-wide text-slate-500 sm:block">Bronco Plumbing · Blue Mound, TX</p>
       </div>
     </div>
   );
@@ -77,7 +77,7 @@ export default function Home() {
     <div className="min-h-screen">
       {/* header */}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0A0A0A]/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-1.5 px-3 py-2.5">
           <Logo />
           <div className="flex items-center gap-1.5">
             {/* role switcher */}
@@ -133,8 +133,9 @@ export default function Home() {
             <button
               onClick={() => setShowQr(true)}
               className="rounded-lg bg-white/5 px-3 py-2 text-xs font-bold text-silver transition hover:bg-white/10 hover:text-white"
+              aria-label="Review QR"
             >
-              ★ Review QR
+              ★<span className="hidden sm:inline"> Review QR</span>
             </button>
           </div>
         </div>
