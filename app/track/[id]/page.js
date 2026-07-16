@@ -117,7 +117,7 @@ export default function TrackPage() {
       ) : (
         <div className="absolute inset-0 flex items-center justify-center">
           <p className="max-w-xs text-center text-sm text-slate-500">
-            We&rsquo;ll activate live tracking here the moment Danny heads your way.
+            We&rsquo;ll activate live tracking here the moment your tech heads your way.
           </p>
         </div>
       )}
@@ -134,10 +134,12 @@ export default function TrackPage() {
         <div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-charcoal/95 p-4 shadow-2xl backdrop-blur">
           <div className="flex items-center gap-3">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand text-xl font-bold">
-              D
+              {(job.assignedTo === "colton" ? "C" : "L")}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-semibold">Danny · Bronco Plumbing</p>
+              <p className="font-semibold">
+                {job.assignedTo === "colton" ? "Colton" : "Luke"} · Bronco Plumbing
+              </p>
               <p className="text-xs text-slate-500">Licensed & insured · Lic. M-40213</p>
             </div>
             <div className="text-right">

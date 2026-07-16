@@ -35,7 +35,7 @@ function ChipJob({ job, onOpen }) {
       </p>
       {job.assignedTo && (
         <span className="mt-1 inline-block rounded bg-white/10 px-1 py-0.5 text-[9px] font-semibold text-chrome">
-          {job.assignedTo === "danny" ? "Danny" : "Colton"}
+          {job.assignedTo === "luke" ? "Luke" : "Colton"}
         </span>
       )}
     </div>

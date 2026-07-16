@@ -204,6 +204,12 @@ export default function MoneyView({ state }) {
         <div className="flex flex-wrap gap-2">
           <AddPayment jobs={activeJobs} />
           <AddExpense jobs={state.jobs} />
+          <a
+            href="/api/export"
+            className="rounded-lg bg-white/10 px-3 py-2 text-xs font-bold transition hover:bg-white/20"
+          >
+            ⬇ Export CSV
+          </a>
         </div>
       </div>
 

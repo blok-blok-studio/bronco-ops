@@ -139,13 +139,13 @@ function JobCard({ job, onOpen }) {
 
 export function DannyRunOrder({ state }) {
   const list = state.jobs
-    .filter((j) => j.assignedTo === "danny" && ["scheduled", "in_progress"].includes(j.status))
+    .filter((j) => j.assignedTo === "luke" && ["scheduled", "in_progress"].includes(j.status))
     .sort((a, b) => (a.order || 0) - (b.order || 0));
   if (!list.length) return null;
   return (
     <div className="mb-3 rounded-xl border border-white/10 bg-graphite/60 p-3">
       <p className="mb-2 font-display text-sm font-semibold uppercase tracking-wider text-slate-400">
-        Danny&rsquo;s run order today
+        Luke&rsquo;s run order today
       </p>
       <div className="scroll-thin flex gap-2 overflow-x-auto pb-1">
         {list.map((j, i) => (
@@ -181,7 +181,7 @@ export function DannyRunOrder({ state }) {
           </div>
         ))}
         <p className="self-center whitespace-nowrap pl-1 text-[11px] text-slate-600">
-          Reorder → Danny&rsquo;s phone updates instantly
+          Reorder → Luke&rsquo;s phone updates instantly
         </p>
       </div>
     </div>

@@ -106,9 +106,44 @@ function SignaturePad({ onInk }) {
   );
 }
 
+// Downscale a phone photo to <=1600px JPEG so it uploads fast from the field.
+async function shrinkImage(file) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bmp.width * scale);
+  canvas.height = Math.round(bmp.height * scale);
+  canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+}
+
 function CompleteModal({ job, onClose }) {
-  const [photo, setPhoto] = useState(false);
+  const [photoUrl, setPhotoUrl] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState(false);
   const [ink, setInk] = useState(false);
+  const fileRef = useRef(null);
+
+  const onFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setUploadError(false);
+    try {
+      const small = await shrinkImage(file);
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        headers: { "Content-Type": "image/jpeg" },
+        body: small,
+      });
+      if (!res.ok) throw new Error();
+      const { url } = await res.json();
+      setPhotoUrl(url);
+    } catch {
+      setUploadError(true);
+    }
+    setUploading(false);
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center">
@@ -121,20 +156,34 @@ function CompleteModal({ job, onClose }) {
         <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           1. Photo of finished work
         </p>
-        {photo ? (
-          <div className="mb-3 flex h-32 items-center justify-center rounded-xl bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 ring-1 ring-brand/40">
-            <div className="text-center">
-              <p className="text-2xl">📷</p>
-              <p className="text-xs font-semibold text-brand-bright">IMG_4213.jpg attached ✓</p>
-            </div>
-          </div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          onChange={onFile}
+          className="hidden"
+        />
+        {photoUrl ? (
+          <button
+            onClick={() => fileRef.current?.click()}
+            className="mb-3 block h-36 w-full overflow-hidden rounded-xl ring-1 ring-brand/40"
+          >
+            <img src={photoUrl} alt="Finished work" className="h-full w-full object-cover" />
+          </button>
         ) : (
           <button
-            onClick={() => setPhoto(true)}
-            className="mb-3 flex h-32 w-full items-center justify-center rounded-xl border border-dashed border-white/25 text-sm font-semibold text-slate-400 hover:border-white/50 hover:text-white"
+            onClick={() => fileRef.current?.click()}
+            disabled={uploading}
+            className="mb-3 flex h-32 w-full items-center justify-center rounded-xl border border-dashed border-white/25 text-sm font-semibold text-slate-400 hover:border-white/50 hover:text-white disabled:opacity-60"
           >
-            📷 Take photo
+            {uploading ? "Uploading…" : "📷 Take photo of the finished work"}
           </button>
+        )}
+        {uploadError && (
+          <p className="mb-2 text-xs font-semibold text-brand-bright">
+            Upload failed. Check signal and try again.
+          </p>
         )}
 
         <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -153,9 +202,9 @@ function CompleteModal({ job, onClose }) {
             Cancel
           </button>
           <button
-            disabled={!photo || !ink}
+            disabled={!photoUrl || !ink}
             onClick={() => {
-              completeJob(job.id);
+              completeJob(job.id, photoUrl);
               onClose();
             }}
             className="flex-[2] rounded-xl bg-brand py-3 text-sm font-bold transition hover:bg-brand-bright disabled:opacity-40"
@@ -188,7 +237,7 @@ export default function DannyView({ state }) {
   }, [state.runOrderTs]);
 
   const jobs = state.jobs
-    .filter((j) => j.assignedTo === "danny" && ["scheduled", "in_progress", "done"].includes(j.status))
+    .filter((j) => j.assignedTo === "luke" && ["scheduled", "in_progress", "done"].includes(j.status))
     .sort((a, b) => {
       const rank = { in_progress: 0, scheduled: 1, done: 2 };
       return rank[a.status] - rank[b.status] || (a.order || 99) - (b.order || 99);
@@ -207,7 +256,7 @@ export default function DannyView({ state }) {
           </p>
         </div>
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-lg font-bold">
-          D
+          L
         </span>
       </div>
 
