@@ -168,6 +168,7 @@ function QuoteBuilder({ job, priceBook = [] }) {
   const [options, setOptions] = useState(
     GBB_LABELS.map((label, i) => ({
       label,
+      note: q?.options?.[i]?.note || "",
       lineItems: q?.options?.[i]?.lineItems?.length ? q.options[i].lineItems : blankItems(),
     }))
   );
@@ -185,7 +186,7 @@ function QuoteBuilder({ job, priceBook = [] }) {
     setOptions(options.map((o, i) => (i === tab ? { ...o, lineItems: list } : o)));
 
   const cleanedOptions = options
-    .map((o) => ({ label: o.label, lineItems: cleanItems(o.lineItems) }))
+    .map((o) => ({ label: o.label, note: o.note?.trim() || null, lineItems: cleanItems(o.lineItems) }))
     .filter((o) => o.lineItems.length);
   const gbbReady = cleanedOptions.length >= 2;
   const subtotal =
@@ -303,6 +304,14 @@ function QuoteBuilder({ job, priceBook = [] }) {
               </button>
             ))}
           </div>
+          <input
+            value={options[tab].note}
+            onChange={(e) =>
+              setOptions(options.map((o, i) => (i === tab ? { ...o, note: e.target.value } : o)))
+            }
+            placeholder={`What makes ${options[tab].label} different? (e.g. includes 1-yr warranty)`}
+            className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-brand/60"
+          />
           <LineItemsEditor
             items={options[tab].lineItems}
             setItems={setTabItems}
@@ -783,6 +792,9 @@ export default function JobDetail({ job, priceBook = [], customers = [], onClose
                 <p className="text-xs text-slate-500">
                   &ldquo;Work completed as described&rdquo; · {job.completion.ts}
                 </p>
+                {(job.completion.checklist || []).map((c) => (
+                  <p key={c} className="text-[10px] text-brand-bright">✓ {c}</p>
+                ))}
               </div>
             </div>
           </div>

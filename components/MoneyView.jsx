@@ -92,7 +92,7 @@ function AddExpense({ jobs }) {
 
 function AddPayment({ jobs }) {
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ method: "cash", amount: "", note: "", jobId: "" });
+  const [form, setForm] = useState({ kind: "other", method: "cash", amount: "", note: "", jobId: "" });
   const inputCls =
     "rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-brand/60";
   if (!open) {
@@ -107,6 +107,10 @@ function AddPayment({ jobs }) {
   }
   return (
     <div className="flex flex-wrap items-center gap-2">
+      <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })} className={inputCls}>
+        <option value="other">Payment</option>
+        <option value="refund">Refund</option>
+      </select>
       <select value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })} className={inputCls}>
         <option value="cash">Cash</option>
         <option value="check">Check</option>
@@ -133,8 +137,8 @@ function AddPayment({ jobs }) {
       <button
         disabled={!Number(form.amount)}
         onClick={() => {
-          recordPayment({ ...form, kind: "other", jobId: form.jobId || null });
-          setForm({ method: "cash", amount: "", note: "", jobId: "" });
+          recordPayment({ ...form, jobId: form.jobId || null });
+          setForm({ kind: "other", method: "cash", amount: "", note: "", jobId: "" });
           setOpen(false);
         }}
         className="rounded-lg bg-brand px-3 py-2 text-xs font-bold transition hover:bg-brand-bright disabled:opacity-40"
@@ -153,7 +157,8 @@ export default function MoneyView({ state }) {
   const expenses = state.expenses || [];
   const nowKey = monthKey(Date.now());
   const inMonth = (rows) => rows.filter((r) => monthKey(r.at) === nowKey);
-  const sum = (rows) => rows.reduce((s, r) => s + r.amount, 0);
+  // refunds subtract from money-in
+  const sum = (rows) => rows.reduce((s, r) => s + (r.kind === "refund" ? -r.amount : r.amount), 0);
   const collectedMo = sum(inMonth(payments));
   const spentMo = sum(inMonth(expenses));
 
@@ -161,7 +166,7 @@ export default function MoneyView({ state }) {
   for (const p of payments) {
     const k = monthKey(p.at);
     months[k] = months[k] || { in: 0, out: 0 };
-    months[k].in += p.amount;
+    months[k].in += p.kind === "refund" ? -p.amount : p.amount;
   }
   for (const e of expenses) {
     const k = monthKey(e.at);
@@ -238,7 +243,10 @@ export default function MoneyView({ state }) {
                   {p.recordedBy ? ` · by ${p.recordedBy}` : ""}
                 </p>
               </div>
-              <p className="shrink-0 font-bold text-brand-bright">{fmtMoney(p.amount)}</p>
+              <p className={`shrink-0 font-bold ${p.kind === "refund" ? "text-red-400" : "text-brand-bright"}`}>
+                {p.kind === "refund" ? "-" : ""}
+                {fmtMoney(p.amount)}
+              </p>
             </div>
           ))}
         </div>

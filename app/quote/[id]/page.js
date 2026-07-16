@@ -92,7 +92,7 @@ export default function QuotePage() {
                   {fmtMoney(itemsTotal(opt.lineItems))}
                 </p>
                 <p className="mt-1 text-[11px] leading-snug text-slate-500">
-                  {opt.lineItems.length} item{opt.lineItems.length === 1 ? "" : "s"}
+                  {opt.note || `${opt.lineItems.length} item${opt.lineItems.length === 1 ? "" : "s"}`}
                   {active ? " · shown below" : ""}
                 </p>
               </button>
@@ -158,7 +158,8 @@ export default function QuotePage() {
         Work performed by Bronco Plumbing, licensed & insured (TX Lic. M-40213). Quoted price covers
         the scope above; anything discovered outside that scope is approved by you before work
         continues. 1-year workmanship warranty on all labor. Manufacturer warranty applies to parts
-        and fixtures. Payment by card, ACH, or check on completion.
+        and fixtures. Payment by card, ACH, or check on completion. This quote is valid for 30
+        days{q.sentAtTs ? ` from ${new Date(q.sentAtTs).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}` : ""}.
       </div>
 
       {/* signature */}
