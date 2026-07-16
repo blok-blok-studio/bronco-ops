@@ -1,0 +1,36 @@
+// Starter models — replace with your own (full Bronco Ops schema lands in Phase 1)
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  address   String
+  city      String
+  createdAt DateTime @default(now())
+  jobs      Job[]
+}
+
+model Job {
+  id           String   @id @default(cuid())
+  service      String
+  description  String?
+  status       String   @default("new")
+  source       String   @default("Call")
+  urgent       Boolean  @default(false)
+  value        Int      @default(0)
+  scheduledFor String?
+  assignedTo   String?
+  customerId   String
+  customer     Customer @relation(fields: [customerId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
