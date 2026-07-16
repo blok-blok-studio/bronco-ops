@@ -7,8 +7,13 @@ server holds no customer data yet).
 ## Controls in place
 
 **Authentication (crew areas `/` and `/settings`)**
-- HMAC-SHA256 signed session tokens with 30-day expiry; the cookie never
-  contains the passcode. `httpOnly`, `secure`, `SameSite=Lax`.
+- Per-user accounts (colton/luke/chase) with scrypt-hashed personal passwords
+  (N=16384, per-user salt). First login bootstraps with the crew passcode and
+  sets the personal password; after that only the password works.
+- HMAC-SHA256 signed session tokens with 30-day expiry, bound to the username;
+  the cookie never contains a password. `httpOnly`, `secure`, `SameSite=Lax`.
+- Every authenticated action writes an AuditLog row (user, action, job id,
+  server timestamp).
 - Constant-time comparisons for passcode and token signatures.
 - Login rate limiting: 5 attempts per 15 minutes per IP with a fixed response
   delay; generic 401s (no oracle).
@@ -58,8 +63,6 @@ server holds no customer data yet).
 
 ## Known gaps / roadmap
 
-- Per-user accounts with hashed credentials and server-side sessions replace
-  the shared passcode in Phase 1 (database) — see PRODUCTION.md.
 - Rate limiting is per-serverless-instance; moves to a durable store with the
   database.
 - CSP still allows inline scripts (Next hydration); nonce-based CSP planned.

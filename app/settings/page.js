@@ -58,12 +58,26 @@ export default function SettingsPage() {
           <h1 className="font-display text-3xl font-bold uppercase tracking-wide">Settings</h1>
           <p className="text-sm text-slate-500">Integrations behind Bronco Ops</p>
         </div>
-        <a
-          href="/"
-          className="rounded-lg bg-white/5 px-3 py-2 text-xs font-bold text-silver hover:bg-white/10 hover:text-white"
-        >
-          ← Board
-        </a>
+        <div className="flex items-center gap-1.5">
+          <span className="rounded-lg bg-white/5 px-3 py-2 text-xs font-bold text-brand-bright">
+            {state.user ? `Signed in: ${state.user}` : ""}
+          </span>
+          <button
+            onClick={async () => {
+              await fetch("/api/logout", { method: "POST" });
+              location.href = "/login";
+            }}
+            className="rounded-lg bg-white/5 px-3 py-2 text-xs font-bold text-silver hover:bg-white/10 hover:text-white"
+          >
+            Sign out
+          </button>
+          <a
+            href="/"
+            className="rounded-lg bg-white/5 px-3 py-2 text-xs font-bold text-silver hover:bg-white/10 hover:text-white"
+          >
+            ← Board
+          </a>
+        </div>
       </div>
 
       <Section title="Phone & texting" badge="Twilio">

@@ -42,7 +42,22 @@ async function main() {
       },
     });
   }
-  console.log("Seeded:", await prisma.customer.count(), "customers,", await prisma.job.count(), "jobs");
+  for (const u of [
+    { username: "colton", name: "Colton", role: "owner" },
+    { username: "luke", name: "Luke", role: "tech" },
+    { username: "chase", name: "Chase", role: "admin" },
+  ]) {
+    await prisma.user.upsert({ where: { username: u.username }, update: {}, create: u });
+  }
+  console.log(
+    "Seeded:",
+    await prisma.customer.count(),
+    "customers,",
+    await prisma.job.count(),
+    "jobs,",
+    await prisma.user.count(),
+    "users"
+  );
 }
 
 main().finally(() => prisma.$disconnect());

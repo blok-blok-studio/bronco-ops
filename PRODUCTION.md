@@ -23,8 +23,10 @@ through /api/state, /api/job/[id] and /api/actions (lib/server/ops.js) against
 the database. Cross-device board sync, real /book leads and phone-to-phone GPS
 relay all verified. Legacy localStorage data auto-imports on first crew visit.
 
-Remaining from this phase:
-- Per-user logins (Colton, Luke, Chase) to replace the shared crew passcode.
+Per-user logins shipped same day: Colton, Luke and Chase each sign in with a
+personal password (first login bootstraps with the crew passcode + sets the
+password; scrypt-hashed). Sessions are bound to the user and every crew action
+writes an AuditLog row (who, what, which job, when) for the paper trail.
 
 ## Phase 2: real payments (Stripe)
 

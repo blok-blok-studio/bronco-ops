@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
 import { OPS, PUBLIC_OPS } from "@/lib/server/ops";
+import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
@@ -22,16 +23,24 @@ export async function POST(req) {
   const op = OPS[action];
   if (!op) return NextResponse.json({ error: "unknown action" }, { status: 400 });
 
+  let user = null;
   if (!PUBLIC_OPS.has(action)) {
     const token = req.cookies.get(SESSION_COOKIE)?.value;
-    if (!(await verifySessionToken(token))) {
+    user = await verifySessionToken(token);
+    if (!user) {
       return NextResponse.json({ error: "unauthorized" }, { status: 401 });
     }
   }
 
   const toasts = [];
   try {
-    const out = (await op(args || {}, { origin: requestOrigin(req) }, toasts)) || {};
+    const out = (await op(args || {}, { origin: requestOrigin(req), user }, toasts)) || {};
+    if (user) {
+      // Audit trail: who did what, when (timestamped server-side).
+      prisma.auditLog
+        .create({ data: { user, action, jobId: args?.id || out.result || null } })
+        .catch(() => {});
+    }
     return NextResponse.json({ ok: true, result: out.result ?? null, toasts });
   } catch (e) {
     console.error(`action ${action} failed:`, e?.message);
