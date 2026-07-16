@@ -1,0 +1,1 @@
+-- Baseline no-op (superseded by 20260716101500_phase1_full_schema)

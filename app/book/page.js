@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { SCHEDULE_SLOTS, createBookingJob, setJobCoords } from "@/lib/actions";
 import { geocodeAddress } from "@/lib/geo";
-import { useStore } from "@/lib/store";
 
 const SERVICES = [
   "Water Heater",
@@ -16,7 +15,6 @@ const SERVICES = [
 ];
 
 export default function BookPage() {
-  const state = useStore();
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -37,8 +35,6 @@ export default function BookPage() {
     form.address.trim().length >= 4 &&
     form.city.trim().length >= 2 &&
     form.desc.trim().length >= 5;
-
-  if (!state) return <div className="min-h-screen bg-[#0A0A0A]" />;
 
   const inputCls =
     "w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-sm outline-none placeholder:text-slate-600 focus:border-brand/60";
@@ -133,12 +129,13 @@ export default function BookPage() {
             </label>
             <button
               disabled={!ready}
-              onClick={() => {
-                const id = createBookingJob(form);
-                geocodeAddress(form.address, form.city).then(
-                  (c) => c && setJobCoords(id, c)
-                );
+              onClick={async () => {
                 setDone(true);
+                const id = await createBookingJob(form);
+                if (id && typeof id === "string") {
+                  const c = await geocodeAddress(form.address, form.city);
+                  if (c) setJobCoords(id, c);
+                }
               }}
               className="w-full rounded-xl bg-brand py-3.5 text-base font-bold transition hover:bg-brand-bright disabled:opacity-40"
             >

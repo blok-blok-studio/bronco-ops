@@ -3,7 +3,9 @@ import { PrismaClient } from "../generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL!,
+  // Falls back to a placeholder so module load never throws at build time;
+  // queries fail (and routes 503) until DATABASE_URL is really set.
+  connectionString: process.env.DATABASE_URL ?? "postgres://placeholder:placeholder@localhost:5432/placeholder",
 });
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };

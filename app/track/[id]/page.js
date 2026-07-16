@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import dynamic from "next/dynamic";
-import { useStore } from "@/lib/store";
+import { useJob } from "@/lib/useJob";
 import { SHOP, buildRoute, fetchRoadRoute, haversineM } from "@/lib/geo";
 
 const TrackMap = dynamic(() => import("@/components/TrackMap"), { ssr: false });
@@ -54,7 +54,7 @@ function Brand() {
 
 export default function TrackPage() {
   const { id } = useParams();
-  const state = useStore();
+  const { job, loading } = useJob(id, 2500);
   const [, tick] = useState(0);
 
   useEffect(() => {
@@ -62,7 +62,6 @@ export default function TrackPage() {
     return () => clearInterval(t);
   }, []);
 
-  const job = state?.jobs.find((j) => j.id === id);
   const simRoute = useMemo(
     () => (job?.coords ? buildRoute(SHOP, job.coords) : null),
     [job?.coords]
@@ -75,7 +74,7 @@ export default function TrackPage() {
   const liveStale = Boolean(liveRaw && !liveFresh && job?.enroute);
   const road = useLiveRoute(live, job?.coords);
 
-  if (!state) return <div className="min-h-screen bg-[#0A0A0A]" />;
+  if (loading) return <div className="min-h-screen bg-[#0A0A0A]" />;
 
   if (!job) {
     return (

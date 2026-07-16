@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import { useStore } from "@/lib/store";
-import { fmtMoney, getSettings, markDepositPaid, markPaid } from "@/lib/actions";
+import { useJob } from "@/lib/useJob";
+import { fmtMoney, markDepositPaid, markPaid } from "@/lib/actions";
 import NewsletterSignup from "@/components/NewsletterSignup";
 
 const DEMO_CARD = { name: "", number: "4242 4242 4242 4242", exp: "12/28", cvc: "123" };
@@ -14,15 +14,14 @@ function digits(v) {
 
 export default function PayPage() {
   const { id } = useParams();
-  const state = useStore();
+  const { job, financingEnabled, loading } = useJob(id);
   const [card, setCard] = useState({ name: "", number: "", exp: "", cvc: "" });
   const [method, setMethod] = useState("card");
   const [processing, setProcessing] = useState(false);
   const [paidKind, setPaidKind] = useState(null);
   const [liveCardBlocked, setLiveCardBlocked] = useState(false);
 
-  if (!state) return <div className="min-h-screen bg-[#0A0A0A]" />;
-  const job = state.jobs.find((j) => j.id === id);
+  if (loading) return <div className="min-h-screen bg-[#0A0A0A]" />;
 
   if (!job) {
     return (
@@ -123,7 +122,7 @@ export default function PayPage() {
           </div>
 
           {/* payment method */}
-          {getSettings(state).financingEnabled && due.amount >= 500 && (
+          {financingEnabled && due.amount >= 500 && (
             <div className="mt-4 flex gap-1.5 rounded-xl bg-white/5 p-1">
               {[
                 ["card", "Pay in full"],

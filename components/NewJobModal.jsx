@@ -159,15 +159,16 @@ export default function NewJobModal({ onClose, onCreated }) {
 
           <button
             disabled={!ready}
-            onClick={() => {
-              const id = createManualJob(form);
-              // Resolve the real map position in the background so GPS
-              // routing and tracking aim at the actual house.
-              geocodeAddress(form.address, form.city).then(
-                (c) => c && setJobCoords(id, c)
-              );
-              onCreated?.(id);
+            onClick={async () => {
               onClose();
+              const id = await createManualJob(form);
+              if (id && typeof id === "string") {
+                onCreated?.(id);
+                // Resolve the real map position in the background so GPS
+                // routing and tracking aim at the actual house.
+                const c = await geocodeAddress(form.address, form.city);
+                if (c) setJobCoords(id, c);
+              }
             }}
             className="w-full rounded-xl bg-brand py-3 text-sm font-bold transition hover:bg-brand-bright disabled:opacity-40"
           >
