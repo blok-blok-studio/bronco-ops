@@ -13,11 +13,14 @@ export async function GET(req) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   try {
+    const knownRev = req.nextUrl.searchParams.get("rev");
+    const state = await readState(knownRev);
+    if (state.unchanged) return NextResponse.json(state);
     const u = await prisma.user.findUnique({
       where: { username: user },
       select: { username: true, name: true, role: true, onboarded: true },
     });
-    return NextResponse.json({ ...(await readState()), user: u || { username: user } });
+    return NextResponse.json({ ...state, user: u || { username: user } });
   } catch (e) {
     return NextResponse.json({ error: "database unavailable" }, { status: 503 });
   }

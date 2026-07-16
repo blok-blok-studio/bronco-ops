@@ -34,6 +34,9 @@ model Job {
   assignedTo      String?
   sortOrder       Int?
   scheduledFor    String?
+  scheduledDate   String?
+  scheduledWindow String?
+  reminderSent    Boolean   @default(false)
   requestedWindow String?
   coords          Json?
   quote           Json?

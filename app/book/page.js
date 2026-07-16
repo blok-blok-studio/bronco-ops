@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SCHEDULE_SLOTS, createBookingJob, setJobCoords } from "@/lib/actions";
+import { buildScheduleSlots, createBookingJob, setJobCoords } from "@/lib/actions";
 import { geocodeAddress } from "@/lib/geo";
 
 const SERVICES = [
@@ -22,7 +22,7 @@ export default function BookPage() {
     city: "",
     service: SERVICES[0],
     desc: "",
-    window: SCHEDULE_SLOTS[0],
+    window: buildScheduleSlots()[0].label,
     urgent: false,
   });
   const [done, setDone] = useState(false);
@@ -109,17 +109,17 @@ export default function BookPage() {
               Preferred window
             </label>
             <div className="flex flex-wrap gap-1.5">
-              {SCHEDULE_SLOTS.map((slot) => (
+              {buildScheduleSlots().map((slot) => (
                 <button
-                  key={slot}
-                  onClick={() => setForm({ ...form, window: slot })}
+                  key={slot.label}
+                  onClick={() => setForm({ ...form, window: slot.label })}
                   className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                    form.window === slot
+                    form.window === slot.label
                       ? "bg-brand text-white"
                       : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
                   }`}
                 >
-                  {slot}
+                  {slot.label}
                 </button>
               ))}
             </div>
