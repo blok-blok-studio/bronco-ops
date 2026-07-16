@@ -5,15 +5,18 @@ import { useParams } from "next/navigation";
 import { useJob } from "@/lib/useJob";
 import { approveQuote, fmtMoney, setCustomerAddOn } from "@/lib/actions";
 
+const itemsTotal = (list) => (list || []).reduce((s, li) => s + Number(li.amount || 0), 0);
+
 export default function QuotePage() {
   const { id } = useParams();
   const { job, loading } = useJob(id);
   const [agree, setAgree] = useState(false);
   const [name, setName] = useState("");
+  const [picked, setPicked] = useState(null);
 
   if (loading) return <div className="min-h-screen bg-[#0A0A0A]" />;
 
-  if (!job?.quote?.lineItems?.length) {
+  if (!job?.quote?.lineItems?.length && !job?.quote?.options?.length) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6">
         <p className="text-slate-500">Quote not found. Call us at (682) 540-5053.</p>
@@ -22,10 +25,25 @@ export default function QuotePage() {
   }
 
   const q = job.quote;
-  const subtotal = q.lineItems.reduce((s, li) => s + Number(li.amount || 0), 0);
+  const tiered = Boolean(q.options?.length);
+  const approved = q.status === "approved";
+  // Which option is in play: customer's live pick, then the signed choice,
+  // then Colton's recommendation.
+  const optIdx = tiered
+    ? Math.min(
+        picked ??
+          (Number.isInteger(q.selectedOption)
+            ? q.selectedOption
+            : Number.isInteger(q.recommended)
+              ? q.recommended
+              : 0),
+        q.options.length - 1
+      )
+    : null;
+  const items = tiered ? q.options[optIdx].lineItems : q.lineItems;
+  const subtotal = itemsTotal(items);
   const total = subtotal + (q.addOn?.enabled ? Number(q.addOn.amount) : 0);
   const deposit = q.depositPct ? Math.round((total * q.depositPct) / 100) : 0;
-  const approved = q.status === "approved";
 
   return (
     <div className="mx-auto max-w-lg px-4 py-6">
@@ -45,9 +63,47 @@ export default function QuotePage() {
         {job.customer.address}, {job.customer.city}
       </p>
 
+      {/* good / better / best picker */}
+      {tiered && (
+        <div className="mt-5 grid gap-2 sm:grid-cols-3">
+          {q.options.map((opt, i) => {
+            const active = i === optIdx;
+            const rec = i === q.recommended;
+            return (
+              <button
+                key={i}
+                disabled={approved}
+                onClick={() => setPicked(i)}
+                className={`relative rounded-2xl border p-3 text-left transition ${
+                  active
+                    ? "border-brand bg-brand/10 ring-1 ring-brand/50"
+                    : "border-white/10 bg-graphite hover:border-white/25"
+                } ${approved && !active ? "opacity-50" : ""}`}
+              >
+                {rec && (
+                  <span className="absolute -top-2 left-3 rounded bg-brand px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
+                    Most popular
+                  </span>
+                )}
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  {opt.label}
+                </p>
+                <p className="font-display text-2xl font-bold text-brand-bright">
+                  {fmtMoney(itemsTotal(opt.lineItems))}
+                </p>
+                <p className="mt-1 text-[11px] leading-snug text-slate-500">
+                  {opt.lineItems.length} item{opt.lineItems.length === 1 ? "" : "s"}
+                  {active ? " · shown below" : ""}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* line items */}
       <div className="mt-5 overflow-hidden rounded-2xl border border-white/10">
-        {q.lineItems.map((li, i) => (
+        {items.map((li, i) => (
           <div
             key={i}
             className="flex items-start justify-between gap-3 border-b border-white/5 bg-graphite px-4 py-3"
@@ -114,6 +170,11 @@ export default function QuotePage() {
           </p>
           <p className="mt-1 text-sm text-silver">
             Signed by <span className="font-semibold">{q.signedBy}</span> · {q.signedAt}
+            {tiered && (
+              <span className="ml-1 rounded bg-brand/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-brand-bright">
+                {q.options[optIdx].label} option
+              </span>
+            )}
           </p>
           {job.scheduledFor && (
             <p className="mt-1 text-sm font-semibold text-brand-bright">
@@ -146,7 +207,7 @@ export default function QuotePage() {
           />
           <button
             disabled={!agree || name.trim().length < 3}
-            onClick={() => approveQuote(job.id, name.trim())}
+            onClick={() => approveQuote(job.id, name.trim(), tiered ? optIdx : undefined)}
             className="mt-3 w-full rounded-xl bg-brand py-3.5 text-base font-bold transition hover:bg-brand-bright disabled:opacity-40"
           >
             Approve & sign · {fmtMoney(total)}

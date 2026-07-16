@@ -97,71 +97,10 @@ function MaterialsRow({ job }) {
   );
 }
 
-function QuoteBuilder({ job, priceBook = [] }) {
-  const [items, setItems] = useState(
-    job.quote?.lineItems?.length
-      ? job.quote.lineItems
-      : [{ desc: "", amount: "" }]
-  );
-  const [addOn, setAddOn] = useState(
-    job.quote?.addOn || { desc: "Water softener flush", amount: 99, enabled: false }
-  );
-  const [offerAddOn, setOfferAddOn] = useState(Boolean(job.quote?.addOn));
-  const [depositOn, setDepositOn] = useState(Boolean(job.quote?.depositPct));
-  const [depositPct, setDepositPct] = useState(job.quote?.depositPct || 40);
-  const [renegotiating, setRenegotiating] = useState(false);
-
-  const subtotal = items.reduce((s, li) => s + Number(li.amount || 0), 0);
-  const setItem = (i, patch) =>
-    setItems(items.map((li, k) => (k === i ? { ...li, ...patch } : li)));
-
-  const send = () => {
-    sendQuote(job.id, {
-      lineItems: items.filter((li) => li.desc && Number(li.amount) > 0),
-      addOn: offerAddOn ? { ...addOn, enabled: false } : null,
-      depositPct: depositOn ? Number(depositPct) : 0,
-    });
-  };
-
-  if (job.quote?.status === "approved" && !renegotiating) {
-    return (
-      <div className="rounded-xl border border-brand/30 bg-brand/10 p-3">
-        <p className="text-sm font-semibold text-brand-bright">
-          Work authorization signed ✓
-        </p>
-        <p className="mt-1 text-xs text-silver">
-          Signed by <span className="font-semibold">{job.quote.signedBy}</span> ·{" "}
-          {job.quote.signedAt}
-        </p>
-        <div className="mt-1 flex items-center justify-between">
-          <p className="text-sm font-bold text-brand-bright">{fmtMoney(jobTotal(job))}</p>
-          <button
-            onClick={() => setRenegotiating(true)}
-            className="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold hover:bg-white/20"
-          >
-            Renegotiate price
-          </button>
-        </div>
-      </div>
-    );
-  }
-
+function LineItemsEditor({ items, setItems, priceBook }) {
+  const setItem = (i, patch) => setItems(items.map((li, k) => (k === i ? { ...li, ...patch } : li)));
   return (
     <div className="space-y-2">
-      {renegotiating && (
-        <div className="flex items-center justify-between rounded-lg border border-silver/25 bg-silver/10 p-2.5 text-xs text-silver">
-          <span>
-            Renegotiating a signed quote. Sending asks {job.customer.name.split(" ")[0]} to re-sign
-            at the new price.
-          </span>
-          <button
-            onClick={() => setRenegotiating(false)}
-            className="ml-2 shrink-0 font-bold hover:text-white"
-          >
-            Cancel
-          </button>
-        </div>
-      )}
       {items.map((li, i) => (
         <div key={i} className="flex gap-2">
           <input
@@ -200,8 +139,7 @@ function QuoteBuilder({ job, priceBook = [] }) {
               const item = priceBook.find((i) => i.id === e.target.value);
               if (!item) return;
               const blank = (li) => !li.desc && !li.amount;
-              const next = [...items.filter((li) => !blank(li)), { desc: item.name, amount: item.price }];
-              setItems(next);
+              setItems([...items.filter((li) => !blank(li)), { desc: item.name, amount: item.price }]);
             }}
             className="rounded-lg border border-brand/40 bg-brand/10 px-2 py-1.5 text-xs font-bold text-brand-bright outline-none"
           >
@@ -214,6 +152,178 @@ function QuoteBuilder({ job, priceBook = [] }) {
           </select>
         )}
       </div>
+    </div>
+  );
+}
+
+const GBB_LABELS = ["Good", "Better", "Best"];
+const blankItems = () => [{ desc: "", amount: "" }];
+const itemsTotal = (list) => list.reduce((s, li) => s + Number(li.amount || 0), 0);
+const cleanItems = (list) => list.filter((li) => li.desc && Number(li.amount) > 0);
+
+function QuoteBuilder({ job, priceBook = [] }) {
+  const q = job.quote;
+  const [mode, setMode] = useState(q?.options?.length ? "gbb" : "single");
+  const [items, setItems] = useState(q?.lineItems?.length ? q.lineItems : blankItems());
+  const [options, setOptions] = useState(
+    GBB_LABELS.map((label, i) => ({
+      label,
+      lineItems: q?.options?.[i]?.lineItems?.length ? q.options[i].lineItems : blankItems(),
+    }))
+  );
+  const [tab, setTab] = useState(Number.isInteger(q?.recommended) ? q.recommended : 1);
+  const [recommended, setRecommended] = useState(Number.isInteger(q?.recommended) ? q.recommended : 1);
+  const [addOn, setAddOn] = useState(
+    q?.addOn || { desc: "Water softener flush", amount: 99, enabled: false }
+  );
+  const [offerAddOn, setOfferAddOn] = useState(Boolean(q?.addOn));
+  const [depositOn, setDepositOn] = useState(Boolean(q?.depositPct));
+  const [depositPct, setDepositPct] = useState(q?.depositPct || 40);
+  const [renegotiating, setRenegotiating] = useState(false);
+
+  const setTabItems = (list) =>
+    setOptions(options.map((o, i) => (i === tab ? { ...o, lineItems: list } : o)));
+
+  const cleanedOptions = options
+    .map((o) => ({ label: o.label, lineItems: cleanItems(o.lineItems) }))
+    .filter((o) => o.lineItems.length);
+  const gbbReady = cleanedOptions.length >= 2;
+  const subtotal =
+    mode === "single"
+      ? itemsTotal(items)
+      : itemsTotal(options[Math.min(recommended, options.length - 1)].lineItems);
+  const canSend = mode === "single" ? subtotal > 0 : gbbReady;
+
+  const send = () => {
+    if (mode === "gbb") {
+      const recIdx = Math.min(
+        cleanedOptions.findIndex((o) => o.label === GBB_LABELS[recommended]) === -1
+          ? 0
+          : cleanedOptions.findIndex((o) => o.label === GBB_LABELS[recommended]),
+        cleanedOptions.length - 1
+      );
+      sendQuote(job.id, {
+        options: cleanedOptions,
+        recommended: recIdx,
+        addOn: offerAddOn ? { ...addOn, enabled: false } : null,
+        depositPct: depositOn ? Number(depositPct) : 0,
+      });
+    } else {
+      sendQuote(job.id, {
+        lineItems: cleanItems(items),
+        addOn: offerAddOn ? { ...addOn, enabled: false } : null,
+        depositPct: depositOn ? Number(depositPct) : 0,
+      });
+    }
+  };
+
+  if (q?.status === "approved" && !renegotiating) {
+    const chosen =
+      q.options?.length &&
+      q.options[Math.min(Number.isInteger(q.selectedOption) ? q.selectedOption : q.recommended || 0, q.options.length - 1)];
+    return (
+      <div className="rounded-xl border border-brand/30 bg-brand/10 p-3">
+        <p className="text-sm font-semibold text-brand-bright">
+          Work authorization signed ✓
+          {chosen && (
+            <span className="ml-2 rounded bg-brand/20 px-1.5 py-0.5 text-[10px] font-bold uppercase">
+              {chosen.label} option
+            </span>
+          )}
+        </p>
+        <p className="mt-1 text-xs text-silver">
+          Signed by <span className="font-semibold">{q.signedBy}</span> · {q.signedAt}
+        </p>
+        <div className="mt-1 flex items-center justify-between">
+          <p className="text-sm font-bold text-brand-bright">{fmtMoney(jobTotal(job))}</p>
+          <button
+            onClick={() => setRenegotiating(true)}
+            className="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold hover:bg-white/20"
+          >
+            Renegotiate price
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      {renegotiating && (
+        <div className="flex items-center justify-between rounded-lg border border-silver/25 bg-silver/10 p-2.5 text-xs text-silver">
+          <span>
+            Renegotiating a signed quote. Sending asks {job.customer.name.split(" ")[0]} to re-sign
+            at the new price.
+          </span>
+          <button
+            onClick={() => setRenegotiating(false)}
+            className="ml-2 shrink-0 font-bold hover:text-white"
+          >
+            Cancel
+          </button>
+        </div>
+      )}
+
+      {/* mode toggle */}
+      <div className="flex gap-1.5 rounded-lg bg-white/5 p-1">
+        {[
+          ["single", "Single price"],
+          ["gbb", "Good / Better / Best"],
+        ].map(([m, label]) => (
+          <button
+            key={m}
+            onClick={() => setMode(m)}
+            className={`flex-1 rounded-md px-2 py-1.5 text-xs font-bold transition ${
+              mode === m ? "bg-brand text-white" : "text-slate-400 hover:text-white"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {mode === "single" ? (
+        <LineItemsEditor items={items} setItems={setItems} priceBook={priceBook} />
+      ) : (
+        <>
+          <div className="flex gap-1.5">
+            {options.map((o, i) => (
+              <button
+                key={o.label}
+                onClick={() => setTab(i)}
+                className={`flex-1 rounded-lg px-2 py-2 text-xs font-bold transition ${
+                  tab === i ? "bg-brand text-white" : "bg-white/5 text-slate-400 hover:text-white"
+                }`}
+              >
+                {recommended === i ? "★ " : ""}
+                {o.label}
+                <span className="block text-[10px] font-semibold opacity-80">
+                  {fmtMoney(itemsTotal(o.lineItems))}
+                </span>
+              </button>
+            ))}
+          </div>
+          <LineItemsEditor
+            items={options[tab].lineItems}
+            setItems={setTabItems}
+            priceBook={priceBook}
+          />
+          <button
+            onClick={() => setRecommended(tab)}
+            disabled={recommended === tab}
+            className="text-xs font-semibold text-slate-400 hover:text-white disabled:text-brand-bright"
+          >
+            {recommended === tab
+              ? "★ This is the recommended option"
+              : "☆ Recommend this option to the customer"}
+          </button>
+          {!gbbReady && (
+            <p className="text-[11px] text-slate-600">
+              Fill at least two options (Good and Better) to send a tiered quote.
+            </p>
+          )}
+        </>
+      )}
 
       <label className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 p-2.5 text-sm">
         <input
@@ -255,29 +365,28 @@ function QuoteBuilder({ job, priceBook = [] }) {
 
       <div className="flex items-center justify-between pt-1">
         <p className="text-sm text-slate-400">
-          Quote total: <span className="text-base font-bold text-brand-bright">{fmtMoney(subtotal)}</span>
+          {mode === "gbb" ? "Recommended total:" : "Quote total:"}{" "}
+          <span className="text-base font-bold text-brand-bright">{fmtMoney(subtotal)}</span>
         </p>
         <button
           onClick={send}
-          disabled={subtotal <= 0}
+          disabled={!canSend}
           className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-bright disabled:opacity-40"
         >
           {renegotiating
             ? "Text updated quote (re-sign)"
-            : job.quote?.status === "sent"
+            : q?.status === "sent"
               ? "Re-send quote"
               : "Text quote to customer"}
         </button>
       </div>
-      {job.quote?.status === "sent" && (
+      {q?.status === "sent" && (
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs text-silver">
             Quote sent, waiting on signature.
             <span className="block text-[10px] text-slate-600">
               Auto follow-up texts at 48h and day 5 if no answer.
-              {job.quote.followUps
-                ? ` Sent ${job.quote.followUps}, last at ${job.quote.lastFollowUp}.`
-                : ""}
+              {q.followUps ? ` Sent ${q.followUps}, last at ${q.lastFollowUp}.` : ""}
             </span>
           </p>
           <button
@@ -502,7 +611,7 @@ export default function JobDetail({ job, priceBook = [], onClose }) {
               </a>
             )}
           </div>
-          {!job.quote?.lineItems?.length && <PricePoint job={job} />}
+          {!(job.quote && (job.quote.lineItems?.length || job.quote.options?.length)) && <PricePoint job={job} />}
           <QuoteBuilder key={job.quote?.status || "draft"} job={job} priceBook={priceBook} />
         </div>
 

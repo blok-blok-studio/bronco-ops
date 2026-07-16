@@ -8,6 +8,7 @@ import {
   contractDefaults,
   fmtMoney,
   jobTotal,
+  quoteItems,
   signContract,
 } from "@/lib/actions";
 
@@ -90,9 +91,9 @@ export default function ContractPage() {
 
         <Section n={2} title="Scope of work">
           {c.scope}
-          {job.quote?.lineItems?.length > 0 && (
+          {quoteItems(job.quote).length > 0 && (
             <ul className="mt-1.5 list-disc pl-5">
-              {job.quote.lineItems.map((li, i) => (
+              {quoteItems(job.quote).map((li, i) => (
                 <li key={i}>
                   {li.desc} ({fmtMoney(li.amount)})
                 </li>
@@ -228,7 +229,7 @@ export default function ContractPage() {
           >
             Sign agreement
           </button>
-          {job.quote?.lineItems?.length > 0 && job.quote.status !== "approved" && (
+          {quoteItems(job.quote).length > 0 && job.quote.status !== "approved" && (
             <p className="mt-2 text-center text-xs text-silver">
               One signature covers everything: signing here also approves your quoted price and
               books your window. Nothing else to sign.
