@@ -15,7 +15,7 @@ const barlow = Barlow_Condensed({
 export const metadata = {
   title: "Bronco Ops · Bronco Plumbing",
   description:
-    "Job management built for Bronco Plumbing — Blue Mound, TX. Every call answered, every job tracked, every invoice paid.",
+    "Job management built for Bronco Plumbing in Blue Mound, TX. Every call answered, every job tracked, every invoice paid.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

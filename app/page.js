@@ -1,24 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useStore } from "@/lib/store";
+import { useEffect, useRef, useState } from "react";
+import { resetDemo, useStore } from "@/lib/store";
 import { fmtMoney, jobTotal } from "@/lib/actions";
 import Board, { DannyRunOrder } from "@/components/Board";
+import CalendarView from "@/components/CalendarView";
 import DannyView from "@/components/DannyView";
 import JobDetail from "@/components/JobDetail";
 import MissedCallDemo from "@/components/MissedCallDemo";
+import NewJobModal from "@/components/NewJobModal";
+import ReportsView from "@/components/ReportsView";
+import ReviewQrPopup from "@/components/ReviewQrPopup";
 import DemoGuide from "@/components/DemoGuide";
 import Toasts from "@/components/Toasts";
 
 function Logo() {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-600 font-display text-xl font-bold">
+      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand font-display text-xl font-bold">
         B
       </span>
       <div className="leading-none">
-        <p className="font-display text-xl font-bold uppercase tracking-wider">Bronco Ops</p>
-        <p className="text-[10px] tracking-wide text-zinc-500">Bronco Plumbing · Blue Mound, TX</p>
+        <p className="chrome-text font-display text-xl font-bold uppercase tracking-wider">Bronco Ops</p>
+        <p className="text-[10px] tracking-wide text-slate-500">Bronco Plumbing · Blue Mound, TX</p>
       </div>
     </div>
   );
@@ -31,6 +35,22 @@ export default function Home() {
   const [showCall, setShowCall] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const [showNotifs, setShowNotifs] = useState(false);
+  const [showQr, setShowQr] = useState(false);
+  const [showNewJob, setShowNewJob] = useState(false);
+  const [view, setView] = useState("board");
+  const [confirmReset, setConfirmReset] = useState(false);
+  const resetTimer = useRef(null);
+
+  const onReset = () => {
+    if (confirmReset) {
+      clearTimeout(resetTimer.current);
+      resetDemo();
+      return;
+    }
+    setConfirmReset(true);
+    clearTimeout(resetTimer.current);
+    resetTimer.current = setTimeout(() => setConfirmReset(false), 3500);
+  };
 
   useEffect(() => {
     const saved = sessionStorage.getItem("bronco-role");
@@ -46,7 +66,7 @@ export default function Home() {
   if (!state) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <span className="flex h-14 w-14 animate-pulse items-center justify-center rounded-xl bg-red-600 font-display text-3xl font-bold">
+        <span className="flex h-14 w-14 animate-pulse items-center justify-center rounded-xl bg-brand font-display text-3xl font-bold">
           B
         </span>
       </div>
@@ -81,7 +101,7 @@ export default function Home() {
                   key={r}
                   onClick={() => setRole(r)}
                   className={`rounded-md px-3 py-1.5 text-xs font-bold transition ${
-                    role === r ? "bg-white text-black" : "text-zinc-400 hover:text-white"
+                    role === r ? "bg-white text-black" : "text-slate-400 hover:text-white"
                   }`}
                 >
                   {label}
@@ -97,26 +117,49 @@ export default function Home() {
                 >
                   🔔
                   {(state.notifications || []).length > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold">
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold">
                       {(state.notifications || []).length}
                     </span>
                   )}
                 </button>
                 {showNotifs && (
-                  <div className="absolute right-0 top-11 z-50 w-80 rounded-xl border border-white/10 bg-zinc-950 p-2 shadow-2xl">
+                  <div className="absolute right-0 top-11 z-50 w-80 rounded-xl border border-white/10 bg-charcoal p-2 shadow-2xl">
                     {(state.notifications || []).slice(0, 8).map((n, i) => (
                       <div key={i} className="rounded-lg p-2 text-xs hover:bg-white/5">
-                        <p className="leading-snug text-zinc-200">{n.body}</p>
-                        <p className="mt-0.5 text-[10px] text-zinc-600">{n.ts}</p>
+                        <p className="leading-snug text-chrome">{n.body}</p>
+                        <p className="mt-0.5 text-[10px] text-slate-600">{n.ts}</p>
                       </div>
                     ))}
                   </div>
                 )}
               </div>
             )}
+            <a
+              href="/settings"
+              className="rounded-lg bg-white/5 px-2.5 py-2 text-xs font-bold text-silver transition hover:bg-white/10 hover:text-white"
+              aria-label="Settings"
+            >
+              ⚙
+            </a>
+            <button
+              onClick={onReset}
+              className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
+                confirmReset
+                  ? "bg-white text-black"
+                  : "bg-white/5 text-silver hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              {confirmReset ? "Tap again to reset" : "↺ Reset"}
+            </button>
+            <button
+              onClick={() => setShowQr(true)}
+              className="rounded-lg bg-white/5 px-3 py-2 text-xs font-bold text-silver transition hover:bg-white/10 hover:text-white"
+            >
+              ★ Review QR
+            </button>
             <button
               onClick={() => setShowGuide(true)}
-              className="rounded-lg bg-red-600 px-3 py-2 text-xs font-bold transition hover:bg-red-500"
+              className="rounded-lg bg-brand px-3 py-2 text-xs font-bold transition hover:bg-brand-bright"
             >
               Demo
             </button>
@@ -129,42 +172,85 @@ export default function Home() {
           <>
             {/* stat strip */}
             <div className="mb-3 grid grid-cols-3 gap-2">
-              <div className="rounded-xl border border-white/10 bg-zinc-900/60 p-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+              <div className="rounded-xl border border-white/10 bg-graphite/60 p-3">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   Collected
                 </p>
-                <p className="font-display text-2xl font-bold text-emerald-400">{fmtMoney(collected)}</p>
+                <p className="font-display text-2xl font-bold text-brand-bright">{fmtMoney(collected)}</p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-zinc-900/60 p-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+              <div className="rounded-xl border border-white/10 bg-graphite/60 p-3">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   Booked
                 </p>
                 <p className="font-display text-2xl font-bold">{fmtMoney(booked)}</p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-zinc-900/60 p-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+              <div className="rounded-xl border border-white/10 bg-graphite/60 p-3">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   In pipeline
                 </p>
-                <p className="font-display text-2xl font-bold text-zinc-300">{fmtMoney(pipeline)}</p>
+                <p className="font-display text-2xl font-bold text-silver">{fmtMoney(pipeline)}</p>
               </div>
             </div>
 
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h1 className="font-display text-2xl font-bold uppercase tracking-wide">Job board</h1>
-              <button
-                onClick={() => setShowCall(true)}
-                className="rounded-lg border border-red-500/50 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-400 transition hover:bg-red-500/20"
-              >
-                ▶ Simulate missed call
-              </button>
+              <div className="flex items-center gap-3">
+                <h1 className="font-display text-2xl font-bold uppercase tracking-wide">
+                  {view === "board" ? "Job board" : view === "calendar" ? "Calendar" : "Reports"}
+                </h1>
+                <div className="flex rounded-lg bg-white/5 p-0.5">
+                  {[
+                    ["board", "Board"],
+                    ["calendar", "Calendar"],
+                    ["reports", "Reports"],
+                  ].map(([v, label]) => (
+                    <button
+                      key={v}
+                      onClick={() => setView(v)}
+                      className={`rounded-md px-3 py-1.5 text-xs font-bold transition ${
+                        view === v ? "bg-brand text-white" : "text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => setShowNewJob(true)}
+                  className="rounded-lg bg-brand px-3 py-2 text-xs font-bold transition hover:bg-brand-bright"
+                >
+                  + New job
+                </button>
+                <button
+                  onClick={() => setShowCall(true)}
+                  className="rounded-lg border border-brand/50 bg-brand/10 px-3 py-2 text-xs font-bold text-brand-bright transition hover:bg-brand/20"
+                >
+                  ▶ Simulate missed call
+                </button>
+              </div>
             </div>
 
-            <DannyRunOrder state={state} />
-            <Board state={state} onOpen={setOpenJobId} />
-            <p className="mt-1 text-center text-[11px] text-zinc-700">
-              Drag cards between columns · tap a card for quotes, invoices & texts · open a second
-              tab to see live sync
-            </p>
+            {view === "board" ? (
+              <>
+                <DannyRunOrder state={state} />
+                <Board state={state} onOpen={setOpenJobId} />
+                <p className="mt-1 text-center text-[11px] text-slate-700">
+                  Drag cards between columns · tap a card for quotes, invoices & texts · open a
+                  second tab to see live sync
+                </p>
+              </>
+            ) : view === "calendar" ? (
+              <>
+                <CalendarView state={state} onOpen={setOpenJobId} />
+                <p className="mt-1 text-center text-[11px] text-slate-700">
+                  Drag a job onto a window to schedule or reschedule it · the customer is texted
+                  automatically
+                </p>
+              </>
+            ) : (
+              <ReportsView state={state} />
+            )}
           </>
         ) : (
           <DannyView state={state} />
@@ -176,6 +262,10 @@ export default function Home() {
         <JobDetail job={openJob} onClose={() => setOpenJobId(null)} />
       )}
       {showCall && <MissedCallDemo onClose={() => setShowCall(false)} />}
+      {showQr && <ReviewQrPopup onClose={() => setShowQr(false)} />}
+      {showNewJob && (
+        <NewJobModal onClose={() => setShowNewJob(false)} onCreated={setOpenJobId} />
+      )}
       {showGuide && (
         <DemoGuide
           state={state}
