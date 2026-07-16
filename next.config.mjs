@@ -8,11 +8,13 @@
 //   data: URIs for the generated QR codes.
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  // dev builds need eval for source maps; production stays strict
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV !== "production" ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://*.basemaps.cartocdn.com https://*.public.blob.vercel-storage.com",
   "font-src 'self'",
-  "connect-src 'self' https://router.project-osrm.org https://nominatim.openstreetmap.org",
+  "media-src 'self' https://*.public.blob.vercel-storage.com",
+  "connect-src 'self' https://router.project-osrm.org https://nominatim.openstreetmap.org https://vercel.com https://*.blob.vercel-storage.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
