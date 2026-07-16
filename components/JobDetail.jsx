@@ -12,7 +12,9 @@ import {
   moveJob,
   sendInvoice,
   sendQuote,
+  sendQuoteFollowUp,
   setJobValue,
+  setMaterialsCost,
   setSchedule,
 } from "@/lib/actions";
 import { SourceBadge } from "./Board";
@@ -53,6 +55,41 @@ function PricePoint({ job }) {
         className="rounded-lg bg-brand px-3 py-2 text-xs font-bold transition hover:bg-brand-bright disabled:opacity-30"
       >
         Set
+      </button>
+    </div>
+  );
+}
+
+function MaterialsRow({ job }) {
+  const [val, setVal] = useState(String(job.materialsCost || ""));
+  const total = jobTotal(job);
+  const cost = Number(val || 0);
+  const dirty = cost !== (job.materialsCost || 0);
+  return (
+    <div className="mb-3 flex items-center gap-2 rounded-xl border border-white/10 bg-graphite p-3">
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          Materials & parts cost
+        </p>
+        <p className="text-[10px] leading-snug text-slate-600">
+          {total > 0 && cost > 0
+            ? `Margin on this job: ${fmtMoney(total - cost)} (${Math.round(((total - cost) / total) * 100)}%)`
+            : "Feeds the gross margin number in Reports."}
+        </p>
+      </div>
+      <span className="text-sm font-bold text-silver">$</span>
+      <input
+        value={val}
+        onChange={(e) => setVal(e.target.value.replace(/[^0-9]/g, ""))}
+        inputMode="numeric"
+        className="w-20 rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-right text-sm font-bold outline-none focus:border-brand/60"
+      />
+      <button
+        disabled={!dirty}
+        onClick={() => setMaterialsCost(job.id, val)}
+        className="rounded-lg bg-white/10 px-3 py-2 text-xs font-bold transition hover:bg-white/20 disabled:opacity-30"
+      >
+        Save
       </button>
     </div>
   );
@@ -209,9 +246,23 @@ function QuoteBuilder({ job }) {
         </button>
       </div>
       {job.quote?.status === "sent" && (
-        <p className="text-xs text-silver">
-          Quote sent, waiting on customer signature.
-        </p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs text-silver">
+            Quote sent, waiting on signature.
+            <span className="block text-[10px] text-slate-600">
+              Auto follow-up texts at 48h and day 5 if no answer.
+              {job.quote.followUps
+                ? ` Sent ${job.quote.followUps}, last at ${job.quote.lastFollowUp}.`
+                : ""}
+            </span>
+          </p>
+          <button
+            onClick={() => sendQuoteFollowUp(job.id)}
+            className="shrink-0 rounded-lg bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-slate-400 hover:bg-white/10 hover:text-white"
+          >
+            Send follow-up now
+          </button>
+        </div>
       )}
     </div>
   );
@@ -475,6 +526,9 @@ export default function JobDetail({ job, onClose }) {
               ? `· ${TECH_NAMES[job.assignedTo]} is on the job now ↗`
               : "· customer tracking page ↗"}
         </a>
+
+        {/* job costs */}
+        <MaterialsRow job={job} />
 
         {/* completion */}
         {job.completion && (

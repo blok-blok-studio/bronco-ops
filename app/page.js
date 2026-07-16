@@ -8,6 +8,8 @@ import CalendarView from "@/components/CalendarView";
 import DannyView from "@/components/DannyView";
 import JobDetail from "@/components/JobDetail";
 import MissedCallDemo from "@/components/MissedCallDemo";
+import NewJobModal from "@/components/NewJobModal";
+import ReportsView from "@/components/ReportsView";
 import ReviewQrPopup from "@/components/ReviewQrPopup";
 import DemoGuide from "@/components/DemoGuide";
 import Toasts from "@/components/Toasts";
@@ -34,6 +36,7 @@ export default function Home() {
   const [showGuide, setShowGuide] = useState(false);
   const [showNotifs, setShowNotifs] = useState(false);
   const [showQr, setShowQr] = useState(false);
+  const [showNewJob, setShowNewJob] = useState(false);
   const [view, setView] = useState("board");
   const [confirmReset, setConfirmReset] = useState(false);
   const resetTimer = useRef(null);
@@ -131,6 +134,13 @@ export default function Home() {
                 )}
               </div>
             )}
+            <a
+              href="/settings"
+              className="rounded-lg bg-white/5 px-2.5 py-2 text-xs font-bold text-silver transition hover:bg-white/10 hover:text-white"
+              aria-label="Settings"
+            >
+              ⚙
+            </a>
             <button
               onClick={onReset}
               className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
@@ -185,12 +195,13 @@ export default function Home() {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
                 <h1 className="font-display text-2xl font-bold uppercase tracking-wide">
-                  {view === "board" ? "Job board" : "Calendar"}
+                  {view === "board" ? "Job board" : view === "calendar" ? "Calendar" : "Reports"}
                 </h1>
                 <div className="flex rounded-lg bg-white/5 p-0.5">
                   {[
                     ["board", "Board"],
                     ["calendar", "Calendar"],
+                    ["reports", "Reports"],
                   ].map(([v, label]) => (
                     <button
                       key={v}
@@ -204,12 +215,20 @@ export default function Home() {
                   ))}
                 </div>
               </div>
-              <button
-                onClick={() => setShowCall(true)}
-                className="rounded-lg border border-brand/50 bg-brand/10 px-3 py-2 text-xs font-bold text-brand-bright transition hover:bg-brand/20"
-              >
-                ▶ Simulate missed call
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => setShowNewJob(true)}
+                  className="rounded-lg bg-brand px-3 py-2 text-xs font-bold transition hover:bg-brand-bright"
+                >
+                  + New job
+                </button>
+                <button
+                  onClick={() => setShowCall(true)}
+                  className="rounded-lg border border-brand/50 bg-brand/10 px-3 py-2 text-xs font-bold text-brand-bright transition hover:bg-brand/20"
+                >
+                  ▶ Simulate missed call
+                </button>
+              </div>
             </div>
 
             {view === "board" ? (
@@ -221,7 +240,7 @@ export default function Home() {
                   second tab to see live sync
                 </p>
               </>
-            ) : (
+            ) : view === "calendar" ? (
               <>
                 <CalendarView state={state} onOpen={setOpenJobId} />
                 <p className="mt-1 text-center text-[11px] text-slate-700">
@@ -229,6 +248,8 @@ export default function Home() {
                   automatically
                 </p>
               </>
+            ) : (
+              <ReportsView state={state} />
             )}
           </>
         ) : (
@@ -242,6 +263,9 @@ export default function Home() {
       )}
       {showCall && <MissedCallDemo onClose={() => setShowCall(false)} />}
       {showQr && <ReviewQrPopup onClose={() => setShowQr(false)} />}
+      {showNewJob && (
+        <NewJobModal onClose={() => setShowNewJob(false)} onCreated={setOpenJobId} />
+      )}
       {showGuide && (
         <DemoGuide
           state={state}

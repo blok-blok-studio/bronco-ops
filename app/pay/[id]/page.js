@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { useStore } from "@/lib/store";
-import { fmtMoney, markDepositPaid, markPaid } from "@/lib/actions";
+import { fmtMoney, getSettings, markDepositPaid, markPaid } from "@/lib/actions";
 import NewsletterSignup from "@/components/NewsletterSignup";
 
 const DEMO_CARD = { name: "", number: "4242 4242 4242 4242", exp: "12/28", cvc: "123" };
@@ -16,6 +16,7 @@ export default function PayPage() {
   const { id } = useParams();
   const state = useStore();
   const [card, setCard] = useState({ name: "", number: "", exp: "", cvc: "" });
+  const [method, setMethod] = useState("card");
   const [processing, setProcessing] = useState(false);
   const [paidKind, setPaidKind] = useState(null);
 
@@ -114,6 +115,33 @@ export default function PayPage() {
             </span>
           </div>
 
+          {/* payment method */}
+          {getSettings(state).financingEnabled && due.amount >= 500 && (
+            <div className="mt-4 flex gap-1.5 rounded-xl bg-white/5 p-1">
+              {[
+                ["card", "Pay in full"],
+                ["financing", `4 payments of ${fmtMoney(Math.ceil(due.amount / 4))}`],
+              ].map(([m, label]) => (
+                <button
+                  key={m}
+                  onClick={() => setMethod(m)}
+                  className={`flex-1 rounded-lg px-2 py-2 text-xs font-bold transition ${
+                    method === m ? "bg-brand text-white" : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          {method === "financing" && (
+            <div className="mt-2 rounded-xl border border-white/10 bg-graphite p-3 text-xs leading-relaxed text-silver">
+              Interest-free financing: {fmtMoney(Math.ceil(due.amount / 4))} today, then 3 more
+              payments every 2 weeks. No fees when you pay on time. Provided through our payment
+              partner, decision in seconds.
+            </div>
+          )}
+
           {/* card form */}
           <div className="mt-4 space-y-2.5 rounded-2xl border border-white/10 bg-graphite p-4">
             <input
@@ -162,7 +190,11 @@ export default function PayPage() {
             onClick={pay}
             className="mt-4 w-full rounded-xl bg-brand py-3.5 text-base font-bold transition hover:bg-brand-bright disabled:opacity-40"
           >
-            {processing ? "Processing…" : `Pay ${fmtMoney(due.amount)}`}
+            {processing
+              ? "Processing…"
+              : method === "financing"
+                ? `Start plan · ${fmtMoney(Math.ceil(due.amount / 4))} today`
+                : `Pay ${fmtMoney(due.amount)}`}
           </button>
 
           <p className="mt-3 text-center text-[10px] leading-relaxed text-slate-600">
