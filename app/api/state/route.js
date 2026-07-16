@@ -7,11 +7,12 @@ export const dynamic = "force-dynamic";
 // Full board state. Crew only.
 export async function GET(req) {
   const token = req.cookies.get(SESSION_COOKIE)?.value;
-  if (!(await verifySessionToken(token))) {
+  const user = await verifySessionToken(token);
+  if (!user) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   try {
-    return NextResponse.json(await readState());
+    return NextResponse.json({ ...(await readState()), user });
   } catch (e) {
     return NextResponse.json({ error: "database unavailable" }, { status: 503 });
   }
