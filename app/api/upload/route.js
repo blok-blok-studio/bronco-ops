@@ -1,31 +1,41 @@
 import { NextResponse } from "next/server";
-import { put } from "@vercel/blob";
+import { handleUpload } from "@vercel/blob/client";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-// Job photo upload (crew only). The client downscales to a small JPEG before
-// sending; stored blobs get unguessable public URLs, the same capability
-// model as job links.
+// Direct-to-storage uploads (photos AND videos). The phone uploads straight
+// to Vercel Blob with a short-lived token from this route, so there's no
+// serverless body-size ceiling. Crew session required to get a token; blob
+// URLs are unguessable. The client records the Media row after the upload
+// completes.
 export async function POST(req) {
   const user = await verifySessionToken(req.cookies.get(SESSION_COOKIE)?.value);
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
     return NextResponse.json({ error: "storage not configured" }, { status: 503 });
   }
-  const type = req.headers.get("content-type") || "";
-  if (!type.startsWith("image/")) {
-    return NextResponse.json({ error: "images only" }, { status: 415 });
+  const body = await req.json();
+  try {
+    const json = await handleUpload({
+      body,
+      request: req,
+      onBeforeGenerateToken: async () => ({
+        allowedContentTypes: [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/heic",
+          "video/mp4",
+          "video/quicktime",
+          "video/webm",
+        ],
+        maximumSizeInBytes: 500 * 1024 * 1024,
+        addRandomSuffix: true,
+      }),
+    });
+    return NextResponse.json(json);
+  } catch (e) {
+    return NextResponse.json({ error: e?.message || "upload failed" }, { status: 400 });
   }
-  const body = await req.arrayBuffer();
-  if (body.byteLength > 4 * 1024 * 1024) {
-    return NextResponse.json({ error: "too large" }, { status: 413 });
-  }
-  const ext = type.includes("png") ? "png" : "jpg";
-  const blob = await put(`job-photos/${Date.now()}.${ext}`, body, {
-    access: "public",
-    contentType: type,
-    addRandomSuffix: true,
-  });
-  return NextResponse.json({ url: blob.url });
 }

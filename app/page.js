@@ -6,6 +6,7 @@ import { fmtMoney, jobTotal } from "@/lib/actions";
 import Board, { DannyRunOrder } from "@/components/Board";
 import CalendarView from "@/components/CalendarView";
 import CustomersView from "@/components/CustomersView";
+import MediaView from "@/components/MediaView";
 import MoneyView from "@/components/MoneyView";
 import DannyView from "@/components/DannyView";
 import JobDetail from "@/components/JobDetail";
@@ -167,7 +168,7 @@ export default function Home() {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
                 <h1 className="font-display text-2xl font-bold uppercase tracking-wide">
-                  {{ board: "Job board", calendar: "Calendar", reports: "Reports", money: "Money", customers: "Customers" }[view]}
+                  {{ board: "Job board", calendar: "Calendar", reports: "Reports", money: "Money", customers: "Customers", media: "Media" }[view]}
                 </h1>
                 <div className="scroll-thin flex overflow-x-auto rounded-lg bg-white/5 p-0.5">
                   {[
@@ -175,6 +176,7 @@ export default function Home() {
                     ["calendar", "Calendar"],
                     ["money", "Money"],
                     ["customers", "Customers"],
+                    ["media", "Media"],
                     ["reports", "Reports"],
                   ].map(([v, label]) => (
                     <button
@@ -218,6 +220,8 @@ export default function Home() {
               <MoneyView state={state} />
             ) : view === "customers" ? (
               <CustomersView state={state} onOpen={setOpenJobId} />
+            ) : view === "media" ? (
+              <MediaView state={state} />
             ) : (
               <ReportsView state={state} />
             )}

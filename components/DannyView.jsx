@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { completeJob, onMyWay, startJob, updateLiveLocation } from "@/lib/actions";
 import { haversineM } from "@/lib/geo";
+import { uploadMedia } from "@/lib/media";
 import ContractModal from "./ContractModal";
 
 // While a job is en route, stream this phone's real GPS into the job so the
@@ -106,17 +107,6 @@ function SignaturePad({ onInk }) {
   );
 }
 
-// Downscale a phone photo to <=1600px JPEG so it uploads fast from the field.
-async function shrinkImage(file) {
-  const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bmp.width * scale);
-  canvas.height = Math.round(bmp.height * scale);
-  canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
-  return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
-}
-
 function CompleteModal({ job, onClose }) {
   const [photoUrl, setPhotoUrl] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -130,14 +120,7 @@ function CompleteModal({ job, onClose }) {
     setUploading(true);
     setUploadError(false);
     try {
-      const small = await shrinkImage(file);
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        headers: { "Content-Type": "image/jpeg" },
-        body: small,
-      });
-      if (!res.ok) throw new Error();
-      const { url } = await res.json();
+      const { url } = await uploadMedia(file, { jobId: job.id, note: `Close-out: ${job.service}` });
       setPhotoUrl(url);
     } catch {
       setUploadError(true);
