@@ -2,17 +2,16 @@
 
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import { useStore } from "@/lib/store";
+import { useJob } from "@/lib/useJob";
 import { approveQuote, fmtMoney, setCustomerAddOn } from "@/lib/actions";
 
 export default function QuotePage() {
   const { id } = useParams();
-  const state = useStore();
+  const { job, loading } = useJob(id);
   const [agree, setAgree] = useState(false);
   const [name, setName] = useState("");
 
-  if (!state) return <div className="min-h-screen bg-[#0A0A0A]" />;
-  const job = state.jobs.find((j) => j.id === id);
+  if (loading) return <div className="min-h-screen bg-[#0A0A0A]" />;
 
   if (!job?.quote?.lineItems?.length) {
     return (

@@ -1,53 +1,48 @@
 import "dotenv/config";
 import { prisma } from "../lib/prisma";
+import seed from "../data/seed.json";
 
 async function main() {
-  const linda = await prisma.customer.upsert({
-    where: { id: "seed-linda" },
-    update: {},
-    create: {
-      id: "seed-linda",
-      name: "Linda Reyes",
-      phone: "(817) 555-0139",
-      address: "964 Meandering Way",
-      city: "Keller",
-    },
-  });
-  const karen = await prisma.customer.upsert({
-    where: { id: "seed-karen" },
-    update: {},
-    create: {
-      id: "seed-karen",
-      name: "Karen Whitfield",
-      phone: "(817) 555-0177",
-      address: "233 Ranch House Rd",
-      city: "Saginaw",
-    },
-  });
-  await prisma.job.createMany({
-    data: [
-      {
-        service: "Burst Pipe Emergency",
-        description: "Pipe burst behind the washer box.",
-        status: "scheduled",
-        source: "Missed Call",
-        urgent: true,
-        value: 720,
-        assignedTo: "danny",
-        customerId: linda.id,
+  // Clear the pre-Phase-1 starter rows (kept only sample data).
+  await prisma.job.deleteMany({ where: { customerId: { in: ["seed-linda", "seed-karen"] } } });
+  await prisma.customer.deleteMany({ where: { id: { in: ["seed-linda", "seed-karen"] } } });
+
+  for (const j of (seed as any).jobs) {
+    const exists = await prisma.job.findUnique({ where: { id: j.id } });
+    if (exists) continue;
+    const customer = await prisma.customer.create({
+      data: {
+        name: j.customer.name,
+        phone: j.customer.phone,
+        address: j.customer.address,
+        city: j.customer.city,
       },
-      {
-        service: "Slab Leak Repair",
-        description: "Hot-side slab leak under the master bath.",
-        status: "quoted",
-        source: "Call",
-        value: 4850,
-        customerId: karen.id,
+    });
+    await prisma.job.create({
+      data: {
+        id: j.id,
+        service: j.service,
+        desc: j.desc || "",
+        status: j.status,
+        source: j.source || "Call",
+        aiAnswered: Boolean(j.aiAnswered),
+        urgent: Boolean(j.urgent),
+        enroute: Boolean(j.enroute),
+        value: j.value || 0,
+        assignedTo: j.assignedTo || null,
+        sortOrder: j.order || null,
+        coords: j.coords || null,
+        quote: j.quote || null,
+        depositInvoice: j.depositInvoice || null,
+        invoice: j.invoice || null,
+        completion: j.completion || null,
+        tracking: j.enroute ? { startedAt: Date.now() - 6.5 * 60 * 1000, durationMin: 14 } : null,
+        messages: j.messages || [],
+        customerId: customer.id,
       },
-    ],
-    skipDuplicates: true,
-  });
-  console.log("Seeded", await prisma.customer.count(), "customers,", await prisma.job.count(), "jobs");
+    });
+  }
+  console.log("Seeded:", await prisma.customer.count(), "customers,", await prisma.job.count(), "jobs");
 }
 
 main().finally(() => prisma.$disconnect());

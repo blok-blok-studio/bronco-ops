@@ -16,14 +16,15 @@ a human can create.
 - `/pay` refuses anything except the documented 4242 demo card and tells real
   customers how to actually pay.
 
-## Phase 1: shared database (unblocks everything)
+## Phase 1: shared database — DONE 2026-07-16
 
-1. **(Chase)** Create a Postgres database (Neon free tier or Vercel Postgres)
-   and add `DATABASE_URL` to Vercel env.
-2. Move jobs/customers/messages/newsletter/settings from localStorage to the
-   DB behind API routes; keep the same UI. Board sync then works across
-   Colton's phone, Luke's phone and the web.
-3. Replace the passcode cookie with per-user logins (Colton, Luke, Chase).
+Prisma Postgres is live. All jobs/customers/messages/newsletter/settings run
+through /api/state, /api/job/[id] and /api/actions (lib/server/ops.js) against
+the database. Cross-device board sync, real /book leads and phone-to-phone GPS
+relay all verified. Legacy localStorage data auto-imports on first crew visit.
+
+Remaining from this phase:
+- Per-user logins (Colton, Luke, Chase) to replace the shared crew passcode.
 
 ## Phase 2: real payments (Stripe)
 

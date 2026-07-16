@@ -1,5 +1,3 @@
-// Starter models — replace with your own (full Bronco Ops schema lands in Phase 1)
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -20,17 +18,51 @@ model Customer {
 }
 
 model Job {
-  id           String   @id @default(cuid())
-  service      String
-  description  String?
-  status       String   @default("new")
-  source       String   @default("Call")
-  urgent       Boolean  @default(false)
-  value        Int      @default(0)
-  scheduledFor String?
-  assignedTo   String?
-  customerId   String
-  customer     Customer @relation(fields: [customerId], references: [id])
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id              String    @id @default(cuid())
+  service         String
+  desc            String?
+  status          String    @default("new")
+  source          String    @default("Call")
+  aiAnswered      Boolean   @default(false)
+  urgent          Boolean   @default(false)
+  enroute         Boolean   @default(false)
+  fresh           Boolean   @default(false)
+  confirmed       Boolean   @default(false)
+  value           Int       @default(0)
+  materialsCost   Int       @default(0)
+  assignedTo      String?
+  sortOrder       Int?
+  scheduledFor    String?
+  requestedWindow String?
+  coords          Json?
+  quote           Json?
+  contract        Json?
+  depositInvoice  Json?
+  invoice         Json?
+  completion      Json?
+  tracking        Json?
+  liveLocation    Json?
+  messages        Json      @default("[]")
+  customerId      String
+  customer        Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  body      String
+  ts        String
+  createdAt DateTime @default(now())
+}
+
+model NewsletterEntry {
+  email     String   @id
+  ts        String
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value Json
 }
