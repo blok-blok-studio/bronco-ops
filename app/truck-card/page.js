@@ -25,9 +25,7 @@ export default function TruckCardPage() {
       {/* the card */}
       <div className="w-[340px] rounded-3xl bg-white p-6 text-center text-black shadow-2xl">
         <div className="flex items-center justify-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand font-display text-xl font-bold text-white">
-            B
-          </span>
+          <img src="/bronco.png" alt="Bronco Plumbing" className="h-9 w-9 rounded-lg shrink-0 bg-white object-contain" />
           <p className="font-display text-2xl font-bold uppercase tracking-wider">
             Bronco Plumbing
           </p>
