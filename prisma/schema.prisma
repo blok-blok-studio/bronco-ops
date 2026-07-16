@@ -45,6 +45,8 @@ model Job {
   messages        Json      @default("[]")
   customerId      String
   customer        Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  payments        Payment[]
+  expenses        Expense[]
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 }
@@ -83,4 +85,30 @@ model AuditLog {
   action    String
   jobId     String?
   createdAt DateTime @default(now())
+}
+
+model Payment {
+  id         String   @id @default(cuid())
+  jobId      String?
+  job        Job?     @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  kind       String
+  method     String
+  amount     Int
+  status     String   @default("succeeded")
+  stripeId   String?
+  note       String?
+  recordedBy String?
+  createdAt  DateTime @default(now())
+}
+
+model Expense {
+  id         String   @id @default(cuid())
+  date       DateTime @default(now())
+  category   String
+  amount     Int
+  note       String?
+  jobId      String?
+  job        Job?     @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  recordedBy String?
+  createdAt  DateTime @default(now())
 }

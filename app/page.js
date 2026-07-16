@@ -5,6 +5,8 @@ import { useStore } from "@/lib/store";
 import { fmtMoney, jobTotal } from "@/lib/actions";
 import Board, { DannyRunOrder } from "@/components/Board";
 import CalendarView from "@/components/CalendarView";
+import CustomersView from "@/components/CustomersView";
+import MoneyView from "@/components/MoneyView";
 import DannyView from "@/components/DannyView";
 import JobDetail from "@/components/JobDetail";
 import NewJobModal from "@/components/NewJobModal";
@@ -158,12 +160,14 @@ export default function Home() {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
                 <h1 className="font-display text-2xl font-bold uppercase tracking-wide">
-                  {view === "board" ? "Job board" : view === "calendar" ? "Calendar" : "Reports"}
+                  {{ board: "Job board", calendar: "Calendar", reports: "Reports", money: "Money", customers: "Customers" }[view]}
                 </h1>
-                <div className="flex rounded-lg bg-white/5 p-0.5">
+                <div className="scroll-thin flex overflow-x-auto rounded-lg bg-white/5 p-0.5">
                   {[
                     ["board", "Board"],
                     ["calendar", "Calendar"],
+                    ["money", "Money"],
+                    ["customers", "Customers"],
                     ["reports", "Reports"],
                   ].map(([v, label]) => (
                     <button
@@ -203,6 +207,10 @@ export default function Home() {
                   automatically
                 </p>
               </>
+            ) : view === "money" ? (
+              <MoneyView state={state} />
+            ) : view === "customers" ? (
+              <CustomersView state={state} onOpen={setOpenJobId} />
             ) : (
               <ReportsView state={state} />
             )}
