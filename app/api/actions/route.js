@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
-import { OPS, PUBLIC_OPS } from "@/lib/server/ops";
+import { OPS, PUBLIC_OPS, bumpRev } from "@/lib/server/ops";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +35,9 @@ export async function POST(req) {
   const toasts = [];
   try {
     const out = (await op(args || {}, { origin: requestOrigin(req), user }, toasts)) || {};
+    // GPS pings are high-frequency and not board-visible: skip the rev bump
+    // so idle dashboards stay on the 1-query fast path while a truck drives.
+    if (action !== "updateLiveLocation") await bumpRev();
     if (user) {
       // Audit trail: who did what, when (timestamped server-side).
       prisma.auditLog

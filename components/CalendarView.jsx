@@ -4,6 +4,7 @@ import {
   SCHEDULE_WINDOWS,
   fmtMoney,
   jobTotal,
+  scheduleDate,
   scheduleDayLabel,
   setSchedule,
 } from "@/lib/actions";
@@ -45,6 +46,7 @@ function ChipJob({ job, onOpen }) {
 export default function CalendarView({ state, onOpen }) {
   const days = Array.from({ length: DAY_COUNT }, (_, i) => ({
     label: scheduleDayLabel(i),
+    iso: scheduleDate(i),
     date: new Date(Date.now() + i * 86400000).toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
@@ -52,16 +54,15 @@ export default function CalendarView({ state, onOpen }) {
   }));
 
   const active = state.jobs.filter((j) => j.status !== "paid");
-  const unscheduled = active.filter((j) => !j.scheduledFor);
-  const inWindow = (j, day, win) => j.scheduledFor === `${day} · ${win}`;
-  const offGrid = (j, day) =>
-    j.scheduledFor?.startsWith(`${day} ·`) &&
-    !SCHEDULE_WINDOWS.some((w) => inWindow(j, day, w));
+  const unscheduled = active.filter((j) => !j.scheduledDate && !j.scheduledFor);
+  const inWindow = (j, iso, win) => j.scheduledDate === iso && j.scheduledWindow === win;
+  const offGrid = (j, iso) =>
+    j.scheduledDate === iso && !SCHEDULE_WINDOWS.some((w) => j.scheduledWindow === w);
 
-  const drop = (e, slot) => {
+  const drop = (e, iso, win) => {
     e.preventDefault();
     const id = e.dataTransfer.getData("text/plain");
-    if (id) setSchedule(id, slot);
+    if (id) setSchedule(id, { date: iso, window: win });
   };
 
   return (
@@ -87,9 +88,9 @@ export default function CalendarView({ state, onOpen }) {
 
       {/* week grid */}
       <div className="scroll-thin flex snap-x gap-2 overflow-x-auto pb-4">
-        {days.map(({ label, date }) => (
+        {days.map(({ label, iso, date }) => (
           <div
-            key={label}
+            key={iso}
             className="w-[220px] shrink-0 snap-start rounded-xl border border-white/5 bg-white/[0.03] p-2"
           >
             <p className="mb-2 px-1 font-display text-sm font-semibold uppercase tracking-wider text-silver">
@@ -97,13 +98,12 @@ export default function CalendarView({ state, onOpen }) {
             </p>
             <div className="flex flex-col gap-2">
               {SCHEDULE_WINDOWS.map((win) => {
-                const slot = `${label} · ${win}`;
-                const jobs = active.filter((j) => inWindow(j, label, win));
+                const jobs = active.filter((j) => inWindow(j, iso, win));
                 return (
                   <div
                     key={win}
                     onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => drop(e, slot)}
+                    onDrop={(e) => drop(e, iso, win)}
                     className="rounded-lg border border-dashed border-white/10 p-1.5"
                   >
                     <p className="mb-1 px-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
@@ -122,7 +122,7 @@ export default function CalendarView({ state, onOpen }) {
                   </div>
                 );
               })}
-              {active.filter((j) => offGrid(j, label)).map((j) => (
+              {active.filter((j) => offGrid(j, iso)).map((j) => (
                 <ChipJob key={j.id} job={j} onOpen={onOpen} />
               ))}
             </div>

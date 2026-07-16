@@ -29,6 +29,16 @@ server holds no customer data yet).
   `Referrer-Policy: strict-origin-when-cross-origin`, restrictive
   Permissions-Policy, COOP `same-origin`, `X-Powered-By` removed.
 
+**API abuse & cost protection**
+- Edge rate limiting per IP on every /api route (login 15/min, actions 90/min,
+  uploads 30/min, state 40/min, job reads 120/min, export 10/min) returning
+  429; per-isolate in-memory, layered on the durable login limiter.
+- Payload caps enforced at the edge before a function runs (128KB JSON,
+  1MB upload token requests) returning 413.
+- Database-operation cost control: pollers send a revision cursor and get a
+  single-query "unchanged" response; hidden tabs stop polling entirely; GPS
+  pings skip revision bumps so dashboards stay on the fast path.
+
 **Injection surface**
 - React auto-escaping everywhere; no `dangerouslySetInnerHTML`, no `eval`.
 - The only raw-HTML sink (Leaflet `divIcon`) renders static constants, never

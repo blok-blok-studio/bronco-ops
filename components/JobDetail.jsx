@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import {
-  SCHEDULE_SLOTS,
   TECH_NAMES,
+  buildScheduleSlots,
   assignJob,
   fmtMoney,
   jobTotal,
@@ -606,19 +606,33 @@ export default function JobDetail({ job, priceBook = [], customers = [], onClose
             )}
           </p>
           <div className="flex flex-wrap gap-1.5">
-            {SCHEDULE_SLOTS.map((slot) => (
-              <button
-                key={slot}
-                onClick={() => setSchedule(job.id, slot)}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                  job.scheduledFor === slot
-                    ? "bg-brand text-white"
-                    : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                {slot}
-              </button>
-            ))}
+            {buildScheduleSlots().map((slot) => {
+              const active =
+                job.scheduledDate === slot.date && job.scheduledWindow === slot.window;
+              return (
+                <button
+                  key={slot.label}
+                  onClick={() => setSchedule(job.id, slot)}
+                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                    active
+                      ? "bg-brand text-white"
+                      : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  {slot.label}
+                </button>
+              );
+            })}
+            <input
+              type="date"
+              min={new Date().toLocaleDateString("en-CA")}
+              value={job.scheduledDate || ""}
+              onChange={(e) =>
+                e.target.value &&
+                setSchedule(job.id, { date: e.target.value, window: job.scheduledWindow || "9-11 AM" })
+              }
+              className="rounded-lg border border-white/10 bg-black/40 px-2 py-1.5 text-xs text-silver outline-none [color-scheme:dark] focus:border-brand/60"
+            />
           </div>
           <p className="mb-3 mt-1 text-[10px] text-slate-600">
             Picking or changing a window texts the customer automatically.
