@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
 import { readState } from "@/lib/server/ops";
+import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,11 @@ export async function GET(req) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   try {
-    return NextResponse.json({ ...(await readState()), user });
+    const u = await prisma.user.findUnique({
+      where: { username: user },
+      select: { username: true, name: true, role: true, onboarded: true },
+    });
+    return NextResponse.json({ ...(await readState()), user: u || { username: user } });
   } catch (e) {
     return NextResponse.json({ error: "database unavailable" }, { status: 503 });
   }
