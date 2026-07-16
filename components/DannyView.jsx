@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { completeJob, onMyWay, startJob, updateLiveLocation } from "@/lib/actions";
+import { addJobNote, completeJob, onMyWay, startJob, updateLiveLocation } from "@/lib/actions";
 import { haversineM } from "@/lib/geo";
 import { uploadMedia } from "@/lib/media";
 import ContractModal from "./ContractModal";
@@ -200,6 +200,43 @@ function CompleteModal({ job, onClose }) {
   );
 }
 
+function NoteQuickAdd({ jobId }) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState("");
+  if (!open) {
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="mt-1.5 text-[11px] font-semibold text-slate-500 hover:text-white"
+      >
+        + Crew note
+      </button>
+    );
+  }
+  return (
+    <div className="mt-1.5 flex gap-2">
+      <input
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        autoFocus
+        placeholder="Note for the crew…"
+        className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-brand/60"
+      />
+      <button
+        disabled={!draft.trim()}
+        onClick={() => {
+          addJobNote(jobId, draft.trim());
+          setDraft("");
+          setOpen(false);
+        }}
+        className="rounded-lg bg-white/10 px-3 py-2 text-xs font-bold hover:bg-white/20 disabled:opacity-30"
+      >
+        Save
+      </button>
+    </div>
+  );
+}
+
 export default function DannyView({ state }) {
   const [closing, setClosing] = useState(null);
   const [contractJobId, setContractJobId] = useState(null);
@@ -312,6 +349,16 @@ export default function DannyView({ state }) {
                 {j.desc}
               </p>
             )}
+            {(j.notes || []).length > 0 && (
+              <div className="mt-2 rounded-lg border border-silver/20 bg-silver/5 p-2.5">
+                {(j.notes || []).map((n, i) => (
+                  <p key={i} className="text-xs leading-snug text-silver">
+                    📌 {n.body} <span className="text-[10px] text-slate-600">· {n.by}</span>
+                  </p>
+                ))}
+              </div>
+            )}
+            <NoteQuickAdd jobId={j.id} />
 
             <div className="mt-3">
               {j.status === "done" ? (

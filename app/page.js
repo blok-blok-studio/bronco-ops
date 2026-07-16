@@ -233,7 +233,7 @@ export default function Home() {
 
       <Toasts />
       {openJob && role === "colton" && (
-        <JobDetail job={openJob} onClose={() => setOpenJobId(null)} />
+        <JobDetail job={openJob} priceBook={state.priceBook || []} onClose={() => setOpenJobId(null)} />
       )}
       {showQr && <ReviewQrPopup onClose={() => setShowQr(false)} />}
       {showNewJob && (

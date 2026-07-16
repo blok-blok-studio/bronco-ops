@@ -43,6 +43,7 @@ model Job {
   tracking        Json?
   liveLocation    Json?
   messages        Json      @default("[]")
+  notes           Json      @default("[]")
   customerId      String
   customer        Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
   payments        Payment[]
@@ -123,4 +124,13 @@ model Media {
   note       String?
   uploadedBy String?
   createdAt  DateTime @default(now())
+}
+
+model PriceBookItem {
+  id          String   @id @default(cuid())
+  name        String
+  price       Int
+  description String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
 }
