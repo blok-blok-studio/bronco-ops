@@ -1,17 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { resetDemo, useStore } from "@/lib/store";
+import { useEffect, useState } from "react";
+import { useStore } from "@/lib/store";
 import { fmtMoney, jobTotal } from "@/lib/actions";
 import Board, { DannyRunOrder } from "@/components/Board";
 import CalendarView from "@/components/CalendarView";
 import DannyView from "@/components/DannyView";
 import JobDetail from "@/components/JobDetail";
-import MissedCallDemo from "@/components/MissedCallDemo";
 import NewJobModal from "@/components/NewJobModal";
 import ReportsView from "@/components/ReportsView";
 import ReviewQrPopup from "@/components/ReviewQrPopup";
-import DemoGuide from "@/components/DemoGuide";
 import Toasts from "@/components/Toasts";
 
 function Logo() {
@@ -30,25 +28,10 @@ export default function Home() {
   const state = useStore();
   const [role, setRoleState] = useState("colton");
   const [openJobId, setOpenJobId] = useState(null);
-  const [showCall, setShowCall] = useState(false);
-  const [showGuide, setShowGuide] = useState(false);
   const [showNotifs, setShowNotifs] = useState(false);
   const [showQr, setShowQr] = useState(false);
   const [showNewJob, setShowNewJob] = useState(false);
   const [view, setView] = useState("board");
-  const [confirmReset, setConfirmReset] = useState(false);
-  const resetTimer = useRef(null);
-
-  const onReset = () => {
-    if (confirmReset) {
-      clearTimeout(resetTimer.current);
-      resetDemo();
-      return;
-    }
-    setConfirmReset(true);
-    clearTimeout(resetTimer.current);
-    resetTimer.current = setTimeout(() => setConfirmReset(false), 3500);
-  };
 
   useEffect(() => {
     const saved = sessionStorage.getItem("bronco-role");
@@ -138,26 +121,10 @@ export default function Home() {
               ⚙
             </a>
             <button
-              onClick={onReset}
-              className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
-                confirmReset
-                  ? "bg-white text-black"
-                  : "bg-white/5 text-silver hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              {confirmReset ? "Tap again to reset" : "↺ Reset"}
-            </button>
-            <button
               onClick={() => setShowQr(true)}
               className="rounded-lg bg-white/5 px-3 py-2 text-xs font-bold text-silver transition hover:bg-white/10 hover:text-white"
             >
               ★ Review QR
-            </button>
-            <button
-              onClick={() => setShowGuide(true)}
-              className="rounded-lg bg-brand px-3 py-2 text-xs font-bold transition hover:bg-brand-bright"
-            >
-              Demo
             </button>
           </div>
         </div>
@@ -211,20 +178,12 @@ export default function Home() {
                   ))}
                 </div>
               </div>
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() => setShowNewJob(true)}
-                  className="rounded-lg bg-brand px-3 py-2 text-xs font-bold transition hover:bg-brand-bright"
-                >
-                  + New job
-                </button>
-                <button
-                  onClick={() => setShowCall(true)}
-                  className="rounded-lg border border-brand/50 bg-brand/10 px-3 py-2 text-xs font-bold text-brand-bright transition hover:bg-brand/20"
-                >
-                  ▶ Simulate missed call
-                </button>
-              </div>
+              <button
+                onClick={() => setShowNewJob(true)}
+                className="rounded-lg bg-brand px-3 py-2 text-xs font-bold transition hover:bg-brand-bright"
+              >
+                + New job
+              </button>
             </div>
 
             {view === "board" ? (
@@ -257,19 +216,9 @@ export default function Home() {
       {openJob && role === "colton" && (
         <JobDetail job={openJob} onClose={() => setOpenJobId(null)} />
       )}
-      {showCall && <MissedCallDemo onClose={() => setShowCall(false)} />}
       {showQr && <ReviewQrPopup onClose={() => setShowQr(false)} />}
       {showNewJob && (
         <NewJobModal onClose={() => setShowNewJob(false)} onCreated={setOpenJobId} />
-      )}
-      {showGuide && (
-        <DemoGuide
-          state={state}
-          onClose={() => setShowGuide(false)}
-          onSimulateCall={() => setShowCall(true)}
-          onOpenJob={setOpenJobId}
-          setRole={setRole}
-        />
       )}
     </div>
   );

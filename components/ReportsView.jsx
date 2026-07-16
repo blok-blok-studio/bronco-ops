@@ -100,6 +100,21 @@ export default function ReportsView({ state }) {
           sub="deposits + finals out for payment"
         />
       </div>
+      {(state.newsletter || []).length > 0 && (
+        <div className="mt-2 rounded-xl border border-white/10 bg-graphite/60 p-3">
+          <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            Newsletter subscribers
+          </p>
+          <ul className="space-y-1">
+            {(state.newsletter || []).map((e, i) => (
+              <li key={i} className="flex justify-between rounded-lg bg-black/30 px-2.5 py-1.5 text-xs">
+                <span className="text-chrome">{e.email}</span>
+                <span className="text-slate-600">{e.ts}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <p className="mt-2 text-center text-[11px] text-slate-700">
         Live from the board. Every number updates the moment a job moves.
       </p>
