@@ -19,6 +19,7 @@ export default function PayPage() {
   const [method, setMethod] = useState("card");
   const [processing, setProcessing] = useState(false);
   const [paidKind, setPaidKind] = useState(null);
+  const [liveCardBlocked, setLiveCardBlocked] = useState(false);
 
   if (!state) return <div className="min-h-screen bg-[#0A0A0A]" />;
   const job = state.jobs.find((j) => j.id === id);
@@ -47,6 +48,14 @@ export default function PayPage() {
     digits(card.cvc).length >= 3;
 
   const pay = () => {
+    // Live card processing is off until the real Stripe account is connected.
+    // Only the documented demo test card runs, so no real card number is ever
+    // accepted by this simulated form.
+    if (digits(card.number) !== "4242424242424242") {
+      setLiveCardBlocked(true);
+      return;
+    }
+    setLiveCardBlocked(false);
     setProcessing(true);
     setTimeout(() => {
       if (due.kind === "deposit") markDepositPaid(job.id);
@@ -195,9 +204,19 @@ export default function PayPage() {
                 : `Pay ${fmtMoney(due.amount)}`}
           </button>
 
+          {liveCardBlocked && (
+            <div className="mt-3 rounded-xl border border-silver/25 bg-silver/10 p-3 text-sm leading-relaxed text-silver">
+              Online card payments switch on shortly. To pay today, call{" "}
+              <a href="tel:+16825405053" className="font-bold text-brand-bright">
+                (682) 540-5053
+              </a>{" "}
+              and Colton will take your payment over the phone, or wait for your secure Stripe
+              payment link by text. Please don&rsquo;t enter a real card here yet.
+            </div>
+          )}
           <p className="mt-3 text-center text-[10px] leading-relaxed text-slate-600">
-            Demo checkout. This simulates a Stripe payment, no real card is charged and nothing is
-            stored. In production this page is hosted by Stripe.
+            No real card is charged or stored on this page. Live checkout is hosted by Stripe once
+            payments are switched on.
           </p>
         </>
       )}

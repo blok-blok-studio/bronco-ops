@@ -58,12 +58,27 @@ export default function BookPage() {
         <div className="animate-pop rounded-2xl border border-brand/40 bg-brand/10 p-6 text-center">
           <p className="animate-check inline-block text-4xl">✅</p>
           <p className="mt-2 font-display text-2xl font-bold text-brand-bright">
-            Request received!
+            One tap to send it
           </p>
           <p className="mt-2 text-sm leading-relaxed text-silver">
-            We just texted {form.phone} to confirm. Colton looks at every request personally and
-            will text you a firm quote, usually within the hour during business hours. Once you
-            approve it, your {form.window.toLowerCase()} window is locked in.
+            Your request is written up. Tap the button and hit send, and it lands straight on
+            Colton&rsquo;s phone. He&rsquo;ll text you a firm quote, usually within the hour during
+            business hours, and your {form.window.toLowerCase()} window gets locked in.
+          </p>
+          <a
+            href={`sms:+16825405053?&body=${encodeURIComponent(
+              `New job request from ${form.name}\n${form.service}${form.urgent ? " (URGENT)" : ""}\n${form.desc}\nAddress: ${form.address}, ${form.city}\nCallback: ${form.phone}\nPreferred window: ${form.window}`
+            )}`}
+            className="mt-4 block w-full rounded-xl bg-brand py-3.5 text-base font-bold text-white transition hover:bg-brand-bright"
+          >
+            Send my request by text
+          </a>
+          <p className="mt-2 text-xs text-slate-500">
+            Rather talk? Call{" "}
+            <a href="tel:+16825405053" className="font-semibold text-brand-bright">
+              (682) 540-5053
+            </a>{" "}
+            and mention what you typed here.
           </p>
         </div>
       ) : (
