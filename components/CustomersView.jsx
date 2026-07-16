@@ -44,6 +44,11 @@ export default function CustomersView({ state, onOpen }) {
                       Repeat · {c.jobCount} jobs
                     </span>
                   )}
+                  {c.membership && (
+                    <span className="ml-2 rounded bg-brand px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                      ★ {c.membership.plan.replace("Bronco Care ", "")} member
+                    </span>
+                  )}
                 </p>
                 <p className="truncate text-xs text-slate-500">
                   {c.phone} · {c.address}, {c.city}

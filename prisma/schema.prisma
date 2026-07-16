@@ -15,6 +15,7 @@ model Customer {
   city      String
   createdAt DateTime @default(now())
   jobs      Job[]
+  memberships Membership[]
 }
 
 model Job {
@@ -133,4 +134,16 @@ model PriceBookItem {
   description String?
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
+}
+
+model Membership {
+  id           String   @id @default(cuid())
+  customerId   String
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  plan         String
+  pricePerYear Int
+  visitsPerYear Int     @default(2)
+  nextVisitDue DateTime
+  status       String   @default("active")
+  createdAt    DateTime @default(now())
 }
