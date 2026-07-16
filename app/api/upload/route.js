@@ -29,6 +29,7 @@ export async function POST(req) {
           "video/mp4",
           "video/quicktime",
           "video/webm",
+          "application/pdf",
         ],
         maximumSizeInBytes: 500 * 1024 * 1024,
         addRandomSuffix: true,

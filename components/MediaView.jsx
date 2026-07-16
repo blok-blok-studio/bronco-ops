@@ -48,6 +48,7 @@ export default function MediaView({ state }) {
             ["all", "All"],
             ["image", "Photos"],
             ["video", "Videos"],
+            ["document", "Docs"],
           ].map(([v, label]) => (
             <button
               key={v}
@@ -79,7 +80,7 @@ export default function MediaView({ state }) {
           <input
             ref={fileRef}
             type="file"
-            accept="image/*,video/*"
+            accept="image/*,video/*,application/pdf"
             multiple
             onChange={onFiles}
             className="hidden"
@@ -106,6 +107,10 @@ export default function MediaView({ state }) {
             <div className="aspect-video w-full bg-black/40">
               {m.type === "video" ? (
                 <video src={m.url} controls preload="metadata" className="h-full w-full object-contain" />
+              ) : m.type === "document" ? (
+                <a href={m.url} target="_blank" className="flex h-full w-full items-center justify-center text-4xl">
+                  📄
+                </a>
               ) : (
                 <a href={m.url} target="_blank">
                   <img src={m.url} alt={m.note || "Job media"} className="h-full w-full object-cover" />

@@ -107,11 +107,20 @@ function SignaturePad({ onInk }) {
   );
 }
 
+const CLOSEOUT_CHECKLIST = [
+  "Work tested and running right",
+  "Water/gas back on, no leaks",
+  "Work area cleaned, old parts hauled",
+  "Customer walked through the work",
+];
+
 function CompleteModal({ job, onClose }) {
   const [photoUrl, setPhotoUrl] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(false);
   const [ink, setInk] = useState(false);
+  const [checks, setChecks] = useState(CLOSEOUT_CHECKLIST.map(() => false));
+  const allChecked = checks.every(Boolean);
   const fileRef = useRef(null);
 
   const onFile = async (e) => {
@@ -170,7 +179,27 @@ function CompleteModal({ job, onClose }) {
         )}
 
         <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-          2. Customer sign-off
+          2. Close-out checklist
+        </p>
+        <div className="mb-3 space-y-1.5">
+          {CLOSEOUT_CHECKLIST.map((item, i) => (
+            <label
+              key={item}
+              className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 px-2.5 py-2 text-sm text-silver"
+            >
+              <input
+                type="checkbox"
+                checked={checks[i]}
+                onChange={(e) => setChecks(checks.map((c, k) => (k === i ? e.target.checked : c)))}
+                className="h-4 w-4 accent-brand"
+              />
+              {item}
+            </label>
+          ))}
+        </div>
+
+        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          3. Customer sign-off
         </p>
         <SignaturePad onInk={setInk} />
         <p className="mt-1.5 text-[11px] text-slate-500">
@@ -185,9 +214,9 @@ function CompleteModal({ job, onClose }) {
             Cancel
           </button>
           <button
-            disabled={!photoUrl || !ink}
+            disabled={!photoUrl || !ink || !allChecked}
             onClick={() => {
-              completeJob(job.id, photoUrl);
+              completeJob(job.id, photoUrl, CLOSEOUT_CHECKLIST);
               onClose();
             }}
             className="flex-[2] rounded-xl bg-brand py-3 text-sm font-bold transition hover:bg-brand-bright disabled:opacity-40"
