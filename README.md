@@ -1,34 +1,45 @@
-# Bronco Ops — MVP Demo
+# Bronco Ops
 
-Custom job-management software for **Bronco Plumbing** (Blue Mound, TX). Demo build: everything is simulated — no API keys, no env vars, no real integrations. Seed data lives in `data/seed.json`; all demo interactions persist to `localStorage` and sync live across browser tabs.
+Custom job-management platform for **Bronco Plumbing** (Blue Mound, TX), built and
+operated by **Blok Blok Studio**. Live at the Vercel production deployment; this
+is Colton's daily command center, not a demo.
 
-## Run it
+## What it does
+
+- **Job board** (Kanban) + **calendar** with drag-to-schedule and **reports**
+  (revenue, margin, conversion by lead source)
+- **Call-in intake** and a public **/book** page (Google Business Profile
+  appointment link) with real address geocoding
+- **Quotes** with e-signature, renegotiation, deposits; **AI-drafted service
+  agreements** the customer signs at /contract/[id] (one signature covers both)
+- **Checkout** at /pay/[id] (Stripe-hosted in production; simulated until keys
+  land, refuses real card numbers) with financing option
+- **Live GPS tracking**: the tech's phone streams position, OSRM computes the
+  road route and a traffic-honest ETA, the customer watches a direction arrow
+  drive the road at /track/[id]
+- **Reviews + newsletter**: every path funnels through /review (consented email
+  capture, then Google Maps stars), printable QR truck card
+- Crew passcode gate on ops screens; customer links stay open
+
+## Run locally
 
 ```bash
 npm i
 npm run dev
 ```
 
-Open http://localhost:3000. Deploys to Vercel with zero configuration.
+## Environment variables (Vercel)
 
-## The 5-minute run-through
+| Var | Purpose |
+| --- | --- |
+| `OPS_PASSCODE` | Crew login passcode (set a strong one) |
+| `SESSION_SECRET` | Signs session cookies (32+ random chars) |
+| `DATABASE_URL` | Phase 1: shared Postgres (Neon) |
+| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Phase 2: live payments |
+| `TWILIO_*`, `FORWARD_TO_NUMBER`, `PUBLIC_BASE_URL` | Phase 3: real calls/SMS |
+| `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY` | Phase 4: AI answering |
 
-Tap the red **Demo** button (top right) for the in-app guide. In order:
+## Docs
 
-1. **Simulate missed call** — AI assistant answers, captures the lead, texts the caller back, and drops a job in the New column.
-2. **Assign to Danny** — open the new job, assign it, then switch roles (or open a second tab side-by-side) and watch Danny's phone update live.
-3. **Quote → sign → deposit** — build the quote, text it, open the customer link, sign with a typed name. Board flips to Scheduled and the deposit invoice auto-generates.
-4. **On my way → GPS tracking** — Danny taps one button; the customer gets a live dark-map with the Bronco truck moving and an ETA counting down. One job (`/track/bp-3307`) is pre-loaded mid-route.
-5. **Paid → review → QR** — mark the invoice paid, the review request texts itself. Scan the QR in the Demo drawer live off the screen → `/review` captures the email and routes to Google stars.
-
-## Roles
-
-- **Colton (owner)** — board, quotes, invoices, notifications, everything.
-- **Danny (tech)** — only his assigned jobs, big status buttons, **no prices anywhere**.
-- **Customer** — public tokenized links: `/quote/[id]`, `/track/[id]`, `/review`. No login.
-
-## Stack
-
-Next.js (App Router) · Tailwind v4 · Leaflet + CARTO dark tiles (no key) · `qrcode` (client-side) · PWA manifest (installs to home screen).
-
-Reset the demo anytime from the bottom of the Demo drawer.
+- [PRODUCTION.md](PRODUCTION.md): phased path from simulated to fully real
+- [SECURITY.md](SECURITY.md): security posture, accepted risks, roadmap
