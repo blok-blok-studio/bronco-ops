@@ -11,7 +11,7 @@ export default function ReviewPage() {
         Thanks for choosing Bronco!
       </h1>
       <p className="mt-2 text-sm text-slate-400">
-        Colton & Danny appreciate your business. Folks like you keep this two-man shop running.
+        Colton & Luke appreciate your business. Folks like you keep this two-man shop running.
       </p>
 
       {/* newsletter capture */}

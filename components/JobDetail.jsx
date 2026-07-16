@@ -348,8 +348,7 @@ export default function JobDetail({ job, onClose }) {
           <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-graphite p-2">
             {[
               [null, "Unassigned"],
-              ["danny", "Danny"],
-              ["colton", "Colton"],
+              ...Object.entries(TECH_NAMES),
             ].map(([who, label]) => {
               const active = (job.assignedTo || null) === who;
               return (
@@ -539,9 +538,15 @@ export default function JobDetail({ job, onClose }) {
               Job completion
             </p>
             <div className="mt-2 flex items-center gap-3">
-              <div className="flex h-14 w-20 items-center justify-center rounded-lg bg-gradient-to-br from-slate-700 to-slate-800 text-[10px] text-slate-400">
-                IMG_4213
-              </div>
+              {job.completion.photoUrl ? (
+                <a href={job.completion.photoUrl} target="_blank" className="block h-14 w-20 overflow-hidden rounded-lg">
+                  <img src={job.completion.photoUrl} alt="Finished work" className="h-full w-full object-cover" />
+                </a>
+              ) : (
+                <div className="flex h-14 w-20 items-center justify-center rounded-lg bg-gradient-to-br from-slate-700 to-slate-800 text-[10px] text-slate-400">
+                  no photo
+                </div>
+              )}
               <div className="text-sm">
                 <p className="text-silver">
                   Signed: <span className="font-semibold text-white">{job.completion.signedBy}</span>

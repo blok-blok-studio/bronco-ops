@@ -37,8 +37,15 @@ export default function Home() {
 
   useEffect(() => {
     const saved = sessionStorage.getItem("bronco-role");
-    if (saved) setRoleState(saved);
+    if (saved) setRoleState(saved === "danny" ? "luke" : saved);
   }, []);
+
+  // Luke's login defaults to his own view.
+  useEffect(() => {
+    if (state?.user?.username === "luke" && !sessionStorage.getItem("bronco-role")) {
+      setRoleState("luke");
+    }
+  }, [state?.user?.username]);
 
   const setRole = (r) => {
     setRoleState(r);
@@ -76,7 +83,7 @@ export default function Home() {
             <div className="flex rounded-lg bg-white/5 p-0.5">
               {[
                 ["colton", "Colton"],
-                ["danny", "Danny"],
+                ["luke", "Luke"],
               ].map(([r, label]) => (
                 <button
                   key={r}

@@ -10,7 +10,7 @@ const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://*.basemaps.cartocdn.com",
+  "img-src 'self' data: https://*.basemaps.cartocdn.com https://*.public.blob.vercel-storage.com",
   "font-src 'self'",
   "connect-src 'self' https://router.project-osrm.org https://nominatim.openstreetmap.org",
   "frame-ancestors 'none'",
