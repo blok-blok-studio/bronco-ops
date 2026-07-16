@@ -6,7 +6,9 @@ import {
   SERVICE_TYPES,
   TECH_NAMES,
   createManualJob,
+  setJobCoords,
 } from "@/lib/actions";
+import { geocodeAddress } from "@/lib/geo";
 
 const SOURCES = ["Call", "Web Form", "Referral", "Instagram DM", "Google"];
 
@@ -159,6 +161,11 @@ export default function NewJobModal({ onClose, onCreated }) {
             disabled={!ready}
             onClick={() => {
               const id = createManualJob(form);
+              // Resolve the real map position in the background so GPS
+              // routing and tracking aim at the actual house.
+              geocodeAddress(form.address, form.city).then(
+                (c) => c && setJobCoords(id, c)
+              );
               onCreated?.(id);
               onClose();
             }}

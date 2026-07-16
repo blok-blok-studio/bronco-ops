@@ -1,12 +1,44 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useStore } from "@/lib/store";
-import { SHOP, buildRoute } from "@/lib/geo";
+import { SHOP, buildRoute, fetchRoadRoute, haversineM } from "@/lib/geo";
 
 const TrackMap = dynamic(() => import("@/components/TrackMap"), { ssr: false });
+
+const LIVE_FRESH_MS = 120000; // GPS pings older than 2 min = signal lost
+const REROUTE_MOVE_M = 150; // re-route after this much real movement
+const REROUTE_MAX_AGE_MS = 45000; // or at least every 45s (traffic changes)
+
+// Live road route + ETA from the tech's real phone position, recomputed as
+// he moves. No live-traffic feed (OSRM is open source), but constant
+// re-routing from the real position means sitting in traffic freezes
+// progress and the arrival estimate extends instead of counting down.
+function useLiveRoute(live, dest) {
+  const [road, setRoad] = useState(null);
+  const lastRef = useRef({ origin: null, at: 0 });
+
+  useEffect(() => {
+    if (!live || !dest) return;
+    const origin = [live.lat, live.lng];
+    const { origin: prev, at } = lastRef.current;
+    const moved = prev ? haversineM(prev, origin) : Infinity;
+    const stale = Date.now() - at > REROUTE_MAX_AGE_MS;
+    if (moved < REROUTE_MOVE_M && !stale) return;
+    lastRef.current = { origin, at: Date.now() };
+    let alive = true;
+    fetchRoadRoute(origin, dest)
+      .then((r) => alive && setRoad(r))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [live, dest]);
+
+  return road;
+}
 
 function Brand() {
   return (
@@ -31,10 +63,17 @@ export default function TrackPage() {
   }, []);
 
   const job = state?.jobs.find((j) => j.id === id);
-  const route = useMemo(
+  const simRoute = useMemo(
     () => (job?.coords ? buildRoute(SHOP, job.coords) : null),
     [job?.coords]
   );
+
+  // Real GPS from the assigned tech's phone, when fresh.
+  const liveRaw = job?.liveLocation;
+  const liveFresh = liveRaw && Date.now() - liveRaw.ts < LIVE_FRESH_MS;
+  const live = liveFresh ? liveRaw : null;
+  const liveStale = Boolean(liveRaw && !liveFresh && job?.enroute);
+  const road = useLiveRoute(live, job?.coords);
 
   if (!state) return <div className="min-h-screen bg-[#0A0A0A]" />;
 
@@ -49,16 +88,32 @@ export default function TrackPage() {
   const tr = job.tracking;
   const elapsed = tr ? (Date.now() - tr.startedAt) / 60000 : 0;
   const progress = tr ? Math.min(1, elapsed / tr.durationMin) : 0;
-  const etaMin = tr ? Math.max(0, Math.ceil(tr.durationMin - elapsed)) : null;
-  const arrived = tr && progress >= 1;
+
+  // Live mode: ETA and distance come from the road route computed off the
+  // real phone position. Fallback: the original timed simulation.
+  const liveMode = Boolean(live && road);
+  const etaMin = liveMode
+    ? Math.max(1, Math.ceil(road.durationSec / 60))
+    : tr
+      ? Math.max(0, Math.ceil(tr.durationMin - elapsed))
+      : null;
+  const distanceMi = liveMode ? (road.distanceM / 1609.34).toFixed(1) : null;
+  const nearArrival = liveMode && road.distanceM < 120;
+  const arrived = nearArrival || (!liveMode && tr && progress >= 1);
   const finished = ["done", "paid"].includes(job.status);
   const working = job.status === "in_progress";
+  const mapRoute = liveMode ? road.coords : simRoute;
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[#0A0A0A]">
-      {tr && route ? (
+      {tr && mapRoute ? (
         <div className="absolute inset-0">
-          <TrackMap route={route} progress={progress} />
+          <TrackMap
+            route={mapRoute}
+            position={live ? [live.lat, live.lng] : null}
+            simProgress={progress}
+            headingDeg={live?.heading ?? null}
+          />
         </div>
       ) : (
         <div className="absolute inset-0 flex items-center justify-center">
@@ -98,7 +153,9 @@ export default function TrackPage() {
                   <p className="font-display text-3xl font-bold leading-none text-white">
                     {etaMin} <span className="text-base text-slate-400">min</span>
                   </p>
-                  <p className="text-[10px] uppercase tracking-wider text-slate-500">ETA</p>
+                  <p className="text-[10px] uppercase tracking-wider text-slate-500">
+                    {liveMode ? `ETA · ${distanceMi} mi · live GPS` : "ETA"}
+                  </p>
                 </>
               ) : (
                 <p className="text-sm text-slate-500">Scheduled</p>
@@ -109,6 +166,13 @@ export default function TrackPage() {
           <div className="mt-3 rounded-xl bg-white/5 px-3 py-2 text-sm text-silver">
             {job.service} · {job.customer.address}, {job.customer.city}
           </div>
+
+          {liveStale && (
+            <p className="mt-2 rounded-lg bg-silver/10 px-3 py-1.5 text-xs text-silver">
+              GPS signal lost for a moment. The arrival estimate resumes when the truck is back
+              in coverage.
+            </p>
+          )}
 
           {/* progress ladder */}
           <div className="mt-3 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider">

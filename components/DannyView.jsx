@@ -1,8 +1,50 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { completeJob, onMyWay, startJob } from "@/lib/actions";
+import { completeJob, onMyWay, startJob, updateLiveLocation } from "@/lib/actions";
+import { haversineM } from "@/lib/geo";
 import ContractModal from "./ContractModal";
+
+// While a job is en route, stream this phone's real GPS into the job so the
+// customer's tracking page follows the actual truck. Throttled to a write
+// every ~5s or 20m of movement.
+function useLiveGps(enrouteJobId) {
+  const [status, setStatus] = useState("off"); // off | on | denied | unsupported
+  const lastRef = useRef({ at: 0, pos: null });
+
+  useEffect(() => {
+    if (!enrouteJobId) {
+      setStatus("off");
+      return;
+    }
+    if (!navigator.geolocation) {
+      setStatus("unsupported");
+      return;
+    }
+    const watch = navigator.geolocation.watchPosition(
+      (pos) => {
+        setStatus("on");
+        const p = [pos.coords.latitude, pos.coords.longitude];
+        const { at, pos: prev } = lastRef.current;
+        const moved = prev ? haversineM(prev, p) : Infinity;
+        if (Date.now() - at < 5000 && moved < 20) return;
+        lastRef.current = { at: Date.now(), pos: p };
+        updateLiveLocation(enrouteJobId, {
+          lat: p[0],
+          lng: p[1],
+          heading: pos.coords.heading,
+          speed: pos.coords.speed,
+          accuracy: pos.coords.accuracy,
+        });
+      },
+      (err) => setStatus(err.code === 1 ? "denied" : "off"),
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 }
+    );
+    return () => navigator.geolocation.clearWatch(watch);
+  }, [enrouteJobId]);
+
+  return status;
+}
 
 function SignaturePad({ onInk }) {
   const canvasRef = useRef(null);
@@ -152,6 +194,9 @@ export default function DannyView({ state }) {
       return rank[a.status] - rank[b.status] || (a.order || 99) - (b.order || 99);
     });
 
+  const enrouteJob = jobs.find((j) => j.enroute);
+  const gpsStatus = useLiveGps(enrouteJob?.id || null);
+
   return (
     <div className="mx-auto max-w-md">
       <div className="mb-3 flex items-center justify-between">
@@ -169,6 +214,26 @@ export default function DannyView({ state }) {
       {updated && (
         <div className="animate-slide-up mb-3 rounded-xl border border-silver/40 bg-silver/10 px-3 py-2 text-sm font-semibold text-silver">
           Schedule updated by Colton just now
+        </div>
+      )}
+
+      {enrouteJob && (
+        <div
+          className={`mb-3 rounded-xl border px-3 py-2 text-xs font-semibold ${
+            gpsStatus === "on"
+              ? "border-brand/40 bg-brand/10 text-brand-bright"
+              : gpsStatus === "denied"
+                ? "border-silver/40 bg-silver/10 text-silver"
+                : "border-white/10 bg-white/5 text-slate-400"
+          }`}
+        >
+          {gpsStatus === "on"
+            ? `📡 Live GPS on. ${enrouteJob.customer.name.split(" ")[0]}'s tracking map is following this phone.`
+            : gpsStatus === "denied"
+              ? "Location permission is blocked. Allow location for this site so the customer's map can follow the truck."
+              : gpsStatus === "unsupported"
+                ? "This browser has no GPS. The customer sees the estimated route instead."
+                : "📡 Starting GPS…"}
         </div>
       )}
 
