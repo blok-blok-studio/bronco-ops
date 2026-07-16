@@ -57,8 +57,9 @@ export default function PayPage() {
     setLiveCardBlocked(false);
     setProcessing(true);
     setTimeout(() => {
-      if (due.kind === "deposit") markDepositPaid(job.id);
-      else markPaid(job.id);
+      const payMethod = method === "financing" ? "financing" : "card";
+      if (due.kind === "deposit") markDepositPaid(job.id, payMethod);
+      else markPaid(job.id, payMethod);
       setPaidKind(due.kind);
       setProcessing(false);
     }, 1600);
