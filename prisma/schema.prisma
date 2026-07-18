@@ -65,9 +65,11 @@ model Notification {
 }
 
 model NewsletterEntry {
-  email     String   @id
-  ts        String
-  createdAt DateTime @default(now())
+  email          String    @id
+  ts             String
+  token          String    @unique @default(cuid())
+  unsubscribedAt DateTime?
+  createdAt      DateTime  @default(now())
 }
 
 model Setting {
