@@ -1,6 +1,56 @@
 "use client";
 
-import { fmtMoney, jobTotal } from "@/lib/actions";
+import { useState } from "react";
+import { fmtMoney, jobTotal, sendNewsletter } from "@/lib/actions";
+
+function NewsletterComposer({ activeCount }) {
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+  const [sending, setSending] = useState(false);
+
+  const send = async () => {
+    setSending(true);
+    const sent = await sendNewsletter(subject.trim(), body.trim());
+    setSending(false);
+    if (sent) {
+      setSubject("");
+      setBody("");
+    }
+  };
+
+  return (
+    <div className="mt-3 border-t border-white/10 pt-3">
+      <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+        Send a newsletter
+      </p>
+      <input
+        value={subject}
+        onChange={(e) => setSubject(e.target.value)}
+        placeholder="Subject line"
+        className="w-full rounded-lg bg-black/30 px-2.5 py-2 text-xs text-chrome placeholder:text-slate-600 outline-none focus:ring-1 focus:ring-brand-bright/50"
+      />
+      <textarea
+        value={body}
+        onChange={(e) => setBody(e.target.value)}
+        placeholder="Write the email. Blank line between paragraphs."
+        rows={5}
+        className="mt-2 w-full rounded-lg bg-black/30 px-2.5 py-2 text-xs text-chrome placeholder:text-slate-600 outline-none focus:ring-1 focus:ring-brand-bright/50"
+      />
+      <button
+        onClick={send}
+        disabled={sending || !subject.trim() || !body.trim() || activeCount === 0}
+        className="mt-2 w-full rounded-lg bg-white py-2 text-xs font-bold text-black transition hover:bg-chrome disabled:opacity-40"
+      >
+        {sending
+          ? "Sending…"
+          : `Send to ${activeCount} subscriber${activeCount === 1 ? "" : "s"}`}
+      </button>
+      <p className="mt-1.5 text-[10px] text-slate-600">
+        Goes out from newsletter@broncoplumbingdfw.com with a one-tap unsubscribe link. Unsubscribed folks are skipped automatically.
+      </p>
+    </div>
+  );
+}
 
 function Stat({ label, value, sub, accent }) {
   return (
@@ -108,11 +158,16 @@ export default function ReportsView({ state }) {
           <ul className="space-y-1">
             {(state.newsletter || []).map((e, i) => (
               <li key={i} className="flex justify-between rounded-lg bg-black/30 px-2.5 py-1.5 text-xs">
-                <span className="text-chrome">{e.email}</span>
-                <span className="text-slate-600">{e.ts}</span>
+                <span className={e.unsubscribed ? "text-slate-600 line-through" : "text-chrome"}>
+                  {e.email}
+                </span>
+                <span className="text-slate-600">{e.unsubscribed ? "unsubscribed" : e.ts}</span>
               </li>
             ))}
           </ul>
+          <NewsletterComposer
+            activeCount={(state.newsletter || []).filter((e) => !e.unsubscribed).length}
+          />
         </div>
       )}
       <p className="mt-2 text-center text-[11px] text-slate-700">
