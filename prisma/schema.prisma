@@ -20,6 +20,7 @@ model Customer {
 
 model Job {
   id              String    @id @default(cuid())
+  publicToken     String    @unique @default(cuid())
   service         String
   desc            String?
   status          String    @default("new")

@@ -123,7 +123,7 @@ function JobCard({ job, onOpen }) {
         )}
       </div>
       <a
-        href={`/track/${job.id}`}
+        href={`/track/${job.publicToken}`}
         target="_blank"
         onClick={(e) => e.stopPropagation()}
         className={`mt-2 flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-bold transition ${

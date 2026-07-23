@@ -661,7 +661,7 @@ export default function JobDetail({ job, priceBook = [], customers = [], onClose
             </p>
             {job.quote?.status === "sent" && (
               <a
-                href={`/quote/${job.id}`}
+                href={`/quote/${job.publicToken}`}
                 target="_blank"
                 className="text-xs font-semibold text-brand-bright hover:text-white"
               >
@@ -681,7 +681,7 @@ export default function JobDetail({ job, priceBook = [], customers = [], onClose
             </p>
             {job.contract && (
               <a
-                href={`/contract/${job.id}`}
+                href={`/contract/${job.publicToken}`}
                 target="_blank"
                 className="text-xs font-semibold text-brand-bright hover:text-white"
               >
@@ -728,7 +728,7 @@ export default function JobDetail({ job, priceBook = [], customers = [], onClose
             ) : (
               <span className="flex items-center gap-2">
                 <a
-                  href={`/pay/${job.id}`}
+                  href={`/pay/${job.publicToken}`}
                   target="_blank"
                   className="text-xs font-semibold text-brand-bright hover:text-white"
                 >
@@ -750,7 +750,7 @@ export default function JobDetail({ job, priceBook = [], customers = [], onClose
 
         {/* tracking */}
         <a
-          href={`/track/${job.id}`}
+          href={`/track/${job.publicToken}`}
           target="_blank"
           className={`mb-3 block rounded-xl border p-3 text-sm font-semibold ${
             job.enroute || (job.status === "in_progress" && job.assignedTo)
@@ -817,7 +817,7 @@ export default function JobDetail({ job, priceBook = [], customers = [], onClose
                 </span>
                 <span className="flex items-center gap-2">
                   <a
-                    href={`/pay/${job.id}`}
+                    href={`/pay/${job.publicToken}`}
                     target="_blank"
                     className="text-xs font-semibold text-brand-bright hover:text-white"
                   >

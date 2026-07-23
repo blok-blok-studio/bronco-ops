@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
-import { OPS, PUBLIC_OPS, bumpRev } from "@/lib/server/ops";
+import { OPS, PUBLIC_OPS, TOKEN_KEYED_PUBLIC_OPS, bumpRev } from "@/lib/server/ops";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +30,19 @@ export async function POST(req) {
     if (!user) {
       return NextResponse.json({ error: "unauthorized" }, { status: 401 });
     }
+  }
+
+  // Public callers address a job by its unguessable public token (that is all
+  // shapePublicJob ever exposed to them). Resolve it to the real id before the
+  // op runs, and reject an unknown token so ops never see a stray token as id.
+  // Crew calls (user present) carry the real id and skip this.
+  if (!user && TOKEN_KEYED_PUBLIC_OPS.has(action) && args?.id != null) {
+    const j = await prisma.job.findUnique({
+      where: { publicToken: String(args.id).slice(0, 64) },
+      select: { id: true },
+    });
+    if (!j) return NextResponse.json({ error: "not found" }, { status: 404 });
+    args.id = j.id;
   }
 
   const toasts = [];
