@@ -1,8 +1,9 @@
 # Security posture
 
-Last reviewed: 2026-07-16. Scope: the live Bronco Ops deployment on Vercel,
-pre-database phase (job data still lives in each browser's localStorage; the
-server holds no customer data yet).
+Last reviewed: 2026-07-23. Scope: the live Bronco Ops deployment on Vercel.
+Jobs, customers, messages, payments, and settings live in a shared Postgres
+database (Phase 1 complete); the customer-facing pages read a single job by id
+through `/api/job/[id]`, which serves only whitelisted customer-facing fields.
 
 ## Controls in place
 
@@ -15,7 +16,7 @@ server holds no customer data yet).
 - Every authenticated action writes an AuditLog row (user, action, job id,
   server timestamp).
 - Constant-time comparisons for passcode and token signatures.
-- Login rate limiting: 5 attempts per 15 minutes per IP with a fixed response
+- Login rate limiting: 6 attempts per 15 minutes per IP with a fixed response
   delay; generic 401s (no oracle).
 - Rotation: change `OPS_PASSCODE` (and set a dedicated `SESSION_SECRET`) in
   Vercel env; changing either invalidates all sessions.
@@ -66,19 +67,29 @@ server holds no customer data yet).
 
 ## Required operator actions
 
-1. Set a strong `OPS_PASSCODE` in Vercel env (the code falls back to a weak
-   default for first-run continuity) and a random 32+ char `SESSION_SECRET`.
-2. When Twilio/Stripe go live, also set `PUBLIC_BASE_URL` so webhook
-   signatures validate behind Vercel's proxy.
+1. Set a strong `OPS_PASSCODE` and a random 32+ char `SESSION_SECRET` in Vercel
+   env. These are now **mandatory in production**: `lib/auth.js` throws at
+   runtime rather than falling back to the repo-derivable default, so a missing
+   secret fails closed instead of silently enabling forgeable sessions. (Both
+   are currently set on the production deployment.)
+2. Set `PUBLIC_BASE_URL` (already set) so webhook signatures validate behind
+   Vercel's proxy when Twilio/Stripe go live.
+3. Newsletter/welcome email requires `RESEND_API_KEY` in Vercel; without it,
+   sends silently no-op (a crew toast is shown, no email leaves).
 
 ## Known gaps / roadmap
 
 - Rate limiting is per-serverless-instance; moves to a durable store with the
   database.
 - CSP still allows inline scripts (Next hydration); nonce-based CSP planned.
-- Customer job links (quote/pay/track) use guessable short IDs; they carry no
-  server data today, but IDs become unguessable 128-bit tokens with the
-  database migration.
+- Customer job links (quote/pay/track/contract) treat the job id as the
+  capability. New jobs use collision-resistant cuids; a handful of legacy
+  imported jobs keep short enumerable ids (e.g. `bp-3307`). The public endpoint
+  now returns only whitelisted customer-facing fields (`shapePublicJob` — no
+  crew notes, internal SMS thread, materials cost, or margin), but the id is
+  still the sole gate. Planned hardening: a separate unguessable per-job
+  `publicToken` so links no longer key on the primary id, closing the
+  enumeration/IDOR gap on legacy ids.
 - Commission an external penetration test once Phase 1-3 land (real auth,
   payments, telephony) — that's the point where a pentest tests the real
   attack surface rather than the simulation.

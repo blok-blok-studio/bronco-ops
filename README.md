@@ -30,13 +30,25 @@ npm run dev
 
 ## Environment variables (Vercel)
 
+Required in production today (the app fails closed / degrades without them):
+
 | Var | Purpose |
 | --- | --- |
-| `OPS_PASSCODE` | Crew login passcode (set a strong one) |
-| `SESSION_SECRET` | Signs session cookies (32+ random chars) |
-| `DATABASE_URL` | Phase 1: shared Postgres (Neon) |
+| `OPS_PASSCODE` | Crew login passcode; **required in prod** (no default) |
+| `SESSION_SECRET` | Signs session cookies (32+ random chars); **required in prod** |
+| `DATABASE_URL` | Shared Postgres — every API route needs it |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob for job-photo uploads / close-out |
+| `CRON_SECRET` | Authorizes the daily cron; automations 401 without it |
+| `PUBLIC_BASE_URL` | Absolute origin for SMS/email links + webhook signatures |
+| `EMAIL_FROM` | Newsletter/welcome sender; domain must be Resend-verified |
+| `RESEND_API_KEY` | Newsletter/welcome sends; **absent = sends silently no-op** |
+
+Not yet wired (add when the phase lands):
+
+| Var | Purpose |
+| --- | --- |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Phase 2: live payments |
-| `TWILIO_*`, `FORWARD_TO_NUMBER`, `PUBLIC_BASE_URL` | Phase 3: real calls/SMS |
+| `TWILIO_*`, `FORWARD_TO_NUMBER` | Phase 3: real calls/SMS |
 | `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY` | Phase 4: AI answering |
 
 ## Docs

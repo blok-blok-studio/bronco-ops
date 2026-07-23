@@ -1,16 +1,17 @@
 # Bronco Ops: path to full production
 
-Status: the app is live and safe to use as Colton's command center today. Data
-still lives per-browser (no shared database yet), texts shown in the app are
-simulated, and the checkout only accepts the demo test card. The steps below
-turn each simulation real. Items marked **(Chase)** need an account or key only
-a human can create.
+Status: the app is live and safe to use as Colton's command center today. Jobs,
+customers, and settings run through a shared Postgres database (Phase 1 done);
+texts shown in the app are simulated, and the checkout only accepts the demo
+test card. The steps below turn each remaining simulation real. Items marked
+**(Chase)** need an account or key only a human can create.
 
 ## Interim safeguards already live
 
-- Ops board and settings are behind a crew passcode (`OPS_PASSCODE` env var,
-  default `bronco`; change it in Vercel → Project → Settings → Environment
-  Variables).
+- Ops board and settings are behind per-user logins plus a crew passcode
+  (`OPS_PASSCODE` env var). `OPS_PASSCODE` and `SESSION_SECRET` are required in
+  production — the app fails closed if either is unset (no weak default) — and
+  both are set on the current deployment.
 - `/book` submissions hand the customer a prefilled text to Colton's number,
   so real leads are never lost to browser storage.
 - `/pay` refuses anything except the documented 4242 demo card and tells real
@@ -64,5 +65,9 @@ writes an AuditLog row (who, what, which job, when) for the paper trail.
   Business Profile booking field, review QRs re-printed with the real domain.
 - Attorney review of the service-agreement template (it says so in its
   footer; keep that until reviewed).
-- Newsletter sends via Resend/Mailchimp with real unsubscribe links.
 - Remove demo-only affordances (Simulate missed call, demo guide, demo card).
+
+Newsletter sends via Resend with tokened one-tap unsubscribe are already built
+(`lib/server/email.js`, `/api/unsubscribe`). To make sends actually leave,
+set `RESEND_API_KEY` in Vercel and verify the `EMAIL_FROM` domain in Resend;
+without the key, sends silently no-op.
