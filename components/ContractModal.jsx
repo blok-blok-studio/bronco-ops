@@ -108,7 +108,7 @@ export default function ContractModal({ job, onClose }) {
               {job.contract.signedAt}. The agreement is locked.
             </p>
             <a
-              href={`/contract/${job.id}`}
+              href={`/contract/${job.publicToken}`}
               target="_blank"
               className="mt-3 inline-block rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold hover:bg-white/20"
             >
@@ -240,7 +240,7 @@ export default function ContractModal({ job, onClose }) {
             </div>
             <div className="mt-2 flex items-center justify-between">
               <a
-                href={`/contract/${job.id}`}
+                href={`/contract/${job.publicToken}`}
                 target="_blank"
                 className="text-xs font-semibold text-brand-bright hover:text-white"
               >

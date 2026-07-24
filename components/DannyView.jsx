@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { addJobNote, completeJob, onMyWay, startJob, updateLiveLocation } from "@/lib/actions";
+import { addJobNote, completeJob, onMyWay, startJob, updateLiveLocation, TECH_NAMES } from "@/lib/actions";
 import { haversineM } from "@/lib/geo";
 import { uploadMedia } from "@/lib/media";
 import ContractModal from "./ContractModal";
@@ -221,7 +221,7 @@ function CompleteModal({ job, onClose }) {
             }}
             className="flex-[2] rounded-xl bg-brand py-3 text-sm font-bold transition hover:bg-brand-bright disabled:opacity-40"
           >
-            Finish job → notifies Colton
+            Finish job → close out
           </button>
         </div>
       </div>
@@ -266,7 +266,8 @@ function NoteQuickAdd({ jobId }) {
   );
 }
 
-export default function DannyView({ state }) {
+export default function DannyView({ state, tech = "luke" }) {
+  const name = TECH_NAMES[tech] || tech;
   const [closing, setClosing] = useState(null);
   const [contractJobId, setContractJobId] = useState(null);
   const [updated, setUpdated] = useState(false);
@@ -286,7 +287,7 @@ export default function DannyView({ state }) {
   }, [state.runOrderTs]);
 
   const jobs = state.jobs
-    .filter((j) => j.assignedTo === "luke" && ["scheduled", "in_progress", "done"].includes(j.status))
+    .filter((j) => j.assignedTo === tech && ["scheduled", "in_progress", "done"].includes(j.status))
     .sort((a, b) => {
       const rank = { in_progress: 0, scheduled: 1, done: 2 };
       return rank[a.status] - rank[b.status] || (a.order || 99) - (b.order || 99);
@@ -301,17 +302,18 @@ export default function DannyView({ state }) {
         <div>
           <h2 className="font-display text-3xl font-bold">My jobs today</h2>
           <p className="text-sm text-slate-500">
-            {jobs.filter((j) => j.status !== "done").length} to go · run order set by Colton
+            {jobs.filter((j) => j.status !== "done").length} to go
+            {tech === "colton" ? "" : " · run order set by Colton"}
           </p>
         </div>
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-lg font-bold">
-          L
+          {name[0]}
         </span>
       </div>
 
       {updated && (
         <div className="animate-slide-up mb-3 rounded-xl border border-silver/40 bg-silver/10 px-3 py-2 text-sm font-semibold text-silver">
-          Schedule updated by Colton just now
+          Schedule updated just now
         </div>
       )}
 
