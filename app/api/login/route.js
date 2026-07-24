@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { SESSION_COOKIE, createSessionToken, getPasscode, timingSafeEqualStr } from "@/lib/auth";
+import { SESSION_COOKIE, createSessionToken, getPasscode, sessionCookieOptions, timingSafeEqualStr } from "@/lib/auth";
 import { hashPassword, verifyPassword } from "@/lib/server/passwords";
 import { prisma } from "@/lib/prisma";
 
@@ -63,12 +63,6 @@ export async function POST(req) {
 
   attempts.delete(ip);
   const res = NextResponse.json({ ok: true, name: user.name, onboarded: user.onboarded });
-  res.cookies.set(SESSION_COOKIE, await createSessionToken(user.username), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 60 * 60 * 24 * 30,
-    path: "/",
-  });
+  res.cookies.set(SESSION_COOKIE, await createSessionToken(user.username), sessionCookieOptions());
   return res;
 }

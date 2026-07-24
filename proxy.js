@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import { SESSION_COOKIE, createSessionToken, sessionCookieOptions, verifySessionToken } from "@/lib/auth";
 
 // Two jobs at the edge:
 // 1. Crew-only pages redirect to /login without a valid session.
@@ -58,7 +58,16 @@ export async function proxy(request) {
 
   if (CREW_PAGES.includes(pathname)) {
     const token = request.cookies.get(SESSION_COOKIE)?.value;
-    if (await verifySessionToken(token)) return NextResponse.next();
+    const user = await verifySessionToken(token);
+    if (user) {
+      // Sliding session: every time the app is opened, hand back a fresh
+      // cookie so the login window keeps moving forward. A crew member who
+      // uses the app at all never gets logged out; the home-screen PWA
+      // remembers them across launches.
+      const res = NextResponse.next();
+      res.cookies.set(SESSION_COOKIE, await createSessionToken(user), sessionCookieOptions());
+      return res;
+    }
     const url = new URL("/login", request.url);
     url.searchParams.set("from", pathname);
     return NextResponse.redirect(url);
