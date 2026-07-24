@@ -169,11 +169,12 @@ export default function Home() {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
                 <h1 className="font-display text-2xl font-bold uppercase tracking-wide">
-                  {{ board: "Job board", calendar: "Calendar", reports: "Reports", money: "Money", customers: "Customers", media: "Media" }[view]}
+                  {{ board: "Job board", field: "My stops", calendar: "Calendar", reports: "Reports", money: "Money", customers: "Customers", media: "Media" }[view]}
                 </h1>
                 <div className="scroll-thin flex overflow-x-auto rounded-lg bg-white/5 p-0.5">
                   {[
                     ["board", "Board"],
+                    ["field", "My stops"],
                     ["calendar", "Calendar"],
                     ["money", "Money"],
                     ["customers", "Customers"],
@@ -202,13 +203,16 @@ export default function Home() {
 
             {view === "board" ? (
               <>
-                <DannyRunOrder state={state} />
+                <DannyRunOrder state={state} tech="colton" />
+                <DannyRunOrder state={state} tech="luke" />
                 <Board state={state} onOpen={setOpenJobId} />
                 <p className="mt-1 text-center text-[11px] text-slate-700">
                   Drag cards between columns · tap a card for quotes, invoices & texts · open a
                   second tab to see live sync
                 </p>
               </>
+            ) : view === "field" ? (
+              <DannyView state={state} tech="colton" />
             ) : view === "calendar" ? (
               <>
                 <CalendarView state={state} onOpen={setOpenJobId} />
@@ -228,7 +232,7 @@ export default function Home() {
             )}
           </>
         ) : (
-          <DannyView state={state} />
+          <DannyView state={state} tech="luke" />
         )}
       </main>
 

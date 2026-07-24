@@ -138,19 +138,20 @@ function JobCard({ job, onOpen }) {
   );
 }
 
-export function DannyRunOrder({ state }) {
+export function DannyRunOrder({ state, tech = "luke" }) {
+  const name = TECH_NAMES[tech] || tech;
   const list = state.jobs
-    .filter((j) => j.assignedTo === "luke" && ["scheduled", "in_progress"].includes(j.status))
+    .filter((j) => j.assignedTo === tech && ["scheduled", "in_progress"].includes(j.status))
     .sort((a, b) => (a.order || 0) - (b.order || 0));
   if (!list.length) return null;
   return (
     <div className="mb-3 rounded-xl border border-white/10 bg-graphite/60 p-3">
       <div className="mb-2 flex items-center justify-between">
         <p className="font-display text-sm font-semibold uppercase tracking-wider text-slate-400">
-          Luke&rsquo;s run order today
+          {name}&rsquo;s run order today
         </p>
         <button
-          onClick={() => optimizeRunOrder()}
+          onClick={() => optimizeRunOrder(tech)}
           className="rounded-lg bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-brand-bright transition hover:bg-white/10"
         >
           ⚡ Optimize by drive time
@@ -190,7 +191,7 @@ export function DannyRunOrder({ state }) {
           </div>
         ))}
         <p className="self-center whitespace-nowrap pl-1 text-[11px] text-slate-600">
-          Reorder → Luke&rsquo;s phone updates instantly
+          Reorder → {name}&rsquo;s phone updates instantly
         </p>
       </div>
     </div>
