@@ -20,6 +20,29 @@ export async function GET(req) {
       where: { username: user },
       select: { username: true, name: true, role: true, onboarded: true },
     });
+    // Techs get a field-only view of the data: their own jobs plus the price
+    // book (they quote on site). The dispatcher board, money, customer list
+    // and notifications never leave the server for a tech session.
+    if (u?.role === "tech") {
+      const myJobs = state.jobs.filter((j) => j.assignedTo === u.username);
+      const myJobIds = new Set(myJobs.map((j) => j.id));
+      return NextResponse.json({
+        rev: state.rev,
+        jobs: myJobs,
+        priceBook: state.priceBook,
+        runOrderTs: state.runOrderTs,
+        // Only payments on their own jobs: feeds the collected-revenue number
+        // on their scoreboard, nothing company-wide.
+        payments: state.payments.filter((p) => p.jobId && myJobIds.has(p.jobId)),
+        settings: {},
+        notifications: [],
+        newsletter: [],
+        expenses: [],
+        customers: [],
+        media: [],
+        user: u,
+      });
+    }
     return NextResponse.json({ ...state, user: u || { username: user } });
   } catch (e) {
     return NextResponse.json({ error: "database unavailable" }, { status: 503 });

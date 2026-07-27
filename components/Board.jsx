@@ -2,9 +2,10 @@
 
 import { TECH_NAMES, fmtMoney, jobTotal, moveJob, nudgeRunOrder, optimizeRunOrder } from "@/lib/actions";
 
+// No Quoted column: quotes happen on-site, so a job goes straight from
+// booked to worked. New → Scheduled → In Progress → Done → Paid.
 const COLS = [
   ["new", "New"],
-  ["quoted", "Quoted"],
   ["scheduled", "Scheduled"],
   ["in_progress", "In Progress"],
   ["done", "Done"],

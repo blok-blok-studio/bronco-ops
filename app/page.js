@@ -62,6 +62,25 @@ export default function Home() {
     );
   }
 
+  // Techs get the field view only: their own stops, no dispatcher board, no
+  // money, no view switcher. The server already filters their data down.
+  const isTech = state.user?.role === "tech";
+  if (isTech) {
+    return (
+      <div className="min-h-screen">
+        <header className="safe-top sticky top-0 z-40 border-b border-white/10 bg-[#0A0A0A]/90 backdrop-blur">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-1.5 px-3 py-2.5">
+            <Logo />
+          </div>
+        </header>
+        <main className="mx-auto max-w-7xl px-3 py-4">
+          <DannyView state={state} tech={state.user.username} />
+        </main>
+        <Toasts />
+      </div>
+    );
+  }
+
   const openJob = state.jobs.find((j) => j.id === openJobId);
   const collected = state.jobs
     .filter((j) => j.status === "paid")
@@ -70,13 +89,13 @@ export default function Home() {
     .filter((j) => ["scheduled", "in_progress", "done"].includes(j.status))
     .reduce((s, j) => s + jobTotal(j), 0);
   const pipeline = state.jobs
-    .filter((j) => ["new", "quoted"].includes(j.status))
+    .filter((j) => j.status === "new")
     .reduce((s, j) => s + jobTotal(j), 0);
 
   return (
     <div className="min-h-screen">
       {/* header */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0A0A0A]/90 backdrop-blur">
+      <header className="safe-top sticky top-0 z-40 border-b border-white/10 bg-[#0A0A0A]/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-1.5 px-3 py-2.5">
           <Logo />
           <div className="flex items-center gap-1.5">
@@ -238,12 +257,16 @@ export default function Home() {
 
       <Toasts />
       {openJob && role === "colton" && (
-        <JobDetail job={openJob} priceBook={state.priceBook || []} customers={state.customers || []} onClose={() => setOpenJobId(null)} />
+        <JobDetail
+          job={openJob}
+          priceBook={state.priceBook || []}
+          customers={state.customers || []}
+          jobs={state.jobs}
+          onClose={() => setOpenJobId(null)}
+        />
       )}
       {showQr && <ReviewQrPopup onClose={() => setShowQr(false)} />}
-      {showNewJob && (
-        <NewJobModal onClose={() => setShowNewJob(false)} onCreated={setOpenJobId} />
-      )}
+      {showNewJob && <NewJobModal jobs={state.jobs} onClose={() => setShowNewJob(false)} />}
     </div>
   );
 }

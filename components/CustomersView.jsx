@@ -53,6 +53,16 @@ export default function CustomersView({ state, onOpen }) {
                 <p className="truncate text-xs text-slate-500">
                   {c.phone} · {c.address}, {c.city}
                 </p>
+                {c.email && (
+                  <p className="truncate text-xs text-slate-500">
+                    {c.email}
+                    {c.emailConsent && (
+                      <span className="ml-1.5 rounded bg-brand/15 px-1 py-0.5 text-[9px] font-bold uppercase text-brand-bright">
+                        OK to email
+                      </span>
+                    )}
+                  </p>
+                )}
               </div>
               <div className="shrink-0 text-right">
                 <p className="font-display text-lg font-bold text-brand-bright">

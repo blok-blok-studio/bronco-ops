@@ -4,24 +4,25 @@ import { useState } from "react";
 import {
   SERVICE_TYPES,
   TECH_NAMES,
-  buildScheduleSlots,
   createManualJob,
   setJobCoords,
 } from "@/lib/actions";
 import { geocodeAddress } from "@/lib/geo";
+import SchedulePicker from "./SchedulePicker";
 
 const SOURCES = ["Call", "Web Form", "Referral", "Instagram DM", "Google"];
 
-export default function NewJobModal({ onClose, onCreated }) {
+export default function NewJobModal({ jobs = [], onClose }) {
   const [form, setForm] = useState({
     name: "",
     phone: "",
+    email: "",
+    emailConsent: false,
     address: "",
     city: "",
     service: SERVICE_TYPES[0],
     desc: "",
     source: "Call",
-    value: "",
     slot: null,
     assignedTo: null,
     urgent: false,
@@ -73,6 +74,25 @@ export default function NewJobModal({ onClose, onCreated }) {
             <input value={form.address} onChange={set("address")} placeholder="Street address" className={inputCls + " flex-[2]"} />
             <input value={form.city} onChange={set("city")} placeholder="City" className={inputCls + " flex-1"} />
           </div>
+          <input
+            value={form.email}
+            onChange={set("email")}
+            placeholder="Email (optional)"
+            inputMode="email"
+            className={inputCls}
+          />
+          {/.+@.+\..+/.test(form.email) && (
+            <label className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 px-2.5 py-2 text-xs text-silver">
+              <input
+                type="checkbox"
+                checked={form.emailConsent}
+                onChange={set("emailConsent")}
+                className="h-4 w-4 accent-brand"
+              />
+              Customer said it&rsquo;s OK to email seasonal tips & offers (ask on the call — required
+              before any marketing email)
+            </label>
+          )}
           <div className="flex gap-2.5">
             <select value={form.service} onChange={set("service")} className={inputCls}>
               {SERVICE_TYPES.map((s) => (
@@ -92,41 +112,22 @@ export default function NewJobModal({ onClose, onCreated }) {
             placeholder="What's going on? (notes from the call)"
             className={inputCls + " leading-snug"}
           />
-          <div className="flex items-center gap-2.5">
-            <label className="flex flex-1 items-center gap-2 rounded-lg border border-white/10 bg-black/30 px-2.5 py-2 text-sm text-silver">
-              <span className="text-sm font-bold text-brand-bright">$</span>
-              <input
-                value={form.value}
-                onChange={(e) => setForm({ ...form, value: e.target.value.replace(/[^0-9]/g, "") })}
-                inputMode="numeric"
-                placeholder="Price point (optional)"
-                className="w-full bg-transparent outline-none placeholder:text-slate-600"
-              />
-            </label>
-            <label className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 px-2.5 py-2 text-sm text-silver">
-              <input type="checkbox" checked={form.urgent} onChange={set("urgent")} className="h-4 w-4 accent-brand" />
-              Urgent
-            </label>
-          </div>
+          <label className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 px-2.5 py-2 text-sm text-silver">
+            <input type="checkbox" checked={form.urgent} onChange={set("urgent")} className="h-4 w-4 accent-brand" />
+            Urgent
+          </label>
 
           <p className="pt-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            Schedule (optional)
+            Schedule it while they&rsquo;re on the line
+            <span className="ml-1 normal-case tracking-normal text-slate-600">
+              — what&rsquo;s already booked shows in each window
+            </span>
           </p>
-          <div className="flex flex-wrap gap-1.5">
-            {[null, ...buildScheduleSlots()].map((slot) => (
-              <button
-                key={slot ? slot.label : "later"}
-                onClick={() => setForm({ ...form, slot })}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                  (form.slot?.label || null) === (slot?.label || null)
-                    ? "bg-brand text-white"
-                    : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                {slot ? slot.label : "Decide later"}
-              </button>
-            ))}
-          </div>
+          <SchedulePicker
+            jobs={jobs}
+            value={form.slot}
+            onChange={(slot) => setForm({ ...form, slot })}
+          />
 
           <p className="pt-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Assign
@@ -167,7 +168,6 @@ export default function NewJobModal({ onClose, onCreated }) {
                 scheduleWindow: form.slot?.window || null,
               });
               if (id && typeof id === "string") {
-                onCreated?.(id);
                 // Resolve the real map position in the background so GPS
                 // routing and tracking aim at the actual house.
                 const c = await geocodeAddress(form.address, form.city);

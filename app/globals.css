@@ -28,6 +28,13 @@ body {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* Sticky headers sit under the iOS status bar in the home-screen app
+   (viewport-fit=cover), so they carry the top inset themselves — the body
+   can't, or the header would detach from the very top while scrolling. */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
 /* iOS zooms the page when a focused input's font-size is under 16px.
    Force 16px on touch devices; desktop keeps the compact sizing. */
 @media (pointer: coarse) {

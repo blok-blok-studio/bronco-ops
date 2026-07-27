@@ -1,7 +1,97 @@
 "use client";
 
 import { useState } from "react";
-import { fmtMoney, jobTotal, sendNewsletter } from "@/lib/actions";
+import { TECH_NAMES, fmtMoney, jobTotal, sendNewsletter } from "@/lib/actions";
+import { periodOptions, techMetrics } from "@/lib/metrics";
+
+// Admin view of every tech's scoreboard: the same three numbers each tech
+// sees on their own screen (conversion, sold revenue, collected revenue),
+// per tech and totaled, with monthly reset + year-to-date + archives.
+function TechPerformance({ jobs, payments }) {
+  const options = periodOptions(jobs, payments);
+  const [periodKey, setPeriodKey] = useState(options[0].key);
+  const period = options.find((o) => o.key === periodKey) || options[0];
+  const rows = Object.entries(TECH_NAMES).map(([who, name]) => ({
+    who,
+    name,
+    ...techMetrics(jobs, payments, who, period),
+  }));
+  const total = rows.reduce(
+    (t, r) => ({
+      ran: t.ran + r.ran,
+      won: t.won + r.won,
+      sold: t.sold + r.sold,
+      collected: t.collected + r.collected,
+    }),
+    { ran: 0, won: 0, sold: 0, collected: 0 }
+  );
+  return (
+    <div className="mb-3">
+      <div className="mb-1.5 flex items-center justify-between">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          Tech performance
+        </p>
+        <select
+          value={period.key}
+          onChange={(e) => setPeriodKey(e.target.value)}
+          className="rounded-lg border border-white/10 bg-black/40 px-2 py-1 text-xs text-silver outline-none focus:border-brand/60"
+        >
+          {options.map((o) => (
+            <option key={o.key} value={o.key}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="overflow-hidden rounded-xl border border-white/10">
+        <table className="w-full text-left text-sm">
+          <thead>
+            <tr className="bg-graphite text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              <th className="px-3 py-2">Tech</th>
+              <th className="px-3 py-2 text-right">Run</th>
+              <th className="px-3 py-2 text-right">Sold</th>
+              <th className="px-3 py-2 text-right">Conversion</th>
+              <th className="px-3 py-2 text-right">Sold revenue</th>
+              <th className="px-3 py-2 text-right">Collected revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.who} className="border-t border-white/5 bg-graphite/50">
+                <td className="px-3 py-2 font-semibold text-chrome">{r.name}</td>
+                <td className="px-3 py-2 text-right text-silver">{r.ran}</td>
+                <td className="px-3 py-2 text-right text-silver">{r.won}</td>
+                <td className="px-3 py-2 text-right text-silver">
+                  {r.conversion === null ? "—" : `${r.conversion}%`}
+                </td>
+                <td className="px-3 py-2 text-right font-bold text-brand-bright">{fmtMoney(r.sold)}</td>
+                <td className="px-3 py-2 text-right font-bold">{fmtMoney(r.collected)}</td>
+              </tr>
+            ))}
+            <tr className="border-t border-white/10 bg-graphite">
+              <td className="px-3 py-2 font-bold text-white">Everybody</td>
+              <td className="px-3 py-2 text-right font-bold text-silver">{total.ran}</td>
+              <td className="px-3 py-2 text-right font-bold text-silver">{total.won}</td>
+              <td className="px-3 py-2 text-right font-bold text-silver">
+                {total.ran ? `${Math.round((total.won / total.ran) * 100)}%` : "—"}
+              </td>
+              <td className="px-3 py-2 text-right font-bold text-brand-bright">{fmtMoney(total.sold)}</td>
+              <td className="px-3 py-2 text-right font-bold">{fmtMoney(total.collected)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div className="mt-1.5 flex justify-end">
+        <a
+          href="/api/export"
+          className="rounded-lg bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-slate-400 transition hover:bg-white/10 hover:text-white"
+        >
+          ⬇ Download money ledger (CSV)
+        </a>
+      </div>
+    </div>
+  );
+}
 
 function NewsletterComposer({ activeCount }) {
   const [subject, setSubject] = useState("");
@@ -98,6 +188,8 @@ export default function ReportsView({ state }) {
         <Stat label="Lead → booked" value={`${bookRate}%`} sub={`${bookedPlus.length} of ${jobs.length} leads`} />
         <Stat label="Booked → paid" value={`${closeRate}%`} sub={`${paid.length} paid`} />
       </div>
+
+      <TechPerformance jobs={jobs} payments={state.payments || []} />
 
       <div className="mb-3 overflow-hidden rounded-xl border border-white/10">
         <table className="w-full text-left text-sm">

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bronco Ops — Getting Started</title>
+<style>
+  @page { size: Letter; margin: 0.7in 0.75in; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #14181f; line-height: 1.5; font-size: 10.5pt; margin: 0;
+  }
+  h1, h2, h3 { line-height: 1.2; margin: 0; }
+  :root { --brand:#1a6dd4; --brand-dark:#0f2540; --ink:#14181f; --muted:#5b6674; --line:#e2e7ee; --wash:#f4f7fb; }
+
+  /* Cover */
+  .cover { text-align: center; padding-top: 0.4in; page-break-after: always; }
+  .cover img { width: 190px; height: 190px; object-fit: contain; }
+  .cover h1 { font-size: 30pt; letter-spacing: .5px; margin-top: 10px; color: var(--brand-dark); }
+  .cover .sub { font-size: 13pt; color: var(--brand); font-weight: 700; margin-top: 6px; letter-spacing:.3px; }
+  .cover .desc { max-width: 4.6in; margin: 22px auto 0; color: var(--muted); font-size: 11pt; }
+  .cover .meta { margin-top: 40px; color: var(--muted); font-size: 9.5pt; }
+  .cover .rule { width: 60px; height: 4px; background: var(--brand); margin: 18px auto; border-radius: 3px; }
+
+  /* Running header on content pages */
+  .page { page-break-before: always; }
+  .phead { display:flex; align-items:center; justify-content:space-between; border-bottom: 2px solid var(--line); padding-bottom: 8px; margin-bottom: 16px; }
+  .phead .name { display:flex; align-items:center; gap:8px; font-weight:800; color:var(--brand-dark); letter-spacing:.3px; text-transform:uppercase; font-size:10pt; }
+  .phead .name img { width:22px; height:22px; }
+  .phead .tag { color: var(--muted); font-size: 9pt; }
+
+  h2.section { font-size: 15pt; color: var(--brand-dark); margin: 4px 0 4px; }
+  h2.section .n { color: var(--brand); }
+  .lead { color: var(--muted); margin: 0 0 12px; }
+
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 0 0 11px; page-break-inside: avoid; }
+  .card.tint { background: var(--wash); }
+  .card h3 { font-size: 11.5pt; color: var(--ink); margin-bottom: 4px; }
+  .card p { margin: 3px 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 9pt; }
+
+  ol.steps { margin: 6px 0 0; padding-left: 0; list-style: none; counter-reset: s; }
+  ol.steps li { counter-increment: s; position: relative; padding-left: 30px; margin-bottom: 8px; page-break-inside: avoid; }
+  ol.steps li::before {
+    content: counter(s); position: absolute; left: 0; top: -1px;
+    width: 20px; height: 20px; background: var(--brand); color: #fff; border-radius: 50%;
+    font-size: 9pt; font-weight: 800; display: flex; align-items: center; justify-content: center;
+  }
+  ol.steps li b { color: var(--brand-dark); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+  .role { border:1px solid var(--line); border-radius:10px; padding:12px 14px; page-break-inside: avoid; }
+  .role .badge { display:inline-block; background:var(--brand-dark); color:#fff; font-size:8.5pt; font-weight:800; padding:2px 8px; border-radius:20px; letter-spacing:.4px; }
+  .role h3 { margin:8px 0 4px; font-size:12pt; color:var(--brand-dark); }
+  .role ul { margin:6px 0 0; padding-left: 16px; }
+  .role li { margin-bottom: 3px; }
+
+  ul.tight { margin:5px 0 0; padding-left: 16px; }
+  ul.tight li { margin-bottom: 4px; }
+
+  .callout { border-left: 4px solid var(--brand); background: var(--wash); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 0 0 11px; page-break-inside: avoid; }
+  .callout b { color: var(--brand-dark); }
+
+  table.status { width:100%; border-collapse: collapse; margin-top: 4px; font-size: 9.5pt; }
+  table.status th, table.status td { text-align:left; padding: 7px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.status th { color: var(--muted); text-transform: uppercase; font-size: 8pt; letter-spacing:.4px; }
+  .pill { font-weight:700; font-size:8.5pt; padding:2px 8px; border-radius: 20px; white-space:nowrap; }
+  .pill.live { background:#e4f5ea; color:#177245; }
+  .pill.soon { background:#fdf0dd; color:#9a6212; }
+
+  .foot { margin-top: 16px; border-top: 2px solid var(--line); padding-top: 10px; color: var(--muted); font-size: 9pt; display:flex; justify-content:space-between; }
+  a { color: var(--brand); text-decoration: none; }
+  .url { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 10.5pt; font-weight: 700; color: var(--brand-dark); background:#fff; border:1px solid var(--line); border-radius:7px; padding:8px 10px; margin:6px 0; word-break: break-all; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<section class="cover">
+  <img src="__LOGO__" alt="Bronco Plumbing">
+  <h1>Bronco Ops</h1>
+  <div class="sub">Getting Started · Version 1</div>
+  <div class="rule"></div>
+  <p class="desc">Your command center for Bronco Plumbing — every call, job, quote, invoice, and review in one place, on the truck or at the desk.</p>
+  <div class="meta">
+    Prepared for Colton Staley &amp; the Bronco Plumbing crew<br>
+    Built &amp; supported by Blok Blok Studio · Blue Mound, TX
+  </div>
+</section>
+
+<!-- PAGE 1: Getting in -->
+<section class="page">
+  <div class="phead">
+    <div class="name"><img src="__LOGO__" alt="">Bronco Ops</div>
+    <div class="tag">Getting Started · v1</div>
+  </div>
+
+  <h2 class="section"><span class="n">1.</span> Get the app on your phone</h2>
+  <p class="lead">Bronco Ops runs in your web browser — no app store needed. Add it to your home screen once and it opens like a real app, with the Bronco logo as its icon.</p>
+
+  <div class="card tint">
+    <h3>Open it</h3>
+    <p>In Safari (iPhone) or Chrome (Android), go to:</p>
+    <p class="url">bronco-ops-git-main-chase-haynes-bbs-projects.vercel.app</p>
+    <p class="small muted">Long to type — add it to your home screen (next step) and you'll only tap the icon from then on. A short branded address (ops.broncoplumbingdfw.com) can replace it later.</p>
+  </div>
+
+  <div class="card">
+    <h3>Add to home screen</h3>
+    <p><b>iPhone:</b> tap the Share button → <b>Add to Home Screen</b> → Add.</p>
+    <p><b>Android:</b> tap the ⋮ menu → <b>Add to Home screen</b>.</p>
+    <p class="small muted">The Bronco logo becomes your app icon. Opening it launches full-screen, just like a downloaded app.</p>
+  </div>
+
+  <h2 class="section" style="margin-top:16px;"><span class="n">2.</span> Log in — once</h2>
+  <ol class="steps">
+    <li><b>Pick your name</b> (Colton or Luke) on the login screen.</li>
+    <li><b>First time only:</b> enter the crew passcode, then set your own personal password (at least 8 characters).</li>
+    <li>After that, you just use <b>your own password</b> — the crew passcode is only for first-time setup.</li>
+  </ol>
+
+  <div class="card tint" style="border-color:#c9dcf5;">
+    <h3>Crew passcode <span class="small muted" style="font-weight:400;">— first-time setup only</span></h3>
+    <p class="url" style="text-align:center; letter-spacing:1px;">__PASSCODE__</p>
+    <p class="small muted">Each of you enters this once, the very first time you log in, then sets your own password. After that it no longer signs into your account. Keep it to the crew.</p>
+  </div>
+
+  <div class="callout">
+    <b>You stay logged in.</b> The app remembers you on your phone and keeps you signed in as long as you use it — you won't have to log in every time you open it.
+  </div>
+
+  <div class="card">
+    <h3>Who sees what</h3>
+    <p>Everything you both do syncs live across every device — open the board on the shop iPad and it updates as Luke works in the field. Each action is stamped with who did it.</p>
+  </div>
+</section>
+
+<!-- PAGE 2: Two ways to work + daily flow -->
+<section class="page">
+  <div class="phead">
+    <div class="name"><img src="__LOGO__" alt="">Bronco Ops</div>
+    <div class="tag">Getting Started · v1</div>
+  </div>
+
+  <h2 class="section"><span class="n">3.</span> Two ways to work</h2>
+  <p class="lead">Use the <b>Colton / Luke</b> switch at the top right to flip between running the office and running the field. Both of you can do either.</p>
+  <div class="grid2">
+    <div class="role">
+      <span class="badge">DISPATCH</span>
+      <h3>The board</h3>
+      <ul>
+        <li>Job board (drag between columns)</li>
+        <li>Calendar &amp; drag-to-schedule</li>
+        <li>Money ledger &amp; reports</li>
+        <li>Customers &amp; membership directory</li>
+        <li>Photo / video media library</li>
+      </ul>
+    </div>
+    <div class="role">
+      <span class="badge">FIELD · "MY STOPS"</span>
+      <h3>On the truck</h3>
+      <ul>
+        <li>Your route for the day, in order</li>
+        <li>"On my way" with live GPS to the customer</li>
+        <li>Close out with photo + signature</li>
+        <li>Add crew notes on any job</li>
+        <li>Optimize the route by drive time</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 class="section" style="margin-top:16px;"><span class="n">4.</span> The daily flow — office</h2>
+  <ol class="steps">
+    <li><b>Take the job in.</b> Log a call, or let customers request online through your <b>/book</b> page — it lands straight on the board.</li>
+    <li><b>Quote it.</b> Build a single price or Good / Better / Best options, pull from your price book, and send. The customer reviews and <b>approves &amp; e-signs</b> from their phone.</li>
+    <li><b>Service agreement.</b> The contract is drafted for you; the customer signs online (one signature can cover both the quote and the agreement).</li>
+    <li><b>Deposit.</b> A deposit invoice goes out with a secure pay link.</li>
+    <li><b>Schedule.</b> Drag the job onto a day and window — the customer is texted the confirmation automatically.</li>
+    <li><b>Assign</b> the job to whoever's running it.</li>
+  </ol>
+</section>
+
+<!-- PAGE 3: field + paid + memberships + automations -->
+<section class="page">
+  <div class="phead">
+    <div class="name"><img src="__LOGO__" alt="">Bronco Ops</div>
+    <div class="tag">Getting Started · v1</div>
+  </div>
+
+  <h2 class="section"><span class="n">5.</span> The daily flow — in the field</h2>
+  <ol class="steps">
+    <li><b>Tap "On my way."</b> The customer gets a live tracking link that follows your phone down the road with an honest ETA.</li>
+    <li><b>Do the work.</b> Add crew notes as you go — they're visible to the whole crew, never to the customer.</li>
+    <li><b>Close out.</b> Snap a finished-work photo, tick the quality checklist, and capture the customer's signature on the spot.</li>
+    <li><b>Invoice &amp; get paid.</b> Send the final invoice; when it's paid, the customer automatically gets a thank-you with a review link.</li>
+  </ol>
+
+  <h2 class="section" style="margin-top:14px;"><span class="n">6.</span> Getting paid &amp; growing</h2>
+  <div class="card">
+    <h3>Money</h3>
+    <p>Every deposit and payment lands in the <b>Money</b> ledger with a running P&amp;L. Export it to a spreadsheet (CSV) anytime for the books or your accountant.</p>
+  </div>
+  <div class="card">
+    <h3>Reviews</h3>
+    <p>The <b>Review QR</b> (star button, or the printed truck card) sends customers to a page that captures a seasonal-tips signup and then straight to your Google reviews.</p>
+  </div>
+  <div class="grid2">
+    <div class="card" style="margin:0;">
+      <h3>Memberships</h3>
+      <p class="small">Sell Bronco Care plans in two taps. The app schedules the included maintenance visits for you — recurring revenue that books itself.</p>
+    </div>
+    <div class="card" style="margin:0;">
+      <h3>Automations</h3>
+      <p class="small">Quote follow-ups, unpaid-invoice nudges, and day-before appointment reminders send on their own, so nothing slips.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE 4: whats real vs coming + support -->
+<section class="page">
+  <div class="phead">
+    <div class="name"><img src="__LOGO__" alt="">Bronco Ops</div>
+    <div class="tag">Getting Started · v1</div>
+  </div>
+
+  <h2 class="section"><span class="n">7.</span> What's live now vs. coming next</h2>
+  <p class="lead">Version 1 is fully usable as your command center today. A few pieces run in "demo mode" until we connect the outside services — nothing changes in how you work when they go live.</p>
+
+  <table class="status">
+    <tr><th>Area</th><th>Status in v1</th><th></th></tr>
+    <tr><td>Job board, scheduling, quotes, contracts, close-out, GPS tracking</td><td>Working end to end</td><td><span class="pill live">LIVE</span></td></tr>
+    <tr><td>Money ledger, reports, memberships, media library, reviews QR</td><td>Working end to end</td><td><span class="pill live">LIVE</span></td></tr>
+    <tr><td>Customer texts</td><td>Shown in-app so you can see exactly what would send; real SMS switches on with Twilio</td><td><span class="pill soon">SOON</span></td></tr>
+    <tr><td>Card payments</td><td>Simulated checkout (demo card); real card processing switches on with Stripe</td><td><span class="pill soon">SOON</span></td></tr>
+    <tr><td>Newsletter</td><td>Collecting emails now; sending turned on when you're ready</td><td><span class="pill soon">SOON</span></td></tr>
+    <tr><td>AI call answering</td><td>Planned — Claude + voice for missed calls</td><td><span class="pill soon">LATER</span></td></tr>
+  </table>
+
+  <div class="callout" style="margin-top:14px;">
+    <b>Heads up for live use:</b> until card payments are switched on, the pay screen accepts only the demo test card — point real customers to phone payment. We'll flip on Stripe and Twilio when you give the go-ahead.
+  </div>
+
+  <h2 class="section" style="margin-top:16px;"><span class="n">8.</span> Help &amp; support</h2>
+  <div class="card tint">
+    <p>Questions, changes, or something not working right? Reach out anytime.</p>
+    <p><b>Blok Blok Studio</b> &nbsp;·&nbsp; <a href="mailto:chase@blokblokstudio.com">chase@blokblokstudio.com</a></p>
+    <p class="small muted">We built Bronco Ops and we maintain it — no ticket queue, just text or email Chase.</p>
+  </div>
+
+  <div class="foot">
+    <span>Bronco Ops · Getting Started v1</span>
+    <span>Blok Blok Studio for Bronco Plumbing</span>
+  </div>
+</section>
+
+</body>
+</html>

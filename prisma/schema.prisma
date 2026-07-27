@@ -8,14 +8,16 @@ datasource db {
 }
 
 model Customer {
-  id        String   @id @default(cuid())
-  name      String
-  phone     String
-  address   String
-  city      String
-  createdAt DateTime @default(now())
-  jobs      Job[]
-  memberships Membership[]
+  id           String   @id @default(cuid())
+  name         String
+  phone        String
+  address      String
+  city         String
+  email        String?
+  emailConsent Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  jobs         Job[]
+  memberships  Membership[]
 }
 
 model Job {

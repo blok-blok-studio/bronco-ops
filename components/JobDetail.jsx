@@ -3,7 +3,6 @@
 import { useState } from "react";
 import {
   TECH_NAMES,
-  buildScheduleSlots,
   assignJob,
   fmtMoney,
   jobTotal,
@@ -12,8 +11,6 @@ import {
   markPaid,
   moveJob,
   sendInvoice,
-  sendQuote,
-  sendQuoteFollowUp,
   setJobValue,
   setMaterialsCost,
   setSchedule,
@@ -21,10 +18,11 @@ import {
 import { SourceBadge } from "./Board";
 import { MEMBERSHIP_PLANS, addJobNote, sellMembership } from "@/lib/actions";
 import ContractModal from "./ContractModal";
+import QuoteBuilder from "./QuoteBuilder";
+import SchedulePicker from "./SchedulePicker";
 
 const STATUSES = [
   ["new", "New"],
-  ["quoted", "Quoted"],
   ["scheduled", "Scheduled"],
   ["in_progress", "In Progress"],
   ["done", "Done"],
@@ -93,319 +91,6 @@ function MaterialsRow({ job }) {
       >
         Save
       </button>
-    </div>
-  );
-}
-
-function LineItemsEditor({ items, setItems, priceBook }) {
-  const setItem = (i, patch) => setItems(items.map((li, k) => (k === i ? { ...li, ...patch } : li)));
-  return (
-    <div className="space-y-2">
-      {items.map((li, i) => (
-        <div key={i} className="flex gap-2">
-          <input
-            value={li.desc}
-            onChange={(e) => setItem(i, { desc: e.target.value })}
-            placeholder="Line item (e.g. 50-gal gas water heater, installed)"
-            className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-brand/50"
-          />
-          <input
-            value={li.amount}
-            onChange={(e) => setItem(i, { amount: e.target.value.replace(/[^0-9.]/g, "") })}
-            placeholder="$"
-            inputMode="decimal"
-            className="w-20 rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-right text-sm outline-none placeholder:text-slate-600 focus:border-brand/50"
-          />
-          <button
-            onClick={() => setItems(items.filter((_, k) => k !== i))}
-            className="px-1 text-slate-600 hover:text-brand-bright"
-            aria-label="Remove line item"
-          >
-            ✕
-          </button>
-        </div>
-      ))}
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          onClick={() => setItems([...items, { desc: "", amount: "" }])}
-          className="text-xs font-semibold text-slate-400 hover:text-white"
-        >
-          + Add line item
-        </button>
-        {priceBook.filter((i) => i.active).length > 0 && (
-          <select
-            value=""
-            onChange={(e) => {
-              const item = priceBook.find((i) => i.id === e.target.value);
-              if (!item) return;
-              const blank = (li) => !li.desc && !li.amount;
-              setItems([...items.filter((li) => !blank(li)), { desc: item.name, amount: item.price }]);
-            }}
-            className="rounded-lg border border-brand/40 bg-brand/10 px-2 py-1.5 text-xs font-bold text-brand-bright outline-none"
-          >
-            <option value="">＋ From price book…</option>
-            {priceBook.filter((i) => i.active).map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.name} · ${i.price.toLocaleString()}
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
-    </div>
-  );
-}
-
-const GBB_LABELS = ["Good", "Better", "Best"];
-const blankItems = () => [{ desc: "", amount: "" }];
-const itemsTotal = (list) => list.reduce((s, li) => s + Number(li.amount || 0), 0);
-const cleanItems = (list) => list.filter((li) => li.desc && Number(li.amount) > 0);
-
-function QuoteBuilder({ job, priceBook = [] }) {
-  const q = job.quote;
-  const [mode, setMode] = useState(q?.options?.length ? "gbb" : "single");
-  const [items, setItems] = useState(q?.lineItems?.length ? q.lineItems : blankItems());
-  const [options, setOptions] = useState(
-    GBB_LABELS.map((label, i) => ({
-      label,
-      note: q?.options?.[i]?.note || "",
-      lineItems: q?.options?.[i]?.lineItems?.length ? q.options[i].lineItems : blankItems(),
-    }))
-  );
-  const [tab, setTab] = useState(Number.isInteger(q?.recommended) ? q.recommended : 1);
-  const [recommended, setRecommended] = useState(Number.isInteger(q?.recommended) ? q.recommended : 1);
-  const [addOn, setAddOn] = useState(
-    q?.addOn || { desc: "Water softener flush", amount: 99, enabled: false }
-  );
-  const [offerAddOn, setOfferAddOn] = useState(Boolean(q?.addOn));
-  const [depositOn, setDepositOn] = useState(Boolean(q?.depositPct));
-  const [depositPct, setDepositPct] = useState(q?.depositPct || 40);
-  const [renegotiating, setRenegotiating] = useState(false);
-
-  const setTabItems = (list) =>
-    setOptions(options.map((o, i) => (i === tab ? { ...o, lineItems: list } : o)));
-
-  const cleanedOptions = options
-    .map((o) => ({ label: o.label, note: o.note?.trim() || null, lineItems: cleanItems(o.lineItems) }))
-    .filter((o) => o.lineItems.length);
-  const gbbReady = cleanedOptions.length >= 2;
-  const subtotal =
-    mode === "single"
-      ? itemsTotal(items)
-      : itemsTotal(options[Math.min(recommended, options.length - 1)].lineItems);
-  const canSend = mode === "single" ? subtotal > 0 : gbbReady;
-
-  const send = () => {
-    if (mode === "gbb") {
-      const recIdx = Math.min(
-        cleanedOptions.findIndex((o) => o.label === GBB_LABELS[recommended]) === -1
-          ? 0
-          : cleanedOptions.findIndex((o) => o.label === GBB_LABELS[recommended]),
-        cleanedOptions.length - 1
-      );
-      sendQuote(job.id, {
-        options: cleanedOptions,
-        recommended: recIdx,
-        addOn: offerAddOn ? { ...addOn, enabled: false } : null,
-        depositPct: depositOn ? Number(depositPct) : 0,
-      });
-    } else {
-      sendQuote(job.id, {
-        lineItems: cleanItems(items),
-        addOn: offerAddOn ? { ...addOn, enabled: false } : null,
-        depositPct: depositOn ? Number(depositPct) : 0,
-      });
-    }
-  };
-
-  if (q?.status === "approved" && !renegotiating) {
-    const chosen =
-      q.options?.length &&
-      q.options[Math.min(Number.isInteger(q.selectedOption) ? q.selectedOption : q.recommended || 0, q.options.length - 1)];
-    return (
-      <div className="rounded-xl border border-brand/30 bg-brand/10 p-3">
-        <p className="text-sm font-semibold text-brand-bright">
-          Work authorization signed ✓
-          {chosen && (
-            <span className="ml-2 rounded bg-brand/20 px-1.5 py-0.5 text-[10px] font-bold uppercase">
-              {chosen.label} option
-            </span>
-          )}
-        </p>
-        <p className="mt-1 text-xs text-silver">
-          Signed by <span className="font-semibold">{q.signedBy}</span> · {q.signedAt}
-        </p>
-        <div className="mt-1 flex items-center justify-between">
-          <p className="text-sm font-bold text-brand-bright">{fmtMoney(jobTotal(job))}</p>
-          <button
-            onClick={() => setRenegotiating(true)}
-            className="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold hover:bg-white/20"
-          >
-            Renegotiate price
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-2">
-      {renegotiating && (
-        <div className="flex items-center justify-between rounded-lg border border-silver/25 bg-silver/10 p-2.5 text-xs text-silver">
-          <span>
-            Renegotiating a signed quote. Sending asks {job.customer.name.split(" ")[0]} to re-sign
-            at the new price.
-          </span>
-          <button
-            onClick={() => setRenegotiating(false)}
-            className="ml-2 shrink-0 font-bold hover:text-white"
-          >
-            Cancel
-          </button>
-        </div>
-      )}
-
-      {/* mode toggle */}
-      <div className="flex gap-1.5 rounded-lg bg-white/5 p-1">
-        {[
-          ["single", "Single price"],
-          ["gbb", "Good / Better / Best"],
-        ].map(([m, label]) => (
-          <button
-            key={m}
-            onClick={() => setMode(m)}
-            className={`flex-1 rounded-md px-2 py-1.5 text-xs font-bold transition ${
-              mode === m ? "bg-brand text-white" : "text-slate-400 hover:text-white"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {mode === "single" ? (
-        <LineItemsEditor items={items} setItems={setItems} priceBook={priceBook} />
-      ) : (
-        <>
-          <div className="flex gap-1.5">
-            {options.map((o, i) => (
-              <button
-                key={o.label}
-                onClick={() => setTab(i)}
-                className={`flex-1 rounded-lg px-2 py-2 text-xs font-bold transition ${
-                  tab === i ? "bg-brand text-white" : "bg-white/5 text-slate-400 hover:text-white"
-                }`}
-              >
-                {recommended === i ? "★ " : ""}
-                {o.label}
-                <span className="block text-[10px] font-semibold opacity-80">
-                  {fmtMoney(itemsTotal(o.lineItems))}
-                </span>
-              </button>
-            ))}
-          </div>
-          <input
-            value={options[tab].note}
-            onChange={(e) =>
-              setOptions(options.map((o, i) => (i === tab ? { ...o, note: e.target.value } : o)))
-            }
-            placeholder={`What makes ${options[tab].label} different? (e.g. includes 1-yr warranty)`}
-            className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-brand/60"
-          />
-          <LineItemsEditor
-            items={options[tab].lineItems}
-            setItems={setTabItems}
-            priceBook={priceBook}
-          />
-          <button
-            onClick={() => setRecommended(tab)}
-            disabled={recommended === tab}
-            className="text-xs font-semibold text-slate-400 hover:text-white disabled:text-brand-bright"
-          >
-            {recommended === tab
-              ? "★ This is the recommended option"
-              : "☆ Recommend this option to the customer"}
-          </button>
-          {!gbbReady && (
-            <p className="text-[11px] text-slate-600">
-              Fill at least two options (Good and Better) to send a tiered quote.
-            </p>
-          )}
-        </>
-      )}
-
-      <label className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 p-2.5 text-sm">
-        <input
-          type="checkbox"
-          checked={offerAddOn}
-          onChange={(e) => setOfferAddOn(e.target.checked)}
-          className="h-4 w-4 accent-brand"
-        />
-        <span className="flex-1 text-silver">
-          Offer optional add-on:{" "}
-          <span className="font-semibold text-white">{addOn.desc}</span>
-        </span>
-        <span className="text-brand-bright">+{fmtMoney(addOn.amount)}</span>
-      </label>
-
-      <label className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 p-2.5 text-sm">
-        <input
-          type="checkbox"
-          checked={depositOn}
-          onChange={(e) => setDepositOn(e.target.checked)}
-          className="h-4 w-4 accent-brand"
-        />
-        <span className="flex-1 text-silver">Require deposit at approval</span>
-        {depositOn && (
-          <span className="flex items-center gap-1">
-            <input
-              value={depositPct}
-              onChange={(e) => setDepositPct(e.target.value.replace(/[^0-9]/g, ""))}
-              inputMode="numeric"
-              className="w-12 rounded-md border border-white/10 bg-black/40 px-1.5 py-1 text-right text-sm outline-none"
-            />
-            <span className="text-slate-500">%</span>
-            <span className="ml-1 font-semibold text-silver">
-              {fmtMoney(Math.round((subtotal * Number(depositPct || 0)) / 100))}
-            </span>
-          </span>
-        )}
-      </label>
-
-      <div className="flex items-center justify-between pt-1">
-        <p className="text-sm text-slate-400">
-          {mode === "gbb" ? "Recommended total:" : "Quote total:"}{" "}
-          <span className="text-base font-bold text-brand-bright">{fmtMoney(subtotal)}</span>
-        </p>
-        <button
-          onClick={send}
-          disabled={!canSend}
-          className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-bright disabled:opacity-40"
-        >
-          {renegotiating
-            ? "Text updated quote (re-sign)"
-            : q?.status === "sent"
-              ? "Re-send quote"
-              : "Text quote to customer"}
-        </button>
-      </div>
-      {q?.status === "sent" && (
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-xs text-silver">
-            Quote sent, waiting on signature.
-            <span className="block text-[10px] text-slate-600">
-              Auto follow-up texts at 48h and day 5 if no answer.
-              {q.followUps ? ` Sent ${q.followUps}, last at ${q.lastFollowUp}.` : ""}
-            </span>
-          </p>
-          <button
-            onClick={() => sendQuoteFollowUp(job.id)}
-            className="shrink-0 rounded-lg bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-slate-400 hover:bg-white/10 hover:text-white"
-          >
-            Send follow-up now
-          </button>
-        </div>
-      )}
     </div>
   );
 }
@@ -487,7 +172,7 @@ function MembershipPitch({ job, customers }) {
   );
 }
 
-export default function JobDetail({ job, priceBook = [], customers = [], onClose }) {
+export default function JobDetail({ job, priceBook = [], customers = [], jobs = [], onClose }) {
   const [showContract, setShowContract] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   if (!job) return null;
@@ -614,35 +299,17 @@ export default function JobDetail({ job, priceBook = [], customers = [], onClose
               </span>
             )}
           </p>
-          <div className="flex flex-wrap gap-1.5">
-            {buildScheduleSlots().map((slot) => {
-              const active =
-                job.scheduledDate === slot.date && job.scheduledWindow === slot.window;
-              return (
-                <button
-                  key={slot.label}
-                  onClick={() => setSchedule(job.id, slot)}
-                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                    active
-                      ? "bg-brand text-white"
-                      : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
-                  }`}
-                >
-                  {slot.label}
-                </button>
-              );
-            })}
-            <input
-              type="date"
-              min={new Date().toLocaleDateString("en-CA")}
-              value={job.scheduledDate || ""}
-              onChange={(e) =>
-                e.target.value &&
-                setSchedule(job.id, { date: e.target.value, window: job.scheduledWindow || "9-11 AM" })
-              }
-              className="rounded-lg border border-white/10 bg-black/40 px-2 py-1.5 text-xs text-silver outline-none [color-scheme:dark] focus:border-brand/60"
-            />
-          </div>
+          <SchedulePicker
+            jobs={jobs}
+            excludeJobId={job.id}
+            allowNone={false}
+            value={
+              job.scheduledDate
+                ? { date: job.scheduledDate, window: job.scheduledWindow, label: job.scheduledFor }
+                : null
+            }
+            onChange={(slot) => slot && setSchedule(job.id, slot)}
+          />
           <p className="mb-3 mt-1 text-[10px] text-slate-600">
             Picking or changing a window texts the customer automatically.
             {job.requestedWindow && !job.scheduledFor && (
@@ -775,27 +442,37 @@ export default function JobDetail({ job, priceBook = [], customers = [], onClose
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Job completion
             </p>
-            <div className="mt-2 flex items-center gap-3">
-              {job.completion.photoUrl ? (
-                <a href={job.completion.photoUrl} target="_blank" className="block h-14 w-20 overflow-hidden rounded-lg">
-                  <img src={job.completion.photoUrl} alt="Finished work" className="h-full w-full object-cover" />
-                </a>
-              ) : (
-                <div className="flex h-14 w-20 items-center justify-center rounded-lg bg-gradient-to-br from-slate-700 to-slate-800 text-[10px] text-slate-400">
-                  no photo
-                </div>
-              )}
-              <div className="text-sm">
-                <p className="text-silver">
-                  Signed: <span className="font-semibold text-white">{job.completion.signedBy}</span>
-                </p>
-                <p className="text-xs text-slate-500">
-                  &ldquo;Work completed as described&rdquo; · {job.completion.ts}
-                </p>
-                {(job.completion.checklist || []).map((c) => (
-                  <p key={c} className="text-[10px] text-brand-bright">✓ {c}</p>
+            {(job.completion.photoUrls?.length || job.completion.photoUrl) && (
+              <div className="scroll-thin mt-2 flex gap-2 overflow-x-auto pb-1">
+                {(job.completion.photoUrls?.length
+                  ? job.completion.photoUrls
+                  : [job.completion.photoUrl]
+                ).map((u, i) => (
+                  <a key={i} href={u} target="_blank" className="block h-14 w-20 shrink-0 overflow-hidden rounded-lg">
+                    <img src={u} alt={`Finished work ${i + 1}`} className="h-full w-full object-cover" />
+                  </a>
                 ))}
+                {job.completion.videoUrl && (
+                  <a
+                    href={job.completion.videoUrl}
+                    target="_blank"
+                    className="flex h-14 w-20 shrink-0 items-center justify-center rounded-lg bg-black/50 text-xs font-bold text-brand-bright"
+                  >
+                    ▶ Video
+                  </a>
+                )}
               </div>
+            )}
+            <div className="mt-2 text-sm">
+              <p className="text-silver">
+                Signed: <span className="font-semibold text-white">{job.completion.signedBy}</span>
+              </p>
+              <p className="text-xs text-slate-500">
+                &ldquo;{job.completion.disclaimer || "Work completed as described"}&rdquo; · {job.completion.ts}
+              </p>
+              {(job.completion.checklist || []).map((c) => (
+                <p key={c} className="text-[10px] text-brand-bright">✓ {c}</p>
+              ))}
             </div>
           </div>
         )}
