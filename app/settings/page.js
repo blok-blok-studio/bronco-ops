@@ -76,7 +76,7 @@ function PriceBook({ items }) {
               <span className="font-bold text-brand-bright">{fmtMoney(i.price)}</span>
               <button
                 onClick={() => deletePriceBookItem(i.id)}
-                className="hidden text-slate-600 hover:text-red-400 group-hover:block"
+                className="hidden text-slate-600 hover:text-red-400 group-hover:block pointer-coarse:block"
                 aria-label="Delete price book item"
               >
                 ✕
@@ -116,13 +116,13 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-lg px-4 py-6">
-      <div className="mb-5 flex items-center justify-between">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="font-display text-3xl font-bold uppercase tracking-wide">Settings</h1>
           <p className="text-sm text-slate-500">Integrations behind Bronco Ops</p>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="rounded-lg bg-white/5 px-3 py-2 text-xs font-bold text-brand-bright">
+          <span className="hidden rounded-lg bg-white/5 px-3 py-2 text-xs font-bold text-brand-bright sm:inline">
             {state.user ? `Signed in: ${state.user.name || state.user.username}` : ""}
           </span>
           <button

@@ -42,6 +42,7 @@ export function SourceBadge({ job }) {
 function JobCard({ job, onOpen }) {
   const total = jobTotal(job);
   const live = job.enroute || (job.status === "in_progress" && job.assignedTo);
+  const colIdx = COLS.findIndex(([key]) => key === job.status);
   return (
     <div
       role="button"
@@ -135,6 +136,33 @@ function JobCard({ job, onOpen }) {
       >
         🛻 Track me{live ? " · LIVE" : ""}
       </a>
+      {/* Touch devices never fire HTML5 drag events, so phones and iPads
+          move jobs with these buttons instead of drag-and-drop. */}
+      <div className="mt-1.5 hidden gap-1.5 pointer-coarse:flex">
+        {colIdx > 0 && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              moveJob(job.id, COLS[colIdx - 1][0]);
+            }}
+            className="rounded-lg bg-white/5 px-2.5 py-2 text-[11px] font-bold text-slate-400 transition active:bg-white/15"
+            aria-label={`Move back to ${COLS[colIdx - 1][1]}`}
+          >
+            ◀
+          </button>
+        )}
+        {colIdx < COLS.length - 1 && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              moveJob(job.id, COLS[colIdx + 1][0]);
+            }}
+            className="flex-1 rounded-lg bg-white/10 px-2.5 py-2 text-[11px] font-bold text-white transition active:bg-white/20"
+          >
+            {COLS[colIdx + 1][1]} ▶
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -176,14 +204,14 @@ export function DannyRunOrder({ state, tech = "luke" }) {
             <div className="ml-1 flex flex-col">
               <button
                 onClick={() => nudgeRunOrder(j.id, -1)}
-                className="rounded px-1 text-[10px] text-slate-400 hover:bg-white/10 hover:text-white"
+                className="rounded px-2 py-1 text-[10px] text-slate-400 hover:bg-white/10 hover:text-white active:bg-white/15"
                 aria-label="Move earlier"
               >
                 ◀
               </button>
               <button
                 onClick={() => nudgeRunOrder(j.id, 1)}
-                className="rounded px-1 text-[10px] text-slate-400 hover:bg-white/10 hover:text-white"
+                className="rounded px-2 py-1 text-[10px] text-slate-400 hover:bg-white/10 hover:text-white active:bg-white/15"
                 aria-label="Move later"
               >
                 ▶
@@ -201,7 +229,7 @@ export function DannyRunOrder({ state, tech = "luke" }) {
 
 export default function Board({ state, onOpen }) {
   return (
-    <div className="scroll-thin flex snap-x gap-3 overflow-x-auto pb-4">
+    <div className="scroll-thin -mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-4 sm:mx-0 sm:snap-none sm:px-0 xl:grid xl:grid-cols-5 xl:overflow-visible">
       {COLS.map(([key, label]) => {
         const jobs = state.jobs
           .filter((j) => j.status === key)
@@ -216,7 +244,7 @@ export default function Board({ state, onOpen }) {
               const id = e.dataTransfer.getData("text/plain");
               if (id) moveJob(id, key);
             }}
-            className="w-[248px] shrink-0 snap-start rounded-xl border border-white/5 bg-white/[0.03] p-2"
+            className="w-[272px] shrink-0 snap-start scroll-ml-3 rounded-xl border border-white/5 bg-white/[0.03] p-2 sm:w-[248px] xl:w-auto"
           >
             <div className="mb-2 flex items-baseline justify-between px-1">
               <p className="font-display text-sm font-semibold uppercase tracking-wider text-silver">
@@ -234,7 +262,8 @@ export default function Board({ state, onOpen }) {
               ))}
               {!jobs.length && (
                 <div className="rounded-lg border border-dashed border-white/10 p-4 text-center text-[11px] text-slate-600">
-                  Drop a job here
+                  <span className="pointer-coarse:hidden">Drop a job here</span>
+                  <span className="hidden pointer-coarse:inline">No jobs here yet</span>
                 </div>
               )}
             </div>
