@@ -191,8 +191,7 @@ export default function ContractPage() {
         </div>
 
         <p className="mt-5 text-[9px] leading-relaxed text-slate-500">
-          Demo template for demonstration purposes only, not legal advice. Have a Texas
-          construction attorney review before real-world use.
+          Template agreement, not legal advice.
         </p>
       </div>
 
