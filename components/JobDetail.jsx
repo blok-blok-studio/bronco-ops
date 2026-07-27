@@ -185,7 +185,7 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="animate-slide-up max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-white/10 bg-charcoal p-4 sm:rounded-2xl"
+        className="animate-slide-up safe-bottom max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-white/10 bg-charcoal p-4 sm:rounded-2xl sm:pb-4"
       >
         {/* header */}
         <div className="mb-3 flex items-start justify-between gap-2">
@@ -251,7 +251,7 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
           <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Assigned to
           </p>
-          <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-graphite p-2">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-graphite p-2">
             {[
               [null, "Unassigned"],
               ...Object.entries(TECH_NAMES),
@@ -385,7 +385,7 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
 
         {/* deposit */}
         {job.depositInvoice && (
-          <div className="mb-3 flex items-center justify-between rounded-xl border border-white/10 bg-graphite p-3 text-sm">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-graphite p-3 text-sm">
             <span className="text-silver">
               Deposit invoice ·{" "}
               <span className="font-bold text-white">{fmtMoney(job.depositInvoice.amount)}</span>
@@ -488,7 +488,7 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
                 Send invoice · {fmtMoney(Math.max(0, total - (job.depositInvoice?.status === "paid" ? job.depositInvoice.amount : 0)))}
               </button>
             ) : job.invoice.status === "pending" ? (
-              <div className="flex items-center justify-between rounded-xl border border-silver/25 bg-silver/10 p-3 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-silver/25 bg-silver/10 p-3 text-sm">
                 <span className="text-silver">
                   Invoice sent · <span className="font-bold">{fmtMoney(job.invoice.amount)}</span> · pending
                 </span>

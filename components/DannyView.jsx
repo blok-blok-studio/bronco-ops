@@ -183,7 +183,7 @@ function CompleteModal({ job, onClose }) {
   if (step === 2) {
     return (
       <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/85 backdrop-blur-sm sm:items-center">
-        <div className="animate-slide-up w-full max-w-md rounded-t-2xl border border-white/10 bg-charcoal p-5 sm:rounded-2xl">
+        <div className="animate-slide-up safe-bottom max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-white/10 bg-charcoal p-5 sm:rounded-2xl sm:pb-5">
           <div className="mb-4 flex items-center gap-2.5">
             <img src="/bronco.png" alt="Bronco Plumbing" className="h-9 w-9 shrink-0 rounded-lg bg-white object-contain" />
             <p className="chrome-text font-display text-lg font-bold uppercase tracking-wider">
@@ -229,7 +229,7 @@ function CompleteModal({ job, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center">
-      <div className="animate-slide-up max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-white/10 bg-charcoal p-4 sm:rounded-2xl">
+      <div className="animate-slide-up safe-bottom max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-white/10 bg-charcoal p-4 sm:rounded-2xl sm:pb-4">
         <h3 className="font-display text-2xl font-bold">Close out the job</h3>
         <p className="mb-3 text-sm text-slate-400">
           {job.service} · {job.customer.name} · this screen is yours, the customer signs on the
@@ -345,7 +345,7 @@ function TechQuoteModal({ job, priceBook, onClose }) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="animate-slide-up max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-white/10 bg-charcoal p-4 sm:rounded-2xl"
+        className="animate-slide-up safe-bottom max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-white/10 bg-charcoal p-4 sm:rounded-2xl sm:pb-4"
       >
         <div className="mb-3 flex items-start justify-between gap-2">
           <div>

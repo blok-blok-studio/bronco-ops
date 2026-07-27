@@ -43,8 +43,8 @@ function TechPerformance({ jobs, payments }) {
           ))}
         </select>
       </div>
-      <div className="overflow-hidden rounded-xl border border-white/10">
-        <table className="w-full text-left text-sm">
+      <div className="scroll-thin overflow-x-auto rounded-xl border border-white/10">
+        <table className="w-full min-w-[560px] text-left text-sm">
           <thead>
             <tr className="bg-graphite text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               <th className="px-3 py-2">Tech</th>
@@ -191,8 +191,8 @@ export default function ReportsView({ state }) {
 
       <TechPerformance jobs={jobs} payments={state.payments || []} />
 
-      <div className="mb-3 overflow-hidden rounded-xl border border-white/10">
-        <table className="w-full text-left text-sm">
+      <div className="scroll-thin mb-3 overflow-x-auto rounded-xl border border-white/10">
+        <table className="w-full min-w-[480px] text-left text-sm">
           <thead>
             <tr className="bg-graphite text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               <th className="px-3 py-2">Lead source</th>

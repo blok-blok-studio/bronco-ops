@@ -42,29 +42,31 @@ function AddExpense({ jobs }) {
     );
   }
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={inputCls}>
-        {EXPENSE_CATEGORIES.map((c) => (
-          <option key={c}>{c}</option>
-        ))}
-      </select>
-      <label className={`flex items-center gap-1 ${inputCls}`}>
-        <span className="font-bold text-brand-bright">$</span>
-        <input
-          value={form.amount}
-          onChange={(e) => setForm({ ...form, amount: e.target.value.replace(/[^0-9]/g, "") })}
-          inputMode="numeric"
-          placeholder="0"
-          className="w-16 bg-transparent text-right outline-none"
-        />
-      </label>
+    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+      <div className="flex w-full gap-2 sm:w-auto">
+        <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={inputCls + " min-w-0 flex-1 sm:flex-none"}>
+          {EXPENSE_CATEGORIES.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
+        <label className={`flex shrink-0 items-center gap-1 ${inputCls}`}>
+          <span className="font-bold text-brand-bright">$</span>
+          <input
+            value={form.amount}
+            onChange={(e) => setForm({ ...form, amount: e.target.value.replace(/[^0-9]/g, "") })}
+            inputMode="numeric"
+            placeholder="0"
+            className="w-16 bg-transparent text-right outline-none"
+          />
+        </label>
+      </div>
       <input
         value={form.note}
         onChange={(e) => setForm({ ...form, note: e.target.value })}
         placeholder="Note (supply house, gas…)"
-        className={inputCls + " min-w-0 flex-1"}
+        className={inputCls + " w-full min-w-0 sm:w-auto sm:flex-1"}
       />
-      <select value={form.jobId} onChange={(e) => setForm({ ...form, jobId: e.target.value })} className={inputCls}>
+      <select value={form.jobId} onChange={(e) => setForm({ ...form, jobId: e.target.value })} className={inputCls + " w-full sm:w-auto"}>
         <option value="">No job</option>
         {jobs.map((j) => (
           <option key={j.id} value={j.id}>
@@ -106,27 +108,29 @@ function AddPayment({ jobs }) {
     );
   }
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })} className={inputCls}>
-        <option value="other">Payment</option>
-        <option value="refund">Refund</option>
-      </select>
-      <select value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })} className={inputCls}>
-        <option value="cash">Cash</option>
-        <option value="check">Check</option>
-        <option value="card">Card</option>
-      </select>
-      <label className={`flex items-center gap-1 ${inputCls}`}>
-        <span className="font-bold text-brand-bright">$</span>
-        <input
-          value={form.amount}
-          onChange={(e) => setForm({ ...form, amount: e.target.value.replace(/[^0-9]/g, "") })}
-          inputMode="numeric"
-          placeholder="0"
-          className="w-16 bg-transparent text-right outline-none"
-        />
-      </label>
-      <select value={form.jobId} onChange={(e) => setForm({ ...form, jobId: e.target.value })} className={inputCls}>
+    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+      <div className="flex w-full gap-2 sm:w-auto">
+        <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })} className={inputCls + " min-w-0 flex-1 sm:flex-none"}>
+          <option value="other">Payment</option>
+          <option value="refund">Refund</option>
+        </select>
+        <select value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })} className={inputCls + " min-w-0 flex-1 sm:flex-none"}>
+          <option value="cash">Cash</option>
+          <option value="check">Check</option>
+          <option value="card">Card</option>
+        </select>
+        <label className={`flex shrink-0 items-center gap-1 ${inputCls}`}>
+          <span className="font-bold text-brand-bright">$</span>
+          <input
+            value={form.amount}
+            onChange={(e) => setForm({ ...form, amount: e.target.value.replace(/[^0-9]/g, "") })}
+            inputMode="numeric"
+            placeholder="0"
+            className="w-16 bg-transparent text-right outline-none"
+          />
+        </label>
+      </div>
+      <select value={form.jobId} onChange={(e) => setForm({ ...form, jobId: e.target.value })} className={inputCls + " w-full sm:w-auto"}>
         <option value="">No job</option>
         {jobs.map((j) => (
           <option key={j.id} value={j.id}>
@@ -277,7 +281,7 @@ export default function MoneyView({ state }) {
                 <p className="font-bold text-silver">-{fmtMoney(e.amount)}</p>
                 <button
                   onClick={() => deleteExpense(e.id)}
-                  className="hidden text-slate-600 hover:text-red-400 group-hover:block"
+                  className="hidden text-slate-600 hover:text-red-400 group-hover:block pointer-coarse:block"
                   aria-label="Delete expense"
                 >
                   ✕
@@ -289,8 +293,8 @@ export default function MoneyView({ state }) {
       </div>
 
       {/* monthly P&L */}
-      <div className="mt-3 overflow-hidden rounded-xl border border-white/10">
-        <table className="w-full text-left text-sm">
+      <div className="scroll-thin mt-3 overflow-x-auto rounded-xl border border-white/10">
+        <table className="w-full min-w-[420px] text-left text-sm">
           <thead>
             <tr className="bg-graphite text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               <th className="px-3 py-2">Month</th>
