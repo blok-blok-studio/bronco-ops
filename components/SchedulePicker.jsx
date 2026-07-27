@@ -124,7 +124,7 @@ export default function SchedulePicker({
                   : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
               }`}
             >
-              <span className="w-16 shrink-0 font-bold">{win}</span>
+              <span className="w-[5.5rem] shrink-0 font-bold">{win}</span>
               {inWin.length === 0 ? (
                 <span className={`font-semibold ${active ? "text-white/90" : "text-brand-bright"}`}>
                   Open
