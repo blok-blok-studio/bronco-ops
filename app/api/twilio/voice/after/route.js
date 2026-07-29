@@ -2,10 +2,14 @@ import { NextResponse } from "next/server";
 import { verifyTwilioSignature } from "@/lib/webhook-verify";
 import { twimlResponse, voicemailTwiml } from "@/lib/server/twiml";
 import { recordMissedCall } from "@/lib/server/ops";
+import { aiReceptionistEnabled, registerAiCall } from "@/lib/server/elevenlabs";
 
 // Dial-result leg of the voice flow (the <Dial action> URL). Twilio calls
 // this after the forward attempt ends. Answered call: nothing left to do.
-// Missed call: log it, fire the booking-link auto-text, drop to voicemail.
+// Missed call: hand the live caller to the AI receptionist (which books the
+// job via the post-call webhook); if the AI is unconfigured or down, fall
+// back to the booking-link auto-text + voicemail intake. A caller never
+// hears dead air because of a third-party outage.
 export async function POST(req) {
   if (!process.env.TWILIO_AUTH_TOKEN) {
     return NextResponse.json({ error: "Twilio is not configured" }, { status: 503 });
@@ -19,6 +23,18 @@ export async function POST(req) {
     return twimlResponse("<Hangup/>");
   }
   const from = String(params.get("From") || "");
+  const to = String(params.get("To") || params.get("Called") || "");
+  if (from && aiReceptionistEnabled()) {
+    try {
+      const twiml = await registerAiCall({ from, to });
+      await recordMissedCall({ from, aiHandling: true }).catch((e) =>
+        console.error("missed-call record failed:", e?.message)
+      );
+      return new NextResponse(twiml, { headers: { "Content-Type": "text/xml" } });
+    } catch (e) {
+      console.error("AI receptionist unavailable, falling back to voicemail:", e?.message);
+    }
+  }
   if (from) {
     await recordMissedCall({ from }).catch((e) => console.error("missed-call record failed:", e?.message));
   }

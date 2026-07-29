@@ -70,14 +70,22 @@ writes an AuditLog row (who, what, which job, when) for the paper trail.
      text the crew on new leads, customer replies, missed calls and
      voicemails.
 
-## Phase 4: AI answering (Claude API + ElevenLabs)
+## Phase 4: AI answering (ElevenLabs agent, Claude as its LLM)
 
-1. **(Chase)** Add `ANTHROPIC_API_KEY` and `ELEVENLABS_API_KEY` to Vercel.
-2. Missed-call flow: Twilio streams the caller to the AI dialog (Claude with
-   Bronco's rules: always disclose it's an AI, never quote prices, capture
-   name/address/callback/urgency), ElevenLabs voices the replies, and the
-   transcript creates the job like the demo's Sarah flow.
-3. Same rules engine answers inbound texts within guardrails.
+Fully wired app-side — see `docs/ai-receptionist-setup.md` for the one-time
+console setup. Missed calls hand the live caller to an ElevenLabs agent
+(register-call API keeps our Twilio number and ring-Colton-first flow); the
+signed post-call webhook (`/api/elevenlabs/post-call`) creates the board job
+(source "Missed Call", AI badge, urgency auto-flagged), texts the caller a
+confirmation, and pings the crew. Falls back to the voicemail + booking-link
+flow if ElevenLabs is unconfigured or down.
+
+1. **(Chase)** Create the agent per the setup doc, then set
+   `ELEVENLABS_API_KEY`, `ELEVENLABS_AGENT_ID`, `ELEVENLABS_WEBHOOK_SECRET`.
+   (No separate `ANTHROPIC_API_KEY` — Claude is selected as the agent's LLM
+   inside ElevenLabs.)
+2. Still open: the same rules engine answering inbound texts within
+   guardrails (`/api/twilio/sms` currently records + notifies, no auto-reply).
 
 ## Phase 5: polish for real use
 

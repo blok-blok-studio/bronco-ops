@@ -46,12 +46,13 @@ Required in production today (the app fails closed / degrades without them):
 | `FORWARD_TO_NUMBER` | Voice: ring this cell first; missed calls auto-text + voicemail→job |
 | `CREW_NOTIFY_NUMBERS` | Comma-separated crew cells texted on leads/replies/missed calls |
 
+| `ELEVENLABS_API_KEY` / `ELEVENLABS_AGENT_ID` / `ELEVENLABS_WEBHOOK_SECRET` | AI receptionist takes missed calls and books jobs; **absent = voicemail flow** (see `docs/ai-receptionist-setup.md`) |
+
 Not yet wired (add when the phase lands):
 
 | Var | Purpose |
 | --- | --- |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Phase 2: live payments |
-| `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY` | Phase 4: AI answering |
 
 ## Docs
 

@@ -56,6 +56,9 @@ through `/api/job/[id]`, which serves only whitelisted customer-facing fields.
 - Twilio routes (`/api/twilio/sms`, `/voice`, `/voice/after`,
   `/transcription`, `/status`) all verify `X-Twilio-Signature` (HMAC-SHA1
   per Twilio spec, full URL including query string) and 503 keyless.
+- `/api/elevenlabs/post-call` verifies `ElevenLabs-Signature` (timestamped
+  HMAC-SHA256, 30-minute tolerance per their spec) and 503s without the
+  webhook secret.
 - Stripe route verifies `Stripe-Signature` (timestamped HMAC-SHA256, 5-minute
   replay tolerance). Unsigned or stale requests get 403.
 
