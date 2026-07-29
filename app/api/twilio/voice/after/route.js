@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { verifyTwilioSignature } from "@/lib/webhook-verify";
 import { twimlResponse, voicemailTwiml } from "@/lib/server/twiml";
 import { recordMissedCall } from "@/lib/server/ops";
@@ -22,13 +22,18 @@ export async function POST(req) {
   if (dialStatus === "completed" || dialStatus === "answered") {
     return twimlResponse("<Hangup/>");
   }
+  // Notifications, crew texts and the booking-link auto-text run after the
+  // response: Twilio's voice webhook deadline is ~15s and a slow downstream
+  // send must never cost the caller their call.
   const from = String(params.get("From") || "");
   const to = String(params.get("To") || params.get("Called") || "");
   if (from && aiReceptionistEnabled()) {
     try {
       const twiml = await registerAiCall({ from, to });
-      await recordMissedCall({ from, aiHandling: true }).catch((e) =>
-        console.error("missed-call record failed:", e?.message)
+      after(() =>
+        recordMissedCall({ from, aiHandling: true }).catch((e) =>
+          console.error("missed-call record failed:", e?.message)
+        )
       );
       return new NextResponse(twiml, { headers: { "Content-Type": "text/xml" } });
     } catch (e) {
@@ -36,7 +41,9 @@ export async function POST(req) {
     }
   }
   if (from) {
-    await recordMissedCall({ from }).catch((e) => console.error("missed-call record failed:", e?.message));
+    after(() =>
+      recordMissedCall({ from }).catch((e) => console.error("missed-call record failed:", e?.message))
+    );
   }
   return twimlResponse(voicemailTwiml());
 }

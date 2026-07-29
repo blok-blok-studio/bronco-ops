@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyElevenLabsSignature } from "@/lib/webhook-verify";
-import { recordAiIntake } from "@/lib/server/ops";
+import { recordAiIntake, aiCallSeen, markAiCallSeen } from "@/lib/server/ops";
 
 // ElevenLabs post-call webhook. Configure in the agent's workspace settings
 // (Agents → Settings → Webhooks) pointing at this route; the shared secret
@@ -28,6 +28,14 @@ export async function POST(req) {
   }
   const data = payload.data || {};
 
+  // Idempotency: a retry (we 500 on intake failure so ElevenLabs retries)
+  // or a replay inside the signature tolerance window must not double-book
+  // the job or double-text the customer.
+  const conversationId = String(data.conversation_id || "");
+  if (await aiCallSeen(conversationId)) {
+    return NextResponse.json({ received: true });
+  }
+
   // caller_phone is the dynamic variable we set at register-call time — the
   // one field we control end-to-end. Metadata shapes are the fallback.
   const phone =
@@ -52,12 +60,19 @@ export async function POST(req) {
     : [];
 
   if (phone) {
-    await recordAiIntake({
-      phone,
-      fields,
-      summary: data.analysis?.transcript_summary || "",
-      transcriptLines,
-    }).catch((e) => console.error("ai intake failed:", e?.message));
+    try {
+      await recordAiIntake({
+        phone,
+        fields,
+        summary: data.analysis?.transcript_summary || "",
+        transcriptLines,
+      });
+    } catch (e) {
+      // 500 so ElevenLabs retries — a transient DB error must not lose the lead.
+      console.error("ai intake failed:", e?.message);
+      return NextResponse.json({ error: "intake failed" }, { status: 500 });
+    }
+    await markAiCallSeen(conversationId);
   }
   return NextResponse.json({ received: true });
 }
