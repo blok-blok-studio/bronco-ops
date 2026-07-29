@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 import { verifyTwilioSignature } from "@/lib/webhook-verify";
+import { twimlResponse, voicemailTwiml } from "@/lib/server/twiml";
 
-// Twilio Voice webhook. Point the Twilio number's "A call comes in" hook here.
-// Production flow: ring Colton's cell first (Dial), on no-answer hand off to
-// the AI assistant (ElevenLabs voice + Claude API dialog), transcribe, then
-// create the job and send the text-back.
+// Twilio Voice webhook. Point the Twilio number's "A call comes in" hook here
+// (absolute URL on PUBLIC_BASE_URL's domain). Flow: ring Colton's cell for
+// 18s; the Dial's action URL (/api/twilio/voice/after) decides what happens
+// next — hang up if he answered, voicemail + missed-call auto-text if not.
+// Without the action attribute TwiML would fall through to the voicemail
+// prompt even after a completed call.
 export async function POST(req) {
   if (!process.env.TWILIO_AUTH_TOKEN) {
     return NextResponse.json(
@@ -17,11 +20,15 @@ export async function POST(req) {
     return NextResponse.json({ error: "invalid signature" }, { status: 403 });
   }
   const forward = process.env.FORWARD_TO_NUMBER;
-  const twiml = `<?xml version="1.0" encoding="UTF-8"?>
-<Response>
-  <Dial timeout="18" callerId="${process.env.TWILIO_NUMBER || ""}">${forward}</Dial>
-  <Say>Hi, you have reached Bronco Plumbing. I am Colton's A I assistant. He is on a job right now, but I can get you taken care of. Please tell me what is going on after the tone, with your name, address and callback number.</Say>
-  <Record maxLength="120" transcribe="true" transcribeCallback="/api/twilio/transcription" />
-</Response>`;
-  return new NextResponse(twiml, { headers: { "Content-Type": "text/xml" } });
+  const base = process.env.PUBLIC_BASE_URL || "";
+  if (!forward) {
+    // No forward target configured: the whole call is the voicemail flow.
+    return twimlResponse(voicemailTwiml());
+  }
+  // callerId is the company number so Colton knows to answer "Bronco
+  // Plumbing"; the customer's real number is on the job/notification.
+  return twimlResponse(`
+  <Dial timeout="18" callerId="${process.env.TWILIO_NUMBER || ""}" action="${base}/api/twilio/voice/after">
+    <Number>${forward}</Number>
+  </Dial>`);
 }

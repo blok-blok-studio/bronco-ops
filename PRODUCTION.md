@@ -56,6 +56,19 @@ writes an AuditLog row (who, what, which job, when) for the paper trail.
    reveals the crew compose box on the job thread. Run the
    `normalize_customer_phone` migration (`npx prisma migrate deploy`) so
    inbound sender matching is exact.
+4. Also already wired, live the moment the keys exist:
+   - **Missed calls**: no answer in 18s → caller gets a booking-link
+     auto-text and the voicemail prompt; the transcription callback turns
+     the voicemail into a board job (source "Missed Call", urgency guessed
+     from keywords like "leak"/"burst"). Answered calls hang up clean.
+   - **STOP/START compliance**: opt-out keywords pause all auto-texts to
+     that number (tracked in the `smsOptOuts` setting; Twilio also blocks
+     carrier-side) and the thread/toast say so instead of pretending to send.
+   - **Delivery receipts**: `/api/twilio/status` flags bounced texts in the
+     thread ("Not delivered") and notifies the crew to call instead.
+   - **Crew pings**: set `CREW_NOTIFY_NUMBERS` (comma-separated cells) to
+     text the crew on new leads, customer replies, missed calls and
+     voicemails.
 
 ## Phase 4: AI answering (Claude API + ElevenLabs)
 

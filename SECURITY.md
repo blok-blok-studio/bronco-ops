@@ -53,7 +53,9 @@ through `/api/job/[id]`, which serves only whitelisted customer-facing fields.
   (PCI SAQ-A), never a self-built card form.
 
 **Webhooks (dormant until keys exist)**
-- Twilio routes verify `X-Twilio-Signature` (HMAC-SHA1 per Twilio spec).
+- Twilio routes (`/api/twilio/sms`, `/voice`, `/voice/after`,
+  `/transcription`, `/status`) all verify `X-Twilio-Signature` (HMAC-SHA1
+  per Twilio spec, full URL including query string) and 503 keyless.
 - Stripe route verifies `Stripe-Signature` (timestamped HMAC-SHA256, 5-minute
   replay tolerance). Unsigned or stale requests get 403.
 

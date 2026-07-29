@@ -43,13 +43,14 @@ Required in production today (the app fails closed / degrades without them):
 | `EMAIL_FROM` | Newsletter/welcome sender; domain must be Resend-verified |
 | `RESEND_API_KEY` | Newsletter/welcome sends; **absent = sends silently no-op** |
 | `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_NUMBER` | Real SMS in and out; **absent = texts stay simulated (thread + toast only)** |
+| `FORWARD_TO_NUMBER` | Voice: ring this cell first; missed calls auto-text + voicemail→job |
+| `CREW_NOTIFY_NUMBERS` | Comma-separated crew cells texted on leads/replies/missed calls |
 
 Not yet wired (add when the phase lands):
 
 | Var | Purpose |
 | --- | --- |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Phase 2: live payments |
-| `FORWARD_TO_NUMBER` | Phase 3: voice webhook ring-first target |
 | `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY` | Phase 4: AI answering |
 
 ## Docs

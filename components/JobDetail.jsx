@@ -574,7 +574,13 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
                   <div className={`mt-0.5 text-[9px] ${m.from === "bronco" ? "text-white/75" : "text-slate-500"}`}>
                     {m.auto ? "Auto · " : ""}
                     {msgTime(m)}
-                    {m.failed ? <span className="ml-1 font-bold text-red-300">· Not delivered</span> : null}
+                    {m.failed ? (
+                      <span className="ml-1 font-bold text-red-300">· Not delivered</span>
+                    ) : m.optedOut ? (
+                      <span className="ml-1 font-bold text-amber-300">· Opted out — not sent</span>
+                    ) : m.delivered ? (
+                      " ✓"
+                    ) : null}
                   </div>
                 </div>
               </div>
