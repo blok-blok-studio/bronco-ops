@@ -20,12 +20,21 @@ export async function POST(req) {
   }
   const from = String(params.get("From") || "");
   const body = String(params.get("Body") || "").trim();
-  // MMS: a photo of the leak with no caption is still a message.
+  // MMS: a photo of the leak with no caption is still a message. Only
+  // Twilio-hosted https URLs are stored — the values are signed, but the
+  // crew UI renders these as clickable links, so belt and suspenders.
   const media = [];
   const numMedia = Math.min(Number(params.get("NumMedia")) || 0, 10);
   for (let i = 0; i < numMedia; i++) {
-    const url = String(params.get(`MediaUrl${i}`) || "");
-    if (url) media.push(url);
+    try {
+      const url = new URL(String(params.get(`MediaUrl${i}`) || ""));
+      const host = url.hostname;
+      if (url.protocol === "https:" && (host.endsWith(".twilio.com") || host.endsWith(".twiliocdn.com"))) {
+        media.push(url.toString());
+      }
+    } catch {
+      // not a URL — skip
+    }
   }
   if (from && (body || media.length)) {
     await recordInboundSms({

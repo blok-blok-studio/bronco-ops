@@ -15,11 +15,19 @@ export async function POST(req) {
     return NextResponse.json({ error: "invalid signature" }, { status: 403 });
   }
   const from = String(params.get("From") || params.get("Caller") || "");
+  // The recording link lands in crew notes as a URL — Twilio-hosted only.
+  let recordingUrl = null;
+  try {
+    const u = new URL(String(params.get("RecordingUrl") || ""));
+    if (u.protocol === "https:" && u.hostname.endsWith(".twilio.com")) recordingUrl = u.toString();
+  } catch {
+    // absent or not a URL
+  }
   if (from) {
     await recordVoicemail({
       from,
       transcript: String(params.get("TranscriptionText") || ""),
-      recordingUrl: String(params.get("RecordingUrl") || "") || null,
+      recordingUrl,
     }).catch((e) => console.error("voicemail record failed:", e?.message));
   }
   return new NextResponse(null, { status: 204 });

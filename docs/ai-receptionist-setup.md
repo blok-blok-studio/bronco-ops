@@ -62,6 +62,10 @@ booking-link auto-text + voicemail intake automatically.
 >    calls you back."
 > 8. Close every call by telling them: Colton will call back to confirm,
 >    and a text confirmation is on its way to their phone.
+> 9. If the caller says they don't want texts or calls, or asks to be
+>    removed from anything: apologize, tell them you've noted it, include
+>    "DO NOT CONTACT" in your notes for the call, and do not promise the
+>    confirmation text.
 
 ## 2. Data collection (Agent → Analysis → Data collection)
 
@@ -99,10 +103,14 @@ missed calls to the agent once these vars exist.
 
 ## Compliance checklist (all enforced by the prompt/flow above)
 
-- [x] AI identity disclosed in the first sentence (required in several
-      states, incl. pending TX rules — never rely on the customer asking)
+See `docs/texas-compliance.md` for the full legal posture with citations.
+
+- [x] AI identity disclosed in the first sentence (Texas' TRAIGA, eff.
+      2026-01-01, does NOT require this of private businesses — we disclose
+      anyway: it's FTC-deception-proof and builds trust)
 - [x] Call-recording disclosure in the greeting (TX is one-party consent,
-      but callers can be in two-party states — disclose always)
+      Penal Code §16.02, but callers can be in two-party states — disclose
+      always)
 - [x] No AI-quoted prices — a human confirms every dollar amount
 - [x] Emergency guidance before booking talk (safety first, then intake)
 - [x] Written confirmation text after booking (opt-outs respected — STOP
