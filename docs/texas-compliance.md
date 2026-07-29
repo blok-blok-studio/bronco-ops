@@ -52,9 +52,7 @@ damages). Key mitigations, all implemented:
 
 - The RMP license number (M-40213) appears on every customer-facing page:
   /book, quote, contract, pay, track, and inside the contract text.
-- **Open item (Colton):** confirm M-40213 is the correct, current RMP
-  number — it predates this compliance pass and has never been verified
-  against the actual license.
+- Confirmed correct by Chase (Colton's license), 2026-07-29.
 
 ## Data (TDPSA)
 
