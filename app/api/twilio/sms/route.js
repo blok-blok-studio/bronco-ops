@@ -20,8 +20,20 @@ export async function POST(req) {
   }
   const from = String(params.get("From") || "");
   const body = String(params.get("Body") || "").trim();
-  if (from && body) {
-    await recordInboundSms({ from, body, sid: String(params.get("MessageSid") || "") || null });
+  // MMS: a photo of the leak with no caption is still a message.
+  const media = [];
+  const numMedia = Math.min(Number(params.get("NumMedia")) || 0, 10);
+  for (let i = 0; i < numMedia; i++) {
+    const url = String(params.get(`MediaUrl${i}`) || "");
+    if (url) media.push(url);
+  }
+  if (from && (body || media.length)) {
+    await recordInboundSms({
+      from,
+      body,
+      media,
+      sid: String(params.get("MessageSid") || "") || null,
+    }).catch((e) => console.error("inbound sms record failed:", e?.message));
   }
   return new NextResponse('<?xml version="1.0" encoding="UTF-8"?><Response/>', {
     headers: { "Content-Type": "text/xml" },

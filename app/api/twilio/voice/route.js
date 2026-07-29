@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyTwilioSignature } from "@/lib/webhook-verify";
-import { twimlResponse, voicemailTwiml } from "@/lib/server/twiml";
+import { twimlResponse, voicemailTwiml, xmlEscape } from "@/lib/server/twiml";
+import { publicBase } from "@/lib/server/sms";
 
 // Twilio Voice webhook. Point the Twilio number's "A call comes in" hook here
 // (absolute URL on PUBLIC_BASE_URL's domain). Flow: ring Colton's cell for
@@ -20,7 +21,6 @@ export async function POST(req) {
     return NextResponse.json({ error: "invalid signature" }, { status: 403 });
   }
   const forward = process.env.FORWARD_TO_NUMBER;
-  const base = process.env.PUBLIC_BASE_URL || "";
   if (!forward) {
     // No forward target configured: the whole call is the voicemail flow.
     return twimlResponse(voicemailTwiml());
@@ -28,7 +28,7 @@ export async function POST(req) {
   // callerId is the company number so Colton knows to answer "Bronco
   // Plumbing"; the customer's real number is on the job/notification.
   return twimlResponse(`
-  <Dial timeout="18" callerId="${process.env.TWILIO_NUMBER || ""}" action="${base}/api/twilio/voice/after">
-    <Number>${forward}</Number>
+  <Dial timeout="18" callerId="${xmlEscape(process.env.TWILIO_NUMBER || "")}" action="${xmlEscape(`${publicBase()}/api/twilio/voice/after`)}">
+    <Number>${xmlEscape(forward)}</Number>
   </Dial>`);
 }

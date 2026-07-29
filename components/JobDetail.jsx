@@ -571,6 +571,17 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
                   }`}
                 >
                   {m.body}
+                  {(m.media || []).map((url, k) => (
+                    <a
+                      key={k}
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1 block text-[11px] font-semibold underline"
+                    >
+                      📷 Photo {m.media.length > 1 ? k + 1 : ""}
+                    </a>
+                  ))}
                   <div className={`mt-0.5 text-[9px] ${m.from === "bronco" ? "text-white/75" : "text-slate-500"}`}>
                     {m.auto ? "Auto · " : ""}
                     {msgTime(m)}
