@@ -16,7 +16,7 @@ import {
   setSchedule,
 } from "@/lib/actions";
 import { SourceBadge } from "./Board";
-import { MEMBERSHIP_PLANS, addJobNote, sellMembership } from "@/lib/actions";
+import { MEMBERSHIP_PLANS, addJobNote, sellMembership, sendCustomerText } from "@/lib/actions";
 import ContractModal from "./ContractModal";
 import QuoteBuilder from "./QuoteBuilder";
 import SchedulePicker from "./SchedulePicker";
@@ -172,7 +172,45 @@ function MembershipPitch({ job, customers }) {
   );
 }
 
-export default function JobDetail({ job, priceBook = [], customers = [], jobs = [], onClose }) {
+// Older messages only stored a clock time (ts); newer ones carry an ISO `at`
+// so threads spanning days stay readable.
+function msgTime(m) {
+  if (!m.at) return m.ts;
+  const d = new Date(m.at);
+  if (d.toDateString() === new Date().toDateString()) return m.ts;
+  return `${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })} · ${m.ts}`;
+}
+
+function TextComposer({ job }) {
+  const [draft, setDraft] = useState("");
+  const send = () => {
+    if (!draft.trim()) return;
+    sendCustomerText(job.id, draft.trim());
+    setDraft("");
+  };
+  return (
+    <div className="mt-2 flex gap-2">
+      <input
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") send();
+        }}
+        placeholder={`Text ${job.customer.name.split(" ")[0]} from the company number…`}
+        className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-brand/60"
+      />
+      <button
+        disabled={!draft.trim()}
+        onClick={send}
+        className="rounded-lg bg-brand/90 px-3 py-2 text-xs font-bold text-white hover:bg-brand disabled:opacity-30"
+      >
+        Send
+      </button>
+    </div>
+  );
+}
+
+export default function JobDetail({ job, priceBook = [], customers = [], jobs = [], smsLive = false, onClose }) {
   const [showContract, setShowContract] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   if (!job) return null;
@@ -535,12 +573,14 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
                   {m.body}
                   <div className={`mt-0.5 text-[9px] ${m.from === "bronco" ? "text-white/75" : "text-slate-500"}`}>
                     {m.auto ? "Auto · " : ""}
-                    {m.ts}
+                    {msgTime(m)}
+                    {m.failed ? <span className="ml-1 font-bold text-red-300">· Not delivered</span> : null}
                   </div>
                 </div>
               </div>
             ))}
           </div>
+          {smsLive && <TextComposer job={job} />}
         </div>
 
         {/* delete */}

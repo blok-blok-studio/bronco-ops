@@ -28,9 +28,15 @@ export default function Toasts() {
         >
           {t.kind === "sms" ? (
             <>
-              <div className="mb-1 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-brand-bright">
-                <span className="inline-block h-1.5 w-1.5 rounded-full bg-brand-bright" />
-                Auto-text sent · {t.to}
+              <div
+                className={`mb-1 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider ${
+                  t.failed ? "text-red-400" : "text-brand-bright"
+                }`}
+              >
+                <span
+                  className={`inline-block h-1.5 w-1.5 rounded-full ${t.failed ? "bg-red-400" : "bg-brand-bright"}`}
+                />
+                {t.failed ? "Text not delivered" : t.auto === false ? "Text sent" : "Auto-text sent"} · {t.to}
               </div>
               <p className="text-sm leading-snug text-chrome">{t.body}</p>
             </>

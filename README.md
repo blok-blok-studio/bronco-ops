@@ -42,13 +42,14 @@ Required in production today (the app fails closed / degrades without them):
 | `PUBLIC_BASE_URL` | Absolute origin for SMS/email links + webhook signatures |
 | `EMAIL_FROM` | Newsletter/welcome sender; domain must be Resend-verified |
 | `RESEND_API_KEY` | Newsletter/welcome sends; **absent = sends silently no-op** |
+| `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_NUMBER` | Real SMS in and out; **absent = texts stay simulated (thread + toast only)** |
 
 Not yet wired (add when the phase lands):
 
 | Var | Purpose |
 | --- | --- |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Phase 2: live payments |
-| `TWILIO_*`, `FORWARD_TO_NUMBER` | Phase 3: real calls/SMS |
+| `FORWARD_TO_NUMBER` | Phase 3: voice webhook ring-first target |
 | `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY` | Phase 4: AI answering |
 
 ## Docs

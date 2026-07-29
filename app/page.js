@@ -262,6 +262,7 @@ export default function Home() {
           priceBook={state.priceBook || []}
           customers={state.customers || []}
           jobs={state.jobs}
+          smsLive={Boolean(state.smsLive)}
           onClose={() => setOpenJobId(null)}
         />
       )}

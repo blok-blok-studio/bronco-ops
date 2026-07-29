@@ -45,10 +45,17 @@ writes an AuditLog row (who, what, which job, when) for the paper trail.
    `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_NUMBER`,
    `FORWARD_TO_NUMBER` in Vercel. Complete A2P 10DLC registration (required
    for business SMS in the US, takes days, start early).
-2. Point the number's voice webhook at `/api/twilio/voice` and SMS webhook at
-   `/api/twilio/sms` (stubs in place: ring Colton first, AI answers on miss).
-3. All outbound texts in `lib/actions.js` (`pushSms`) switch from toast
-   simulation to real Twilio sends server-side.
+2. Point the number's voice webhook at `/api/twilio/voice` (stub: ring Colton
+   first, AI answers on miss) and SMS webhook at `/api/twilio/sms` (wired:
+   inbound texts land on the sender's job thread and notify the crew). Use
+   absolute URLs on `PUBLIC_BASE_URL`'s domain — signature verification
+   depends on it.
+3. Outbound texts are already wired: `pushSms` in `lib/server/ops.js` sends
+   through Twilio (`lib/server/sms.js`) the moment the three `TWILIO_*` vars
+   exist, and stays a toast-only simulation without them. Going live also
+   reveals the crew compose box on the job thread. Run the
+   `normalize_customer_phone` migration (`npx prisma migrate deploy`) so
+   inbound sender matching is exact.
 
 ## Phase 4: AI answering (Claude API + ElevenLabs)
 
