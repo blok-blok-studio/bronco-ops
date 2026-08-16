@@ -1,9 +1,11 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
-const USERS = [
+// Fallback so the tiles render even if the roster fetch fails; replaced by
+// the live crew list from GET /api/login as soon as it loads.
+const DEFAULT_USERS = [
   ["colton", "Colton"],
   ["luke", "Luke"],
   ["chase", "Chase"],
@@ -11,7 +13,17 @@ const USERS = [
 
 function LoginForm() {
   const params = useSearchParams();
+  const [users, setUsers] = useState(DEFAULT_USERS);
   const [username, setUsername] = useState("colton");
+
+  useEffect(() => {
+    fetch("/api/login")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.users?.length) setUsers(d.users.map((u) => [u.username, u.name]));
+      })
+      .catch(() => {});
+  }, []);
   const [password, setPassword] = useState("");
   const [passcode, setPasscode] = useState("");
   const [needsSetup, setNeedsSetup] = useState(false);
@@ -65,7 +77,7 @@ function LoginForm() {
       <p className="mt-1 text-sm text-slate-500">Crew sign-in</p>
 
       <div className="mt-5 flex gap-1.5 rounded-xl bg-white/5 p-1">
-        {USERS.map(([u, label]) => (
+        {users.map(([u, label]) => (
           <button
             key={u}
             type="button"

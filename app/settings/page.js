@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useStore } from "@/lib/store";
 import {
+  addTech,
   deletePriceBookItem,
   fmtMoney,
   getSettings,
@@ -107,6 +108,56 @@ function PriceBook({ items }) {
   );
 }
 
+function Crew({ techs }) {
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const inputCls =
+    "rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-brand/60";
+  const submit = async () => {
+    const label = name.trim();
+    if (label.length < 2) return;
+    setBusy(true);
+    // Username is the first name, lowercased — matches how colton and luke
+    // were set up. The server rejects duplicates with a toast.
+    await addTech(label.split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9-]/g, ""), label);
+    setName("");
+    setBusy(false);
+  };
+  return (
+    <Section title="Crew" badge="Logins">
+      <div className="space-y-2">
+        {techs.map((t) => (
+          <div key={t.username} className="flex items-center justify-between rounded-xl border border-white/10 bg-black/30 p-3">
+            <span className="text-sm font-semibold text-chrome">{t.name}</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              {t.role === "owner" ? "Owner" : "Tech"} · signs in as {t.username}
+            </span>
+          </div>
+        ))}
+        <div className="flex gap-2 pt-1">
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="New tech's first name"
+            className={`${inputCls} flex-1`}
+          />
+          <button
+            onClick={submit}
+            disabled={name.trim().length < 2 || busy}
+            className="rounded-lg bg-brand px-3 py-2 text-xs font-bold transition hover:bg-brand-bright disabled:opacity-40"
+          >
+            Add tech
+          </button>
+        </div>
+        <p className="text-xs leading-snug text-slate-500">
+          A new tech picks their name on the sign-in page, enters the crew passcode once, and sets
+          their own password. They only ever see their own jobs.
+        </p>
+      </div>
+    </Section>
+  );
+}
+
 export default function SettingsPage() {
   const state = useStore();
   if (!state) return <div className="min-h-screen bg-[#0A0A0A]" />;
@@ -142,6 +193,8 @@ export default function SettingsPage() {
           </a>
         </div>
       </div>
+
+      {state.user?.role !== "tech" && <Crew techs={state.techs || []} />}
 
       <PriceBook items={state.priceBook || []} />
 
