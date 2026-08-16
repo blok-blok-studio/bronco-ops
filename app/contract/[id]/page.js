@@ -45,7 +45,7 @@ export default function ContractPage() {
   const total = jobTotal(job);
   const depositPct = job.quote?.depositPct || 0;
   const deposit = depositPct ? Math.round((total * depositPct) / 100) : 0;
-  const preparedName = TECH_NAMES[c.preparedBy] || "Colton";
+  const preparedName = c.preparedByName || TECH_NAMES[c.preparedBy] || "Colton";
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6">

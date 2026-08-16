@@ -489,6 +489,9 @@ function NoteQuickAdd({ jobId }) {
 
 export default function DannyView({ state, tech = "luke" }) {
   const name = TECH_NAMES[tech] || tech;
+  const owner = state.techs?.find((t) => t.role === "owner");
+  const ownerName = owner?.name || "Colton";
+  const isOwner = tech === (owner?.username || "colton");
   const [closing, setClosing] = useState(null);
   const [contractJobId, setContractJobId] = useState(null);
   const [quoteJobId, setQuoteJobId] = useState(null);
@@ -526,7 +529,7 @@ export default function DannyView({ state, tech = "luke" }) {
           <h2 className="font-display text-3xl font-bold">My jobs today</h2>
           <p className="text-sm text-slate-500">
             {jobs.filter((j) => j.status !== "done").length} to go
-            {tech === "colton" ? "" : " · run order set by Colton"}
+            {isOwner ? "" : ` · run order set by ${ownerName}`}
           </p>
         </div>
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-lg font-bold">
@@ -670,7 +673,7 @@ export default function DannyView({ state, tech = "luke" }) {
         ))}
         {!jobs.length && (
           <p className="rounded-xl border border-dashed border-white/10 p-8 text-center text-sm text-slate-600">
-            Nothing assigned yet. Colton will send jobs your way.
+            Nothing assigned yet. {ownerName} will send jobs your way.
           </p>
         )}
       </div>

@@ -15,6 +15,16 @@ function clientIp(req) {
   return (req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
 }
 
+// The sign-in page renders one tile per crew member. Usernames and first
+// names only — the same info the hardcoded login screen always shipped in its
+// client bundle, now DB-driven so new techs appear without a deploy.
+export async function GET() {
+  const users = await prisma.user
+    .findMany({ select: { username: true, name: true }, orderBy: { createdAt: "asc" } })
+    .catch(() => []);
+  return NextResponse.json({ users });
+}
+
 export async function POST(req) {
   const ip = clientIp(req);
   const now = Date.now();
