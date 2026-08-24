@@ -10,7 +10,7 @@ import { recordInboundSms } from "@/lib/server/ops";
 export async function POST(req) {
   if (!process.env.TWILIO_AUTH_TOKEN) {
     return NextResponse.json(
-      { error: "Twilio is not configured yet. Set TWILIO_AUTH_TOKEN, TWILIO_ACCOUNT_SID, TWILIO_NUMBER, PUBLIC_BASE_URL." },
+      { error: "Twilio webhook validation is not configured. Set TWILIO_AUTH_TOKEN and PUBLIC_BASE_URL." },
       { status: 503 }
     );
   }

@@ -12,7 +12,7 @@ import { publicBase } from "@/lib/server/sms";
 export async function POST(req) {
   if (!process.env.TWILIO_AUTH_TOKEN) {
     return NextResponse.json(
-      { error: "Twilio is not configured yet. Set TWILIO_AUTH_TOKEN, TWILIO_ACCOUNT_SID, TWILIO_NUMBER, FORWARD_TO_NUMBER, PUBLIC_BASE_URL." },
+      { error: "Twilio voice is not configured. Set TWILIO_AUTH_TOKEN, TWILIO_NUMBER, FORWARD_TO_NUMBER, and PUBLIC_BASE_URL." },
       { status: 503 }
     );
   }

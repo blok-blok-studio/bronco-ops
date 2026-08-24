@@ -55,7 +55,9 @@ through `/api/job/[id]`, which serves only whitelisted customer-facing fields.
 **Webhooks (dormant until keys exist)**
 - Twilio routes (`/api/twilio/sms`, `/voice`, `/voice/after`,
   `/transcription`, `/status`) all verify `X-Twilio-Signature` (HMAC-SHA1
-  per Twilio spec, full URL including query string) and 503 keyless.
+  with the account's primary Auth Token per Twilio spec, full URL including
+  query string) and 503 tokenless. Outbound REST calls prefer a separately
+  revocable API key so the account-wide Auth Token is not sent to the API.
 - `/api/elevenlabs/post-call` verifies `ElevenLabs-Signature` (timestamped
   HMAC-SHA256, 30-minute tolerance per their spec) and 503s without the
   webhook secret.
@@ -63,11 +65,8 @@ through `/api/job/[id]`, which serves only whitelisted customer-facing fields.
   replay tolerance). Unsigned or stale requests get 403.
 
 **Supply chain**
-- `npm audit` (prod deps): 2 moderate advisories, both the postcss `</style>`
-  stringify issue inside Next's bundled copy. Accepted for now: the fix only
-  exists in Next canary builds, and exploitation requires feeding untrusted
-  CSS to the build, which this project never does. Re-check on each Next
-  stable release.
+- The current locked dependency tree passes `npm audit` with zero known
+  vulnerabilities. Re-check on each dependency update.
 - No secrets in the repository (grep-audited); all keys live in Vercel env.
 
 ## Required operator actions
