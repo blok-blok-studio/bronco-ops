@@ -47,6 +47,7 @@ model Job {
   depositInvoice  Json?
   invoice         Json?
   completion      Json?
+  review          Json?
   tracking        Json?
   liveLocation    Json?
   messages        Json      @default("[]")
