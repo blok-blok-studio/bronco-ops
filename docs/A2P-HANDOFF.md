@@ -52,7 +52,7 @@ Fixed by pointing `TWILIO_NUMBER` at the number the account actually owns.
 | Variable | Value | Notes |
 |---|---|---|
 | `TWILIO_NUMBER` | `+16823458899` | changed today from the unowned 737 number |
-| `FORWARD_TO_NUMBER` | `+15714228961` | **WRONG — this is Chase's number, not Colton's cell** |
+| `FORWARD_TO_NUMBER` | *(removed)* | **must be set to Colton's cell — see §4** |
 | `PUBLIC_BASE_URL` | `https://ops.broncoplumbingdfw.com` | changed today from `broncoops.vercel.app` |
 
 Twilio webhooks on `PNdd9de51598b8eebb4403396d85bfd55b` (+16823458899), both set today:
@@ -79,8 +79,12 @@ set to `TWILIO_NUMBER`, so Colton sees the business number and knows to answer "
 Plumbing." The `<Dial action>` hands off to `/api/twilio/voice/after`, which hangs up if he
 answered or runs the voicemail + missed-call auto-text + AI receptionist flow if he didn't.
 
-**`FORWARD_TO_NUMBER` must be changed to Colton's actual cell.** Right now missed calls
-ring Chase.
+**`FORWARD_TO_NUMBER` is currently unset.** It was pointing at the wrong cell and has been
+removed. With no forward target, `voice/route.js` skips the `<Dial>` entirely and sends every
+inbound call straight to the voicemail + AI receptionist flow — nobody's phone rings.
+
+Set it to Colton's cell in E.164 (`+1XXXXXXXXXX`) in the bronco-ops production env and
+redeploy to restore ring-first behavior.
 
 ---
 
@@ -162,7 +166,7 @@ mismatch.
 | # | Item | Owner | Blocking? |
 |---|---|---|---|
 | 1 | Decide the business number (§1), update site/GBP or port | Chase + Colton | campaign attachment |
-| 2 | `FORWARD_TO_NUMBER` → Colton's cell (currently Chase's) | backend | **yes, calls misroute** |
+| 2 | `FORWARD_TO_NUMBER` → Colton's cell (currently unset; all calls go straight to voicemail) | backend | **yes** |
 | 3 | `npx prisma db push` in the site repo, then merge `feature/persist-sms-consent` | backend | consent not stored |
 | 4 | Attach the number to the Messaging Service tied to the campaign, after approval | backend | campaign coverage |
 | 5 | Add DBAs to the brand registration | Chase | future content checks |
