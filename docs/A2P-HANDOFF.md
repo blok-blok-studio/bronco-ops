@@ -6,6 +6,40 @@
 
 ---
 
+## 0. Do these first
+
+Three things are actively degraded in production. In priority order:
+
+**A. Nobody's phone rings on inbound calls.** `FORWARD_TO_NUMBER` was removed (it pointed at
+the wrong cell). Every call now goes straight to voicemail + AI receptionist. Get Colton's
+cell and:
+
+```bash
+cd bronco-ops
+printf '+1XXXXXXXXXX' | vercel env add FORWARD_TO_NUMBER production
+vercel redeploy <latest-prod-deployment-url>
+```
+
+**B. Contact-form consent is not being stored.** The checkbox is live and customers are
+checking it, but the answer only reaches Colton by email. Branch `feature/persist-sms-consent`
+is pushed and ready. Apply the column first, then merge:
+
+```bash
+cd broncoplumbing
+npx prisma db push          # ALTER TABLE "Contact" ADD COLUMN "smsConsent" BOOLEAN NOT NULL DEFAULT false
+git checkout main && git merge --no-ff feature/persist-sms-consent && git push origin main
+```
+
+Do **not** merge before `db push`. `prisma.contact.create` would throw on every submission;
+the error is caught so leads still email, but they'd stop being persisted entirely.
+
+**C. The published number and the sending number are different.** See §1. Needs a decision
+from Chase and Colton, not a code change.
+
+Everything else in this doc is either already done or waiting on that decision.
+
+---
+
 ## 1. Read this first: the number identity problem
 
 The Twilio account owns **exactly one** phone number:
