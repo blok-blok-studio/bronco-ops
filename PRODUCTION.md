@@ -42,8 +42,11 @@ writes an AuditLog row (who, what, which job, when) for the paper trail.
 ## Phase 3: real phone + texting (Twilio)
 
 1. **(Chase)** Create the Twilio account, buy a DFW-area number, set
-   `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_NUMBER`,
-   `FORWARD_TO_NUMBER` in Vercel. Complete A2P 10DLC registration (required
+   `TWILIO_ACCOUNT_SID`, `TWILIO_API_KEY`, `TWILIO_API_SECRET`,
+   `TWILIO_AUTH_TOKEN`, `TWILIO_NUMBER`, `PUBLIC_BASE_URL`, and
+   `FORWARD_TO_NUMBER` in Vercel. Use a Standard API key for outbound REST
+   calls; keep the account's primary Auth Token because Twilio uses it to sign
+   inbound webhooks. Complete A2P 10DLC registration (required
    for business SMS in the US, takes days, start early).
 2. Point the number's voice webhook at `/api/twilio/voice` (stub: ring Colton
    first, AI answers on miss) and SMS webhook at `/api/twilio/sms` (wired:
@@ -51,11 +54,12 @@ writes an AuditLog row (who, what, which job, when) for the paper trail.
    absolute URLs on `PUBLIC_BASE_URL`'s domain — signature verification
    depends on it.
 3. Outbound texts are already wired: `pushSms` in `lib/server/ops.js` sends
-   through Twilio (`lib/server/sms.js`) the moment the three `TWILIO_*` vars
-   exist, and stays a toast-only simulation without them. Going live also
-   reveals the crew compose box on the job thread. Run the
-   `normalize_customer_phone` migration (`npx prisma migrate deploy`) so
-   inbound sender matching is exact.
+   through Twilio (`lib/server/sms.js`) when the account SID, sending number,
+   and complete API-key pair exist. During rollout only, the account SID +
+   Auth Token remain a legacy REST fallback. Without either credential pair,
+   texts stay a toast-only simulation. Going live also reveals the crew
+   compose box on the job thread. Run the `normalize_customer_phone` migration
+   (`sfw npm exec -- prisma migrate deploy`) so inbound sender matching is exact.
 4. Also already wired, live the moment the keys exist:
    - **Missed calls**: no answer in 18s → caller gets a booking-link
      auto-text and the voicemail prompt; the transcription callback turns

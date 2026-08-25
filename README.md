@@ -42,9 +42,11 @@ Required in production today (the app fails closed / degrades without them):
 | `PUBLIC_BASE_URL` | Absolute origin for SMS/email links + webhook signatures |
 | `EMAIL_FROM` | Newsletter/welcome sender; domain must be Resend-verified |
 | `RESEND_API_KEY` | Newsletter/welcome sends; **absent = sends silently no-op** |
-| `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_NUMBER` | Real SMS in and out; **absent = texts stay simulated (thread + toast only)** |
+| `TWILIO_ACCOUNT_SID` / `TWILIO_NUMBER` | Twilio account that owns the sending number; the number must be E.164 (`+1…`) |
+| `TWILIO_API_KEY` / `TWILIO_API_SECRET` | Preferred production credentials for outbound SMS; a partial pair fails closed |
+| `TWILIO_AUTH_TOKEN` | Validates Twilio webhook signatures; also retained as a legacy outbound fallback during API-key rollout |
 | `FORWARD_TO_NUMBER` | Voice: ring this cell first; missed calls auto-text + voicemail→job |
-| `CREW_NOTIFY_NUMBERS` | Comma-separated crew cells texted on leads/replies/missed calls |
+| `CREW_NOTIFY_NUMBERS` | Comma-separated E.164 crew cells texted on leads/replies/missed calls |
 
 | `ELEVENLABS_API_KEY` / `ELEVENLABS_AGENT_ID` / `ELEVENLABS_WEBHOOK_SECRET` | AI receptionist takes missed calls and books jobs; **absent = voicemail flow** (see `docs/ai-receptionist-setup.md`) |
 
