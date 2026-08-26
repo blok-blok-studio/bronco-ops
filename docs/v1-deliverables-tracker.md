@@ -61,6 +61,7 @@ Status legend: [ ] not started · [~] partial/needs fix · [x] done · [?] open 
 ## 7. Payments / money
 
 - [ ] **Stripe integration** — invoices created in-app connect to Stripe, payment status auto-updates board + numbers (27:10, 47:00). Called out as "the next step"; not set up yet
+- [x] **Stripe Money dashboard feed** — server-side balances, balance transactions/fees, and payouts with office-only auth and no browser-exposed key
 - [ ] Money tab → becomes the Reports area fed by materials/part costs etc. (22:18)
 
 ## 8. Roles & permissions
