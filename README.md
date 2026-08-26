@@ -47,14 +47,15 @@ Required in production today (the app fails closed / degrades without them):
 | `TWILIO_AUTH_TOKEN` | Validates Twilio webhook signatures; also retained as a legacy outbound fallback during API-key rollout |
 | `FORWARD_TO_NUMBER` | Voice: ring this cell first; missed calls auto-text + voicemail→job |
 | `CREW_NOTIFY_NUMBERS` | Comma-separated E.164 crew cells texted on leads/replies/missed calls |
+| `STRIPE_SECRET_KEY` | Server-only Stripe key for the Money tab's live balances, activity, fees, and payouts |
 
 | `ELEVENLABS_API_KEY` / `ELEVENLABS_AGENT_ID` / `ELEVENLABS_WEBHOOK_SECRET` | AI receptionist takes missed calls and books jobs; **absent = voicemail flow** (see `docs/ai-receptionist-setup.md`) |
 
-Not yet wired (add when the phase lands):
+Needed when customer checkout goes live:
 
 | Var | Purpose |
 | --- | --- |
-| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Phase 2: live payments |
+| `STRIPE_WEBHOOK_SECRET` | Verifies live Checkout/payment events before Bronco Ops marks invoices paid |
 
 ## Docs
 

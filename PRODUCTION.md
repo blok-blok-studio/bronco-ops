@@ -31,9 +31,17 @@ writes an AuditLog row (who, what, which job, when) for the paper trail.
 
 ## Phase 2: real payments (Stripe)
 
-1. **(Chase/Colton)** Activate the Stripe account for Bronco Plumbing LLC
-   (Colton enters his own business/bank details), add `STRIPE_SECRET_KEY` and
-   `STRIPE_WEBHOOK_SECRET` to Vercel.
+The Money tab's read-only Stripe feed is wired: with `STRIPE_SECRET_KEY` set it
+loads live/test balances, the newest balance transactions and fees, and recent
+bank payouts through an authenticated server route. The key never reaches the
+browser, office users can refresh the one-minute cache, and tech sessions are
+denied from the company-wide feed.
+
+Still required for customer payment processing:
+
+1. **(Chase/Colton)** Finish the Bronco Plumbing Stripe profile/verification,
+   add a least-privilege read key as `STRIPE_SECRET_KEY` in Vercel for the Money
+   feed, and add `STRIPE_WEBHOOK_SECRET` when the event destination is created.
 2. Replace the simulated card form with Stripe Checkout sessions (hosted by
    Stripe, PCI handled, Klarna/Affirm financing enabled there).
 3. Point the Stripe webhook at `/api/stripe/webhook` (stub already in place)

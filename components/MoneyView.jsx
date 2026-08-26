@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   EXPENSE_CATEGORIES,
   deleteExpense,
@@ -23,6 +23,156 @@ function Stat({ label, value, sub, tone }) {
       <p className={`font-display text-2xl font-bold ${tone || ""}`}>{value}</p>
       {sub && <p className="text-[10px] text-slate-600">{sub}</p>}
     </div>
+  );
+}
+
+const stripeMoney = (amount, currency = "usd") =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: String(currency).toUpperCase(),
+  }).format((Number(amount) || 0) / 100);
+
+const balanceText = (rows) =>
+  rows?.length ? rows.map((row) => stripeMoney(row.amount, row.currency)).join(" · ") : "$0.00";
+
+const titleCase = (value) =>
+  String(value || "activity")
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+function StripeDashboard() {
+  const [refresh, setRefresh] = useState(0);
+  const [result, setResult] = useState({ loading: true, data: null, error: null });
+
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/stripe/dashboard${refresh ? "?refresh=1" : ""}`, { cache: "no-store" })
+      .then(async (response) => {
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(body.error || "Stripe account data is unavailable");
+        return body;
+      })
+      .then((data) => alive && setResult({ loading: false, data, error: null }))
+      .catch((error) => alive && setResult({ loading: false, data: null, error: error.message }));
+    return () => {
+      alive = false;
+    };
+  }, [refresh]);
+
+  const refreshStripe = () => {
+    setResult((current) => ({ ...current, loading: true, error: null }));
+    setRefresh((n) => n + 1);
+  };
+
+  if (result.loading && !result.data) {
+    return (
+      <div className="mb-4 rounded-xl border border-white/10 bg-graphite/60 p-5 text-center text-sm text-slate-500">
+        Loading Stripe account…
+      </div>
+    );
+  }
+
+  if (result.error) {
+    return (
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-400/20 bg-red-400/5 p-4">
+        <div>
+          <p className="font-semibold text-red-300">Stripe could not load</p>
+          <p className="text-xs text-slate-500">{result.error}</p>
+        </div>
+        <button onClick={refreshStripe} className="rounded-lg bg-white/10 px-3 py-2 text-xs font-bold hover:bg-white/20">
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  const data = result.data;
+  if (!data?.configured) {
+    return (
+      <div className="mb-4 rounded-xl border border-amber-300/20 bg-amber-300/5 p-4">
+        <p className="font-semibold text-amber-200">Stripe API is ready to connect</p>
+        <p className="mt-1 text-xs leading-relaxed text-slate-400">
+          Add <code className="text-slate-300">STRIPE_SECRET_KEY</code> to the server environment.
+          Balances, fees, activity and payouts will appear here automatically after the next deploy.
+        </p>
+      </div>
+    );
+  }
+
+  const recentFees = data.transactions.reduce((total, row) => total + row.fee, 0);
+  const feeCurrency = data.transactions.find((row) => row.fee)?.currency || data.available[0]?.currency || "usd";
+
+  return (
+    <section className="mb-4 overflow-hidden rounded-xl border border-brand/25 bg-graphite/50">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-graphite px-4 py-3">
+        <div className="flex items-center gap-2">
+          <h2 className="font-display text-lg font-bold">Stripe account</h2>
+          <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${data.livemode ? "bg-brand/20 text-brand-bright" : "bg-amber-300/10 text-amber-200"}`}>
+            {data.livemode ? "Live" : "Test mode"}
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] text-slate-600">
+            Updated {new Date(data.updatedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
+          </span>
+          <button
+            disabled={result.loading}
+            onClick={refreshStripe}
+            className="rounded-lg bg-white/10 px-2.5 py-1.5 text-[10px] font-bold hover:bg-white/20 disabled:opacity-50"
+          >
+            {result.loading ? "Refreshing…" : "Refresh"}
+          </button>
+          <a href="https://dashboard.stripe.com/" target="_blank" rel="noreferrer" className="rounded-lg bg-white/10 px-2.5 py-1.5 text-[10px] font-bold hover:bg-white/20">
+            Open Stripe ↗
+          </a>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-4">
+        <Stat label="Available" value={balanceText(data.available)} tone="text-brand-bright" />
+        <Stat label="Pending" value={balanceText(data.pending)} tone="text-chrome" />
+        <Stat label="Instant available" value={balanceText(data.instantAvailable)} tone="text-chrome" />
+        <Stat label="Fees · recent 100" value={stripeMoney(recentFees, feeCurrency)} tone="text-silver" />
+      </div>
+
+      <div className="grid border-t border-white/10 lg:grid-cols-2">
+        <div className="lg:border-r lg:border-white/10">
+          <p className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Stripe activity</p>
+          {data.transactions.length === 0 && <p className="p-4 text-center text-xs text-slate-600">No Stripe activity yet.</p>}
+          {data.transactions.slice(0, 12).map((row) => (
+            <div key={row.id} className="flex items-center justify-between border-t border-white/5 px-3 py-2 text-sm">
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-chrome">{row.description || titleCase(row.category)}</p>
+                <p className="text-[10px] text-slate-600">
+                  {new Date(row.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })} · {titleCase(row.category)} · {row.status}
+                  {row.fee ? ` · ${stripeMoney(row.fee, row.currency)} fee` : ""}
+                </p>
+              </div>
+              <p className={`shrink-0 font-bold ${row.net >= 0 ? "text-brand-bright" : "text-silver"}`}>
+                {row.net > 0 ? "+" : ""}{stripeMoney(row.net, row.currency)}
+              </p>
+            </div>
+          ))}
+          {data.hasMoreTransactions && <p className="border-t border-white/5 px-3 py-2 text-center text-[10px] text-slate-600">Showing the newest 100 transactions.</p>}
+        </div>
+
+        <div>
+          <p className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Payouts to bank</p>
+          {data.payouts.length === 0 && <p className="p-4 text-center text-xs text-slate-600">No Stripe payouts yet.</p>}
+          {data.payouts.map((payout) => (
+            <div key={payout.id} className="flex items-center justify-between border-t border-white/5 px-3 py-2 text-sm">
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-chrome">{payout.description || (payout.automatic ? "Automatic payout" : "Manual payout")}</p>
+                <p className="text-[10px] text-slate-600">
+                  Arrives {new Date(payout.arrivalAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })} · {titleCase(payout.status)} · {titleCase(payout.method)}
+                </p>
+              </div>
+              <p className="shrink-0 font-bold text-chrome">{stripeMoney(payout.amount, payout.currency)}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -155,7 +305,7 @@ function AddPayment({ jobs }) {
 export default function MoneyView({ state }) {
   const payments = state.payments || [];
   const expenses = state.expenses || [];
-  const nowKey = monthKey(Date.now());
+  const [nowKey] = useState(() => monthKey(Date.now()));
   const inMonth = (rows) => rows.filter((r) => monthKey(r.at) === nowKey);
   // refunds subtract from money-in
   const sum = (rows) => rows.reduce((s, r) => s + (r.kind === "refund" ? -r.amount : r.amount), 0);
@@ -178,6 +328,9 @@ export default function MoneyView({ state }) {
 
   return (
     <div>
+      <StripeDashboard />
+
+      <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Bronco Ops ledger</p>
       <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Stat label="Collected this month" value={fmtMoney(collectedMo)} tone="text-brand-bright" />
         <Stat label="Spent this month" value={fmtMoney(spentMo)} tone="text-silver" />
@@ -203,8 +356,8 @@ export default function MoneyView({ state }) {
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-graphite/60 p-3">
         <p className="text-xs leading-snug text-slate-400">
-          Card payments record automatically when an invoice is paid. Once Stripe connects, its
-          charges, fees and payouts sync into this ledger on their own.
+          Stripe card activity is shown live above. This ledger keeps job-attributed payments,
+          cash and checks together with expenses for Bronco&rsquo;s operating P&amp;L.
         </p>
         <div className="flex flex-wrap gap-2">
           <AddPayment jobs={activeJobs} />
@@ -318,8 +471,8 @@ export default function MoneyView({ state }) {
         </table>
       </div>
       <p className="mt-2 text-center text-[11px] text-slate-700">
-        Every row is server-timestamped and attributed. Stripe payouts and fees join this ledger
-        automatically once the account connects.
+        Every Bronco Ops ledger row is server-timestamped and attributed. Stripe&rsquo;s feed remains
+        the source of truth for card fees, balance availability and bank payouts.
       </p>
     </div>
   );
