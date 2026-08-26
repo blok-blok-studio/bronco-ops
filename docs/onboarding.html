@@ -233,13 +233,13 @@
     <tr><td>Job board, scheduling, quotes, contracts, close-out, GPS tracking</td><td>Working end to end</td><td><span class="pill live">LIVE</span></td></tr>
     <tr><td>Money ledger, reports, memberships, media library, reviews QR</td><td>Working end to end</td><td><span class="pill live">LIVE</span></td></tr>
     <tr><td>Customer texts</td><td>Shown in-app so you can see exactly what would send; real SMS switches on with Twilio</td><td><span class="pill soon">SOON</span></td></tr>
-    <tr><td>Card payments</td><td>Simulated checkout (demo card); real card processing switches on with Stripe</td><td><span class="pill soon">SOON</span></td></tr>
+    <tr><td>Invoice payments</td><td>Dynamic Stripe-hosted invoice page; paid status syncs back to Bronco Ops once production keys/webhook are configured</td><td><span class="pill soon">READY</span></td></tr>
     <tr><td>Newsletter</td><td>Collecting emails now; sending turned on when you're ready</td><td><span class="pill soon">SOON</span></td></tr>
     <tr><td>AI call answering</td><td>Planned — Claude + voice for missed calls</td><td><span class="pill soon">LATER</span></td></tr>
   </table>
 
   <div class="callout" style="margin-top:14px;">
-    <b>Heads up for live use:</b> until card payments are switched on, the pay screen accepts only the demo test card — point real customers to phone payment. We'll flip on Stripe and Twilio when you give the go-ahead.
+    <b>Heads up for live use:</b> Stripe keys and the signed invoice webhook must be configured in production before sending customer payment links. Card and bank details are entered only on Stripe, never in Bronco Ops.
   </div>
 
   <h2 class="section" style="margin-top:16px;"><span class="n">8.</span> Help &amp; support</h2>

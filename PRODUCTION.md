@@ -1,9 +1,9 @@
 # Bronco Ops: path to full production
 
 Status: the app is live and safe to use as Colton's command center today. Jobs,
-customers, and settings run through a shared Postgres database (Phase 1 done);
-texts shown in the app are simulated, and the checkout only accepts the demo
-test card. The steps below turn each remaining simulation real. Items marked
+customers, and settings run through a shared Postgres database (Phase 1 done).
+Stripe-hosted dynamic invoicing is implemented app-side; the operator setup in
+Phase 2 must be completed before sending real payment links. Items marked
 **(Chase)** need an account or key only a human can create.
 
 ## Interim safeguards already live
@@ -14,8 +14,8 @@ test card. The steps below turn each remaining simulation real. Items marked
   both are set on the current deployment.
 - `/book` submissions hand the customer a prefilled text to Colton's number,
   so real leads are never lost to browser storage.
-- `/pay` refuses anything except the documented 4242 demo card and tells real
-  customers how to actually pay.
+- `/pay` is a branded bridge to Stripe's Hosted Invoice Page. Bronco Ops never
+  renders a card field or receives card/bank details.
 
 ## Phase 1: shared database — DONE 2026-07-16
 
@@ -37,15 +37,30 @@ bank payouts through an authenticated server route. The key never reaches the
 browser, office users can refresh the one-minute cache, and tech sessions are
 denied from the company-wide feed.
 
-Still required for customer payment processing:
+The app-side payment flow is complete: a quote deposit or final job balance
+creates/reuses the Stripe customer, creates a one-off invoice item from the
+job's current description and amount, finalizes the invoice, and texts the
+`hosted_invoice_url`. A signed `invoice.paid` event writes one idempotent
+Payment row, updates the invoice/job, refreshes Money, and triggers the review
+request after final payment. Public links cannot mark themselves paid.
 
-1. **(Chase/Colton)** Finish the Bronco Plumbing Stripe profile/verification,
-   add a least-privilege read key as `STRIPE_SECRET_KEY` in Vercel for the Money
-   feed, and add `STRIPE_WEBHOOK_SECRET` when the event destination is created.
-2. Replace the simulated card form with Stripe Checkout sessions (hosted by
-   Stripe, PCI handled, Klarna/Affirm financing enabled there).
-3. Point the Stripe webhook at `/api/stripe/webhook` (stub already in place)
-   so paid invoices flip the board automatically.
+Required operator setup:
+
+1. Deploy migration `20260826130000_stripe_invoicing` before the application
+   build that uses it (`prisma migrate deploy`).
+2. **(Chase/Colton)** Finish the Stripe business profile and Branding settings
+   (logo, icon, colors, public support details).
+3. Keep the read-only Money key in `STRIPE_SECRET_KEY`. Create a second
+   restricted live key with **Customers: Write** and **Invoices: Write**
+   (including invoice-item creation/finalization) and set it only as
+   `STRIPE_INVOICE_SECRET_KEY`. Never use a `NEXT_PUBLIC_` Stripe secret.
+4. Create a Stripe event destination at
+   `https://ops.broncoplumbingdfw.com/api/stripe/webhook`, subscribe to
+   `invoice.paid` and `invoice.payment_failed`, and set its signing secret as
+   `STRIPE_WEBHOOK_SECRET`.
+5. Optionally set `STRIPE_INVOICE_DAYS_UNTIL_DUE` (default `7`). First test in
+   Stripe test mode, then make one small live invoice and verify the board,
+   Payment ledger, Stripe activity, SMS, and review-request behavior.
 
 ## Phase 3: real phone + texting (Twilio)
 
@@ -105,7 +120,8 @@ flow if ElevenLabs is unconfigured or down.
   Business Profile booking field, review QRs re-printed with the real domain.
 - Attorney review of the service-agreement template (it says so in its
   footer; keep that until reviewed).
-- Remove demo-only affordances (Simulate missed call, demo guide, demo card).
+- Remove remaining demo-only affordances (such as Simulate missed call and the
+  demo guide).
 
 Newsletter sends via Resend with tokened one-tap unsubscribe are already built
 (`lib/server/email.js`, `/api/unsubscribe`). To make sends actually leave,
