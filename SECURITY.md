@@ -1,6 +1,6 @@
 # Security posture
 
-Last reviewed: 2026-07-23. Scope: the live Bronco Ops deployment on Vercel.
+Last reviewed: 2026-08-26. Scope: the live Bronco Ops deployment on Vercel.
 Jobs, customers, messages, payments, and settings live in a shared Postgres
 database (Phase 1 complete); the customer-facing pages read a single job by id
 through `/api/job/[id]`, which serves only whitelisted customer-facing fields.
@@ -47,12 +47,19 @@ through `/api/job/[id]`, which serves only whitelisted customer-facing fields.
 - User-supplied values in `sms:`/`tel:` links are URI-encoded.
 
 **Payments**
-- No real card data can be processed or stored: the simulated checkout
-  refuses everything except the documented Stripe test card and directs real
-  customers to phone payment. Live payments will use Stripe-hosted Checkout
-  (PCI SAQ-A), never a self-built card form.
+- Card and bank details are collected only by Stripe's Hosted Invoice Page;
+  Bronco Ops never renders, receives, logs, or stores them.
+- Invoice amounts/descriptions come from authenticated server-side job data.
+  The public fallback accepts only an unguessable job token and cannot choose
+  an amount or mark a payment complete.
+- Payment state changes automatically only after a signed `invoice.paid`
+  event. Stripe invoice IDs are unique in the Payment table, making webhook
+  retries idempotent. Authenticated crew retain an audited manual-payment path
+  for cash/check or exceptional reconciliation.
+- Read-only Money access and invoice-writing access use separate restricted
+  keys, both server-only.
 
-**Webhooks (dormant until keys exist)**
+**Webhooks (active when their secrets are configured)**
 - Twilio routes (`/api/twilio/sms`, `/voice`, `/voice/after`,
   `/transcription`, `/status`) all verify `X-Twilio-Signature` (HMAC-SHA1
   with the account's primary Auth Token per Twilio spec, full URL including
@@ -62,7 +69,8 @@ through `/api/job/[id]`, which serves only whitelisted customer-facing fields.
   HMAC-SHA256, 30-minute tolerance per their spec) and 503s without the
   webhook secret.
 - Stripe route verifies `Stripe-Signature` (timestamped HMAC-SHA256, 5-minute
-  replay tolerance). Unsigned or stale requests get 403.
+  replay tolerance). Unsigned or stale requests get 403; only Bronco-tagged
+  invoices with the exact expected USD amount are applied.
 
 **Supply chain**
 - The current locked dependency tree passes `npm audit` with zero known

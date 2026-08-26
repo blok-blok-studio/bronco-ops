@@ -8,16 +8,17 @@ datasource db {
 }
 
 model Customer {
-  id           String   @id @default(cuid())
-  name         String
-  phone        String
-  address      String
-  city         String
-  email        String?
-  emailConsent Boolean  @default(false)
-  createdAt    DateTime @default(now())
-  jobs         Job[]
-  memberships  Membership[]
+  id               String       @id @default(cuid())
+  name             String
+  phone            String
+  address          String
+  city             String
+  email            String?
+  emailConsent     Boolean      @default(false)
+  stripeCustomerId String?      @unique
+  createdAt        DateTime     @default(now())
+  jobs             Job[]
+  memberships      Membership[]
 }
 
 model Job {
@@ -107,7 +108,7 @@ model Payment {
   method     String
   amount     Int
   status     String   @default("succeeded")
-  stripeId   String?
+  stripeId   String?  @unique
   note       String?
   recordedBy String?
   createdAt  DateTime @default(now())
@@ -146,13 +147,13 @@ model PriceBookItem {
 }
 
 model Membership {
-  id           String   @id @default(cuid())
-  customerId   String
-  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  plan         String
-  pricePerYear Int
-  visitsPerYear Int     @default(2)
-  nextVisitDue DateTime
-  status       String   @default("active")
-  createdAt    DateTime @default(now())
+  id            String   @id @default(cuid())
+  customerId    String
+  customer      Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  plan          String
+  pricePerYear  Int
+  visitsPerYear Int      @default(2)
+  nextVisitDue  DateTime
+  status        String   @default("active")
+  createdAt     DateTime @default(now())
 }

@@ -12,8 +12,9 @@ is Colton's daily command center, not a demo.
   appointment link) with real address geocoding
 - **Quotes** with e-signature, renegotiation, deposits; **AI-drafted service
   agreements** the customer signs at /contract/[id] (one signature covers both)
-- **Checkout** at /pay/[id] (Stripe-hosted in production; simulated until keys
-  land, refuses real card numbers) with financing option
+- **Dynamic invoicing** from each job: Bronco Ops creates a Stripe customer and
+  one-off invoice, then sends Stripe's hosted payment link; signed webhooks
+  reconcile deposits/final payments back into the job board and Money ledger
 - **Live GPS tracking**: the tech's phone streams position, OSRM computes the
   road route and a traffic-honest ETA, the customer watches a direction arrow
   drive the road at /track/[id]
@@ -48,16 +49,13 @@ Required in production today (the app fails closed / degrades without them):
 | `FORWARD_TO_NUMBER` | Voice: ring this cell first; missed calls auto-text + voicemail→job |
 | `CREW_NOTIFY_NUMBERS` | Comma-separated E.164 crew cells texted on leads/replies/missed calls |
 | `STRIPE_SECRET_KEY` | Server-only Stripe key for the Money tab's live balances, activity, fees, and payouts |
-
 | `ELEVENLABS_API_KEY` / `ELEVENLABS_AGENT_ID` / `ELEVENLABS_WEBHOOK_SECRET` | AI receptionist takes missed calls and books jobs; **absent = voicemail flow** (see `docs/ai-receptionist-setup.md`) |
-
-Needed when customer checkout goes live:
-
-| Var | Purpose |
-| --- | --- |
-| `STRIPE_WEBHOOK_SECRET` | Verifies live Checkout/payment events before Bronco Ops marks invoices paid |
+| `STRIPE_INVOICE_SECRET_KEY` | Separate restricted Stripe key with write access to Customers and Invoices (including invoice items/finalization); creates dynamic hosted invoices |
+| `STRIPE_WEBHOOK_SECRET` | Verifies `invoice.paid` / `invoice.payment_failed` events before Bronco Ops changes payment state |
+| `STRIPE_INVOICE_DAYS_UNTIL_DUE` | Optional invoice due window; defaults to `7` days |
+| `ELEVENLABS_API_KEY` / `ELEVENLABS_AGENT_ID` / `ELEVENLABS_WEBHOOK_SECRET` | AI receptionist takes missed calls and books jobs; **absent = voicemail flow** (see `docs/ai-receptionist-setup.md`) |
 
 ## Docs
 
-- [PRODUCTION.md](PRODUCTION.md): phased path from simulated to fully real
+- [PRODUCTION.md](PRODUCTION.md): production setup and remaining operator steps
 - [SECURITY.md](SECURITY.md): security posture, accepted risks, roadmap

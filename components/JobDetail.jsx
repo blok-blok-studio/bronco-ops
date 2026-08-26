@@ -433,17 +433,17 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
             ) : (
               <span className="flex items-center gap-2">
                 <a
-                  href={`/pay/${job.publicToken}`}
+                  href={job.depositInvoice.hostedUrl || `/pay/${job.publicToken}`}
                   target="_blank"
                   className="text-xs font-semibold text-brand-bright hover:text-white"
                 >
                   Payment link ↗
                 </a>
                 <button
-                  onClick={() => markDepositPaid(job.id)}
+                  onClick={() => markDepositPaid(job.id, "manual")}
                   className="rounded-lg bg-brand px-3 py-1.5 text-xs font-bold hover:bg-brand-bright"
                 >
-                  Mark paid (Stripe)
+                  Mark paid manually
                 </button>
               </span>
             )}
@@ -532,17 +532,17 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
                 </span>
                 <span className="flex items-center gap-2">
                   <a
-                    href={`/pay/${job.publicToken}`}
+                    href={job.invoice.hostedUrl || `/pay/${job.publicToken}`}
                     target="_blank"
                     className="text-xs font-semibold text-brand-bright hover:text-white"
                   >
                     Payment link ↗
                   </a>
                   <button
-                    onClick={() => markPaid(job.id)}
+                    onClick={() => markPaid(job.id, "manual")}
                     className="rounded-lg bg-brand px-3 py-1.5 text-xs font-bold hover:bg-brand-bright"
                   >
-                    Mark paid (Stripe)
+                    Mark paid manually
                   </button>
                 </span>
               </div>
