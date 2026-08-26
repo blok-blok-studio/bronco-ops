@@ -10,7 +10,6 @@ import {
   markDepositPaid,
   markPaid,
   moveJob,
-  sendInvoice,
   setJobValue,
   setMaterialsCost,
   setSchedule,
@@ -18,6 +17,7 @@ import {
 import { SourceBadge } from "./Board";
 import { MEMBERSHIP_PLANS, addJobNote, sellMembership, sendCustomerText } from "@/lib/actions";
 import ContractModal from "./ContractModal";
+import InvoiceSender from "./InvoiceSender";
 import QuoteBuilder from "./QuoteBuilder";
 import SchedulePicker from "./SchedulePicker";
 
@@ -215,6 +215,9 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
   const [confirmDelete, setConfirmDelete] = useState(false);
   if (!job) return null;
   const total = jobTotal(job);
+  const customerEmail =
+    job.customer.email ||
+    customers.find((customer) => customer.phone === job.customer.phone)?.email;
 
   return (
     <div
@@ -518,13 +521,8 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
         {/* invoice */}
         {["done", "paid"].includes(job.status) && (
           <div className="mb-3">
-            {!job.invoice ? (
-              <button
-                onClick={() => sendInvoice(job.id)}
-                className="w-full rounded-xl bg-brand px-4 py-3 text-sm font-bold transition hover:bg-brand-bright"
-              >
-                Send invoice · {fmtMoney(Math.max(0, total - (job.depositInvoice?.status === "paid" ? job.depositInvoice.amount : 0)))}
-              </button>
+            {!job.invoice || (job.invoice.status === "pending" && !job.invoice.hostedUrl) ? (
+              <InvoiceSender job={job} initialEmail={customerEmail} />
             ) : job.invoice.status === "pending" ? (
               <div className="flex items-center justify-between rounded-xl border border-silver/25 bg-silver/10 p-3 text-sm">
                 <span className="text-silver">

@@ -8,7 +8,6 @@ import {
   jobTotal,
   markPaid,
   onMyWay,
-  sendInvoice,
   startJob,
   updateLiveLocation,
   TECH_NAMES,
@@ -17,6 +16,7 @@ import { haversineM } from "@/lib/geo";
 import { uploadMedia } from "@/lib/media";
 import { periodOptions, techMetrics } from "@/lib/metrics";
 import ContractModal from "./ContractModal";
+import InvoiceSender from "./InvoiceSender";
 import QuoteBuilder from "./QuoteBuilder";
 
 // While a job is en route, stream this phone's real GPS into the job so the
@@ -374,18 +374,12 @@ function TechQuoteModal({ job, priceBook, onClose }) {
               Paid {fmtMoney(job.invoice?.amount || total)} ✓
             </p>
           ) : (
-            <div className="flex gap-2">
-              <button
-                onClick={() => sendInvoice(job.id)}
-                disabled={total <= 0}
-                className="flex-1 rounded-xl bg-white/10 py-2.5 text-xs font-bold hover:bg-white/20 disabled:opacity-40"
-              >
-                {job.invoice ? "Re-text invoice link" : "Text invoice link"}
-              </button>
+            <div className="space-y-2">
+              <InvoiceSender job={job} initialEmail={job.customer.email} />
               <button
                 onClick={() => markPaid(job.id, "on-site")}
                 disabled={total <= 0}
-                className="flex-1 rounded-xl bg-brand py-2.5 text-xs font-bold hover:bg-brand-bright disabled:opacity-40"
+                className="w-full rounded-xl bg-brand py-2.5 text-xs font-bold hover:bg-brand-bright disabled:opacity-40"
               >
                 Collected on site · {fmtMoney(total)} ✓
               </button>
