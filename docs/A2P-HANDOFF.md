@@ -64,8 +64,19 @@ Two options:
 Option 2 is better for SEO/NAP consistency because the 540-5053 number is already
 published everywhere. Option 1 is faster.
 
-**This decision blocks nothing technically, but the campaign should be attached to
-whichever number wins.**
+**DECIDED 2026-08-27: option 2 — port (682) 540-5053 into Twilio.** Not
+negotiable; the number is on vehicle wraps, and re-wrapping costs more than the
+port. Hosting was ruled out (Twilio hosting supports Messaging but not Voice,
+and the AI receptionist depends on Twilio receiving the inbound call).
+
+Twilio's eligibility check returned **type: mobile** — 540-5053 is Colton's
+personal cell doubling as the business line. He is adding a second personal line
+first, then the port runs, then `FORWARD_TO_NUMBER` points at the new personal
+number. See [`AI-RECEPTIONIST-HANDOFF.md`](AI-RECEPTIONIST-HANDOFF.md) §5–§7 for
+the full plan, the blockers, and the port-day runbook.
+
+The campaign must be attached to 540-5053 once the port completes — it does not
+inherit registration from 345-8899.
 
 ---
 
