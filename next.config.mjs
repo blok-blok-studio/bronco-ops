@@ -4,14 +4,15 @@
 // - script-src needs 'unsafe-inline' for Next's hydration payload (nonce-based
 //   CSP is the planned hardening once the app has a session-aware layout).
 // - style-src 'unsafe-inline' for Tailwind's inline style attributes.
-// - img-src allows the CARTO basemap tiles used by the live tracking map and
-//   data: URIs for the generated QR codes.
+// - img-src allows the Esri basemap tiles used by the live tracking map and
+//   data: URIs for the generated QR codes. (Was CARTO, until their keyless
+//   tiles started arriving stamped "API KEY REQUIRED".)
 const csp = [
   "default-src 'self'",
   // dev builds need eval for source maps; production stays strict
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV !== "production" ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://*.basemaps.cartocdn.com https://*.public.blob.vercel-storage.com",
+  "img-src 'self' data: https://server.arcgisonline.com https://*.public.blob.vercel-storage.com",
   "font-src 'self'",
   "media-src 'self' https://*.public.blob.vercel-storage.com",
   // Geocoding and routing now go through /api/geo/*, so the browser never

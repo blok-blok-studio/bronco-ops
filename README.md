@@ -60,7 +60,12 @@ Required in production today (the app fails closed / degrades without them):
 
 | Piece | Service | Notes |
 | --- | --- | --- |
-| Map tiles | CARTO dark basemaps | Keyless, allowlisted in `img-src`. Leaflet loads these as `<img>`, not `fetch` — a `fetch()` to the tile host is blocked by CSP and that is correct, not a bug |
+| Map tiles | Esri Dark Gray Canvas | Keyless, allowlisted in `img-src`, credited via Leaflet's attribution control (their terms ask for it). Leaflet loads these as `<img>`, not `fetch` — a `fetch()` to the tile host is blocked by CSP and that is correct, not a bug |
+
+> **Do not switch back to CARTO.** `basemaps.cartocdn.com` still returns HTTP 200 and a
+> valid 256×256 PNG without a key — but the image now has **"API KEY REQUIRED"** stamped
+> diagonally across it, and the customer sees that on the tracking page. A status-code or
+> image-size check passes; only looking at the tile catches it. Verify basemaps by eye.
 | Address → coordinates | Nominatim (OpenStreetMap) | Via `/api/geo/geocode` |
 | Route line + ETA | OSRM | Via `/api/geo/directions` |
 
