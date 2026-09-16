@@ -36,12 +36,33 @@ export default function TrackMap({ route, position = null, simProgress = 0, head
       const L = (await import("leaflet")).default;
       if (cancelled || mapRef.current || !mapEl.current) return;
       leafletRef.current = L;
-      const map = L.map(mapEl.current, { zoomControl: false, attributionControl: false });
+      const map = L.map(mapEl.current, { zoomControl: false, attributionControl: true });
       mapRef.current = map;
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      // Esri's Dark Gray Canvas. CARTO's keyless tiles now come back stamped
+      // "API KEY REQUIRED" diagonally across every tile, which the customer
+      // sees on the tracking page. Esri serves these without a key and without
+      // a watermark; their terms want the credit, hence attributionControl.
+      //
+      // Base and labels are separate services, so the route line is drawn
+      // between them and street names stay readable on top of it.
+      const esri = (service) =>
+        `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${service}/MapServer/tile/{z}/{y}/{x}`;
+      // Dark Gray Canvas is only published to z16; maxNativeZoom lets Leaflet
+      // upscale past that instead of dropping to blank tiles when the customer
+      // pinches in on the house.
+      L.tileLayer(esri("World_Dark_Gray_Base"), {
         maxZoom: 19,
-        subdomains: "abcd",
+        maxNativeZoom: 16,
+        attribution: "Esri",
       }).addTo(map);
+      L.tileLayer(esri("World_Dark_Gray_Reference"), {
+        maxZoom: 19,
+        maxNativeZoom: 16,
+        pane: "shadowPane",
+      }).addTo(map);
+      // Bottom-right is under the ETA card on a phone, which would hide the
+      // credit entirely. Top-right is the one free corner.
+      map.attributionControl.setPosition("topright").setPrefix("");
       map.setView((route && route[0]) || [32.854, -97.339], 12);
       // trigger the route/marker effects now that leaflet exists
       map.whenReady(() => map.fire("bronco-ready"));

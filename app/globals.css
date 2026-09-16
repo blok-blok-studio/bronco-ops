@@ -49,6 +49,20 @@ body {
   }
 }
 
+/* Leaflet's attribution defaults to black-on-white, which is a bright box in
+   the corner of a near-black map. The credit still has to be legible, so this
+   dims it rather than hiding it. */
+.leaflet-control-attribution {
+  background: rgba(10, 10, 10, 0.6) !important;
+  color: #64748b !important;
+  font-size: 9px !important;
+  padding: 1px 5px !important;
+  border-radius: 0 0 0 6px;
+}
+.leaflet-control-attribution a {
+  color: #94a3b8 !important;
+}
+
 /* smooth momentum scrolling for the board/calendar strips on iOS */
 .scroll-thin {
   -webkit-overflow-scrolling: touch;
