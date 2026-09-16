@@ -40,6 +40,32 @@ function useLiveRoute(live, dest) {
   return road;
 }
 
+// The drive from the shop to the customer, fetched once when the job's
+// coordinates are known. Unlike useLiveRoute this does not re-run as the truck
+// moves — it is the "before he sets off" view.
+function useShopRoute(dest) {
+  const [route, setRoute] = useState(null);
+  const key = dest ? `${dest[0]},${dest[1]}` : null;
+
+  useEffect(() => {
+    if (!key) {
+      setRoute(null);
+      return;
+    }
+    let alive = true;
+    fetchRoadRoute(SHOP, key.split(",").map(Number))
+      .then((r) => alive && setRoute(r))
+      .catch(() => {
+        // Router unavailable. simRoute falls back to the synthetic path.
+      });
+    return () => {
+      alive = false;
+    };
+  }, [key]);
+
+  return route;
+}
+
 function Brand() {
   return (
     <div className="flex items-center gap-2">
@@ -62,9 +88,15 @@ export default function TrackPage() {
     return () => clearInterval(t);
   }, []);
 
+  // Shop-to-door road route, fetched once. Before the tech's phone starts
+  // reporting there is no GPS to route from, and the page used to draw
+  // buildRoute's axis-aligned grid — a dotted right angle across the map that
+  // reads as a placeholder, because it is one. This draws the real roads for
+  // that stretch too, and only falls back to the sketch if the router is down.
+  const shopRoute = useShopRoute(job?.coords);
   const simRoute = useMemo(
-    () => (job?.coords ? buildRoute(SHOP, job.coords) : null),
-    [job?.coords]
+    () => shopRoute?.coords || (job?.coords ? buildRoute(SHOP, job.coords) : null),
+    [shopRoute, job?.coords]
   );
 
   // Real GPS from the assigned tech's phone, when fresh.
@@ -86,17 +118,26 @@ export default function TrackPage() {
 
   const tr = job.tracking;
   const elapsed = tr ? (Date.now() - tr.startedAt) / 60000 : 0;
-  const progress = tr ? Math.min(1, elapsed / tr.durationMin) : 0;
+  // markEnroute writes a flat 14-minute estimate, since the server has no idea
+  // how far the house actually is. Once the road route is in we know the real
+  // drive time, so both the countdown and the speed the truck moves along the
+  // line come from that instead.
+  const plannedMin = shopRoute ? shopRoute.durationSec / 60 : tr?.durationMin;
+  const progress = tr && plannedMin ? Math.min(1, elapsed / plannedMin) : 0;
 
   // Live mode: ETA and distance come from the road route computed off the
   // real phone position. Fallback: the original timed simulation.
   const liveMode = Boolean(live && road);
   const etaMin = liveMode
     ? Math.max(1, Math.ceil(road.durationSec / 60))
-    : tr
-      ? Math.max(0, Math.ceil(tr.durationMin - elapsed))
+    : tr && plannedMin
+      ? Math.max(0, Math.ceil(plannedMin - elapsed))
       : null;
-  const distanceMi = liveMode ? (road.distanceM / 1609.34).toFixed(1) : null;
+  const distanceMi = liveMode
+    ? (road.distanceM / 1609.34).toFixed(1)
+    : shopRoute
+      ? (shopRoute.distanceM / 1609.34).toFixed(1)
+      : null;
   const nearArrival = liveMode && road.distanceM < 120;
   const arrived = nearArrival || (!liveMode && tr && progress >= 1);
   const finished = ["done", "paid"].includes(job.status);
@@ -155,7 +196,11 @@ export default function TrackPage() {
                     {etaMin} <span className="text-base text-slate-400">min</span>
                   </p>
                   <p className="text-[10px] uppercase tracking-wider text-slate-500">
-                    {liveMode ? `ETA · ${distanceMi} mi · live GPS` : "ETA"}
+                    {liveMode
+                      ? `ETA · ${distanceMi} mi · live GPS`
+                      : distanceMi
+                        ? `ETA · ${distanceMi} mi`
+                        : "ETA"}
                   </p>
                 </>
               ) : (
