@@ -28,6 +28,7 @@ export async function GET(req) {
       const myJobIds = new Set(myJobs.map((j) => j.id));
       return NextResponse.json({
         rev: state.rev,
+        techs: state.techs,
         jobs: myJobs,
         priceBook: state.priceBook,
         runOrderTs: state.runOrderTs,

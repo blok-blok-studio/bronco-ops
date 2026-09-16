@@ -81,6 +81,18 @@ export default function Home() {
     );
   }
 
+  // Crew roster comes from the server (User table). The owner's tab doubles
+  // as the dispatcher view; every other tech gets their own field-view tab.
+  const techs = state.techs?.length
+    ? state.techs
+    : [
+        { username: "colton", name: "Colton", role: "owner" },
+        { username: "luke", name: "Luke", role: "tech" },
+      ];
+  const dispatchKey = (techs.find((t) => t.role === "owner") || techs[0]).username;
+  const activeRole = techs.some((t) => t.username === role) ? role : dispatchKey;
+  const isDispatch = activeRole === dispatchKey;
+
   const openJob = state.jobs.find((j) => j.id === openJobId);
   const collected = state.jobs
     .filter((j) => j.status === "paid")
@@ -101,22 +113,19 @@ export default function Home() {
           <div className="flex items-center gap-1.5">
             {/* role switcher */}
             <div className="flex rounded-lg bg-white/5 p-0.5">
-              {[
-                ["colton", "Colton"],
-                ["luke", "Luke"],
-              ].map(([r, label]) => (
+              {techs.map((t) => (
                 <button
-                  key={r}
-                  onClick={() => setRole(r)}
+                  key={t.username}
+                  onClick={() => setRole(t.username)}
                   className={`rounded-md px-3 py-1.5 text-xs font-bold transition ${
-                    role === r ? "bg-white text-black" : "text-slate-400 hover:text-white"
+                    activeRole === t.username ? "bg-white text-black" : "text-slate-400 hover:text-white"
                   }`}
                 >
-                  {label}
+                  {t.name}
                 </button>
               ))}
             </div>
-            {role === "colton" && (
+            {isDispatch && (
               <div className="relative">
                 <button
                   onClick={() => setShowNotifs((v) => !v)}
@@ -161,7 +170,7 @@ export default function Home() {
       </header>
 
       <main className="mx-auto max-w-7xl px-3 py-4">
-        {role === "colton" ? (
+        {isDispatch ? (
           <>
             {/* stat strip */}
             <div className="mb-3 grid grid-cols-3 gap-2">
@@ -222,8 +231,9 @@ export default function Home() {
 
             {view === "board" ? (
               <>
-                <DannyRunOrder state={state} tech="colton" />
-                <DannyRunOrder state={state} tech="luke" />
+                {techs.map((t) => (
+                  <DannyRunOrder key={t.username} state={state} tech={t.username} />
+                ))}
                 <Board state={state} onOpen={setOpenJobId} />
                 <p className="mt-1 text-center text-[11px] text-slate-700">
                   <span className="pointer-coarse:hidden">
@@ -237,7 +247,7 @@ export default function Home() {
                 </p>
               </>
             ) : view === "field" ? (
-              <DannyView state={state} tech="colton" />
+              <DannyView state={state} tech={dispatchKey} />
             ) : view === "calendar" ? (
               <>
                 <CalendarView state={state} onOpen={setOpenJobId} />
@@ -262,12 +272,12 @@ export default function Home() {
             )}
           </>
         ) : (
-          <DannyView state={state} tech="luke" />
+          <DannyView state={state} tech={activeRole} />
         )}
       </main>
 
       <Toasts />
-      {openJob && role === "colton" && (
+      {openJob && isDispatch && (
         <JobDetail
           job={openJob}
           priceBook={state.priceBook || []}
