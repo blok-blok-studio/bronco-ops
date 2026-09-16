@@ -73,7 +73,12 @@ export default function CalendarView({ state, onOpen }) {
           <p className="mb-2 font-display text-sm font-semibold uppercase tracking-wider text-slate-400">
             Needs a time <span className="text-slate-600">{unscheduled.length}</span>
             <span className="ml-2 text-[10px] font-normal normal-case tracking-normal text-slate-600">
-              drag onto a window below, the customer gets the confirmation text
+              <span className="pointer-coarse:hidden">
+                drag onto a window below, the customer gets the confirmation text
+              </span>
+              <span className="hidden pointer-coarse:inline">
+                tap a job to pick its time, the customer gets the confirmation text
+              </span>
             </span>
           </p>
           <div className="scroll-thin flex gap-2 overflow-x-auto pb-1">
@@ -87,11 +92,11 @@ export default function CalendarView({ state, onOpen }) {
       )}
 
       {/* week grid */}
-      <div className="scroll-thin flex snap-x gap-2 overflow-x-auto pb-4">
+      <div className="scroll-thin -mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-3 pb-4 sm:mx-0 sm:snap-none sm:px-0">
         {days.map(({ label, iso, date }) => (
           <div
             key={iso}
-            className="w-[220px] shrink-0 snap-start rounded-xl border border-white/5 bg-white/[0.03] p-2"
+            className="w-[248px] shrink-0 snap-start scroll-ml-3 rounded-xl border border-white/5 bg-white/[0.03] p-2 sm:w-[220px]"
           >
             <p className="mb-2 px-1 font-display text-sm font-semibold uppercase tracking-wider text-silver">
               {label} <span className="text-slate-600">{date}</span>

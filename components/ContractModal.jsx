@@ -55,7 +55,7 @@ export default function ContractModal({ job, onClose }) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="animate-slide-up max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-white/10 bg-charcoal p-4 sm:rounded-2xl"
+        className="animate-slide-up safe-bottom max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-white/10 bg-charcoal p-4 sm:rounded-2xl sm:pb-4"
       >
         <div className="mb-3 flex items-start justify-between gap-2">
           <div>

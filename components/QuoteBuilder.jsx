@@ -29,7 +29,7 @@ function LineItemsEditor({ items, setItems, priceBook }) {
           />
           <button
             onClick={() => setItems(items.filter((_, k) => k !== i))}
-            className="px-1 text-slate-600 hover:text-brand-bright"
+            className="px-2 text-slate-600 hover:text-brand-bright"
             aria-label="Remove line item"
           >
             ✕
@@ -388,7 +388,7 @@ export default function QuoteBuilder({ job, priceBook = [] }) {
           {cleaned.length > 1 ? "Recommended total:" : "Quote total:"}{" "}
           <span className="text-base font-bold text-brand-bright">{fmtMoney(headline)}</span>
         </p>
-        <div className="flex gap-2">
+        <div className="flex w-full gap-2 sm:w-auto">
           <button
             onClick={() => setPresenting(true)}
             disabled={!canSend}
@@ -399,7 +399,7 @@ export default function QuoteBuilder({ job, priceBook = [] }) {
           <button
             onClick={send}
             disabled={!canSend}
-            className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-bright disabled:opacity-40"
+            className="flex-1 rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-bright disabled:opacity-40 sm:flex-none"
           >
             {renegotiating
               ? "Text updated quote (re-sign)"

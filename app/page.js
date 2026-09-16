@@ -131,7 +131,7 @@ export default function Home() {
                   )}
                 </button>
                 {showNotifs && (
-                  <div className="absolute right-0 top-11 z-50 w-80 rounded-xl border border-white/10 bg-charcoal p-2 shadow-2xl">
+                  <div className="absolute right-0 top-11 z-50 w-[min(20rem,calc(100vw-1.5rem))] rounded-xl border border-white/10 bg-charcoal p-2 shadow-2xl">
                     {(state.notifications || []).slice(0, 8).map((n, i) => (
                       <div key={i} className="rounded-lg p-2 text-xs hover:bg-white/5">
                         <p className="leading-snug text-chrome">{n.body}</p>
@@ -169,55 +169,55 @@ export default function Home() {
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   Collected
                 </p>
-                <p className="font-display text-2xl font-bold text-brand-bright">{fmtMoney(collected)}</p>
+                <p className="font-display text-xl font-bold text-brand-bright sm:text-2xl">{fmtMoney(collected)}</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-graphite/60 p-3">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   Booked
                 </p>
-                <p className="font-display text-2xl font-bold">{fmtMoney(booked)}</p>
+                <p className="font-display text-xl font-bold sm:text-2xl">{fmtMoney(booked)}</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-graphite/60 p-3">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   In pipeline
                 </p>
-                <p className="font-display text-2xl font-bold text-silver">{fmtMoney(pipeline)}</p>
+                <p className="font-display text-xl font-bold text-silver sm:text-2xl">{fmtMoney(pipeline)}</p>
               </div>
             </div>
 
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-3">
-                <h1 className="font-display text-2xl font-bold uppercase tracking-wide">
-                  {{ board: "Job board", field: "My stops", calendar: "Calendar", reports: "Reports", money: "Money", customers: "Customers", media: "Media" }[view]}
-                </h1>
-                <div className="scroll-thin flex overflow-x-auto rounded-lg bg-white/5 p-0.5">
-                  {[
-                    ["board", "Board"],
-                    ["field", "My stops"],
-                    ["calendar", "Calendar"],
-                    ["money", "Money"],
-                    ["customers", "Customers"],
-                    ["media", "Media"],
-                    ["reports", "Reports"],
-                  ].map(([v, label]) => (
-                    <button
-                      key={v}
-                      onClick={() => setView(v)}
-                      className={`rounded-md px-3 py-1.5 text-xs font-bold transition ${
-                        view === v ? "bg-brand text-white" : "text-slate-400 hover:text-white"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h1 className="min-w-0 truncate font-display text-2xl font-bold uppercase tracking-wide">
+                {{ board: "Job board", field: "My stops", calendar: "Calendar", reports: "Reports", money: "Money", customers: "Customers", media: "Media" }[view]}
+              </h1>
               <button
                 onClick={() => setShowNewJob(true)}
-                className="rounded-lg bg-brand px-3 py-2 text-xs font-bold transition hover:bg-brand-bright"
+                className="shrink-0 rounded-lg bg-brand px-3 py-2 text-xs font-bold transition hover:bg-brand-bright"
               >
                 + New job
               </button>
+            </div>
+            <div className="scroll-thin -mx-3 mb-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
+              <div className="flex w-max rounded-lg bg-white/5 p-0.5">
+                {[
+                  ["board", "Board"],
+                  ["field", "My stops"],
+                  ["calendar", "Calendar"],
+                  ["money", "Money"],
+                  ["customers", "Customers"],
+                  ["media", "Media"],
+                  ["reports", "Reports"],
+                ].map(([v, label]) => (
+                  <button
+                    key={v}
+                    onClick={() => setView(v)}
+                    className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-bold transition ${
+                      view === v ? "bg-brand text-white" : "text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {view === "board" ? (
@@ -226,8 +226,14 @@ export default function Home() {
                 <DannyRunOrder state={state} tech="luke" />
                 <Board state={state} onOpen={setOpenJobId} />
                 <p className="mt-1 text-center text-[11px] text-slate-700">
-                  Drag cards between columns · tap a card for quotes, invoices & texts · open a
-                  second tab to see live sync
+                  <span className="pointer-coarse:hidden">
+                    Drag cards between columns · tap a card for quotes, invoices & texts · open a
+                    second tab to see live sync
+                  </span>
+                  <span className="hidden pointer-coarse:inline">
+                    Use ▶ to move a job to its next stage · tap a card for quotes, invoices &
+                    texts
+                  </span>
                 </p>
               </>
             ) : view === "field" ? (
@@ -236,8 +242,13 @@ export default function Home() {
               <>
                 <CalendarView state={state} onOpen={setOpenJobId} />
                 <p className="mt-1 text-center text-[11px] text-slate-700">
-                  Drag a job onto a window to schedule or reschedule it · the customer is texted
-                  automatically
+                  <span className="pointer-coarse:hidden">
+                    Drag a job onto a window to schedule or reschedule it · the customer is texted
+                    automatically
+                  </span>
+                  <span className="hidden pointer-coarse:inline">
+                    Tap a job to pick or change its window · the customer is texted automatically
+                  </span>
                 </p>
               </>
             ) : view === "money" ? (

@@ -64,11 +64,11 @@ export default function MediaView({ state }) {
             {shown.length} asset{shown.length === 1 ? "" : "s"}
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <select
             value={jobId}
             onChange={(e) => setJobId(e.target.value)}
-            className="rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none focus:border-brand/60"
+            className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none focus:border-brand/60 sm:flex-none"
           >
             <option value="">No job link</option>
             {activeJobs.map((j) => (
@@ -147,7 +147,7 @@ export default function MediaView({ state }) {
                 <button
                   onClick={() => deleteMedia(m.id)}
                   title="Delete"
-                  className="hidden rounded-md bg-white/5 px-2 py-1 text-[11px] font-bold text-slate-500 hover:bg-white/15 hover:text-red-400 group-hover:block"
+                  className="hidden rounded-md bg-white/5 px-2 py-1 text-[11px] font-bold text-slate-500 hover:bg-white/15 hover:text-red-400 group-hover:block pointer-coarse:block"
                 >
                   ✕
                 </button>
