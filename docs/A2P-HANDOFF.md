@@ -8,35 +8,28 @@
 
 ## 0. Do these first
 
-Three things are actively degraded in production. In priority order:
+> **Updated 2026-09-16.** A and B below are **done**. C is the only one still open,
+> and it is the item everything else waits on.
 
-**A. Nobody's phone rings on inbound calls.** `FORWARD_TO_NUMBER` was removed (it pointed at
-the wrong cell). Every call now goes straight to voicemail + AI receptionist. Get Colton's
-cell and:
+**A. ~~Nobody's phone rings on inbound calls.~~ DONE.** `FORWARD_TO_NUMBER` is set to
+`+16825405053` (Colton's cell) in production and is live in the running deployment.
+Verified by an inbound call on 2026-08-27 that forwarded and was answered (122s).
 
-```bash
-cd bronco-ops
-printf '+1XXXXXXXXXX' | vercel env add FORWARD_TO_NUMBER production
-vercel redeploy <latest-prod-deployment-url>
-```
+**B. ~~Contact-form consent is not being stored.~~ DONE.** Shipped on `broncoplumbing`
+`main`, and it went further than the plan here: the schema now carries **two** consents,
+because TCPA treats them differently.
 
-**B. Contact-form consent is not being stored.** The checkbox is live and customers are
-checking it, but the answer only reaches Colton by email. Branch `feature/persist-sms-consent`
-is pushed and ready. Apply the column first, then merge:
+| Column | Covers |
+|---|---|
+| `smsConsent` | service messages about a job the customer asked for |
+| `smsMarketingConsent` | promotional outreach — needs separate express written consent |
+| `consentVersion` | the exact disclosure wording shown, since a defence turns on proving *what* was agreed |
 
-```bash
-cd broncoplumbing
-npx prisma db push          # ALTER TABLE "Contact" ADD COLUMN "smsConsent" BOOLEAN NOT NULL DEFAULT false
-git checkout main && git merge --no-ff feature/persist-sms-consent && git push origin main
-```
-
-Do **not** merge before `db push`. `prisma.contact.create` would throw on every submission;
-the error is caught so leads still email, but they'd stop being persisted entirely.
+The site also forwards leads into Ops via `BRONCO_OPS_URL` → `createBookingJob`, passing
+the consent flag across so a lead who declined texts is worked by phone instead.
 
 **C. The published number and the sending number are different.** See §1. Needs a decision
-from Chase and Colton, not a code change.
-
-Everything else in this doc is either already done or waiting on that decision.
+from Chase and Colton, not a code change. **Still open.**
 
 ---
 
@@ -96,9 +89,15 @@ Fixed by pointing `TWILIO_NUMBER` at the number the account actually owns.
 
 | Variable | Value | Notes |
 |---|---|---|
-| `TWILIO_NUMBER` | `+16823458899` | changed today from the unowned 737 number |
-| `FORWARD_TO_NUMBER` | *(removed)* | **must be set to Colton's cell — see §4** |
-| `PUBLIC_BASE_URL` | `https://ops.broncoplumbingdfw.com` | changed today from `broncoops.vercel.app` |
+| `TWILIO_NUMBER` | `+16823458899` | the only number the account owns |
+| `FORWARD_TO_NUMBER` | `+16825405053` | Colton's cell — set and live |
+| `CREW_NOTIFY_NUMBERS` | `+16825405053` | set 2026-09-16; **production only**, cleared on preview so PR builds can't text a real person |
+| `PUBLIC_BASE_URL` | `https://ops.broncoplumbingdfw.com` | live, DNS resolving, cert issued |
+
+Note on `CREW_NOTIFY_NUMBERS`: the previous value was stored as Vercel type **sensitive**,
+which cannot be read back by anyone, including from the dashboard. It was replaced with an
+ordinary encrypted value so it can be audited. Store phone numbers as encrypted, not
+sensitive — they are configuration, not secrets.
 
 Twilio webhooks on `PNdd9de51598b8eebb4403396d85bfd55b` (+16823458899), both set today:
 
@@ -180,7 +179,16 @@ Live on `main` at `52c5c2c`:
 
 ## 7. A2P 10DLC registration status
 
-**Submitted, in review.**
+**APPROVED.** Verified against the Twilio API on 2026-09-16:
+
+- Brand `BN71d9d28689d0e4e4fa2364e06eccee9a` — status **APPROVED**, type STANDARD, no failure reason
+- Campaign `CN2ZNLL` — status **VERIFIED**
+- `+16823458899` is attached to Messaging Service `MGd0850c3d86554c5045c8b2617ad66674` with SMS, MMS and Voice
+
+Outbound delivery confirmed: of 23 outbound messages, 19 delivered with no error code.
+The 4 failures were all explainable — 3 from the retired `+17372508034` placeholder
+(error 21660, a `From` the account never owned) and 1 international geo-permission
+rejection (21408). **No failure has come from the current number.**
 
 | Field | Value |
 |---|---|
@@ -208,14 +216,21 @@ mismatch.
 
 ## 8. Open items
 
-| # | Item | Owner | Blocking? |
+*Status as of 2026-09-16.*
+
+| # | Item | Owner | Status |
 |---|---|---|---|
-| 1 | Decide the business number (§1), update site/GBP or port | Chase + Colton | campaign attachment |
-| 2 | `FORWARD_TO_NUMBER` → Colton's cell (currently unset; all calls go straight to voicemail) | backend | **yes** |
-| 3 | `npx prisma db push` in the site repo, then merge `feature/persist-sms-consent` | backend | consent not stored |
-| 4 | Attach the number to the Messaging Service tied to the campaign, after approval | backend | campaign coverage |
-| 5 | Add DBAs to the brand registration | Chase | future content checks |
-| 6 | Register CNAM so "BRONCO PLUMBING" shows on caller ID | Chase | no, nice to have |
+| 1 | Port (682) 540-5053 into Twilio (§1) | Colton | **OPEN — the one real blocker.** Needs CSR, a bill from the last 30 days, port-out PIN, number lock off, and a second personal line first |
+| 2 | `FORWARD_TO_NUMBER` → Colton's cell | backend | ✅ done, live, call-verified |
+| 3 | Persist contact-form consent on the site | backend | ✅ done, shipped with a two-consent TCPA model |
+| 4 | Attach the number to the Messaging Service | backend | ✅ done — `MGd0850c3d86554c5045c8b2617ad66674` |
+| 5 | Add DBAs to the brand registration | Chase | open, not blocking |
+| 6 | Register CNAM so "BRONCO PLUMBING" shows on caller ID | Chase | open, nice to have |
+| 7 | Attorney review of the compliance posture (Phase 5) | Chase | open |
+
+**On item 1:** everything else in this document is finished. The port is the last thing
+standing between a working system and a system real customers can reach, because a caller
+dialling the published number never touches Twilio at all.
 
 ### On item 3
 
