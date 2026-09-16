@@ -53,6 +53,7 @@ Required in production today (the app fails closed / degrades without them):
 | `STRIPE_INVOICE_SECRET_KEY` | Separate restricted Stripe key with write access to Customers and Invoices (including invoice items/finalization); creates dynamic hosted invoices |
 | `STRIPE_WEBHOOK_SECRET` | Verifies `invoice.paid` / `invoice.payment_failed` events before Bronco Ops changes payment state |
 | `STRIPE_INVOICE_DAYS_UNTIL_DUE` | Optional invoice due window; defaults to `7` days |
+| `STRIPE_TAX_RATE_ID` | Optional Stripe TaxRate id (`txr_…`) for sales tax. **Absent = no job is ever taxed**, and the per-job toggle is hidden. Tax applies only when this is set *and* the individual job is flagged taxable |
 
 ## Maps, geocoding and routing
 
@@ -61,13 +62,13 @@ Required in production today (the app fails closed / degrades without them):
 | Piece | Service | Notes |
 | --- | --- | --- |
 | Map tiles | Esri Dark Gray Canvas | Keyless, allowlisted in `img-src`, credited via Leaflet's attribution control (their terms ask for it). Leaflet loads these as `<img>`, not `fetch` — a `fetch()` to the tile host is blocked by CSP and that is correct, not a bug |
+| Address → coordinates | Nominatim (OpenStreetMap) | Via `/api/geo/geocode` |
+| Route line + ETA | OSRM | Via `/api/geo/directions` |
 
 > **Do not switch back to CARTO.** `basemaps.cartocdn.com` still returns HTTP 200 and a
 > valid 256×256 PNG without a key — but the image now has **"API KEY REQUIRED"** stamped
 > diagonally across it, and the customer sees that on the tracking page. A status-code or
 > image-size check passes; only looking at the tile catches it. Verify basemaps by eye.
-| Address → coordinates | Nominatim (OpenStreetMap) | Via `/api/geo/geocode` |
-| Route line + ETA | OSRM | Via `/api/geo/directions` |
 
 Geocoding and routing go through **our own API routes**, never the browser. That is what
 makes them reliable, because both upstreams are community services governed by usage
@@ -98,3 +99,4 @@ routes. Nothing outside `lib/server/geo.js` would change.
 
 - [PRODUCTION.md](PRODUCTION.md): production setup and remaining operator steps
 - [SECURITY.md](SECURITY.md): security posture, accepted risks, roadmap
+- [docs/sales-tax.md](docs/sales-tax.md): the per-job sales tax toggle and how to turn it on

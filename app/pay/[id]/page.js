@@ -80,6 +80,9 @@ export default function PayPage() {
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Due · {due.label}</p>
                 <p className="font-display text-3xl font-bold text-brand-bright">{fmtMoney(due.amount)}</p>
+                {job.taxable && (
+                  <p className="mt-0.5 text-[10px] text-slate-500">plus sales tax, shown on the invoice</p>
+                )}
               </div>
               <span className="rounded-lg bg-brand/10 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-brand-bright">
                 Stripe hosted
