@@ -104,7 +104,7 @@ function JobNotes({ job }) {
         Crew notes <span className="normal-case tracking-normal text-slate-600">(customers never see these)</span>
       </p>
       {notes.map((n, i) => (
-        <p key={i} className="mt-1.5 text-sm leading-snug text-silver">
+        <p key={i} className="mt-1.5 text-sm leading-snug text-silver break-words whitespace-pre-wrap">
           {n.body}
           <span className="ml-1 text-[10px] text-slate-600">· {n.by}, {n.ts}</span>
         </p>
@@ -230,9 +230,9 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
       >
         {/* header */}
         <div className="mb-3 flex items-start justify-between gap-2">
-          <div>
-            <h2 className="font-display text-2xl font-bold">{job.customer.name}</h2>
-            <p className="text-sm text-slate-400">
+          <div className="min-w-0">
+            <h2 className="font-display text-2xl font-bold break-words">{job.customer.name}</h2>
+            <p className="text-sm text-slate-400 break-words">
               {job.customer.address} · {job.customer.city}
             </p>
             <a href={`tel:${job.customer.phone}`} className="text-sm text-brand-bright">
@@ -258,8 +258,8 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
         </div>
 
         <div className="mb-3 rounded-xl border border-white/10 bg-graphite p-3">
-          <p className="text-sm font-semibold">{job.service}</p>
-          <p className="mt-1 text-sm leading-snug text-slate-400">{job.desc}</p>
+          <p className="text-sm font-semibold break-words">{job.service}</p>
+          <p className="mt-1 text-sm leading-snug text-slate-400 break-words whitespace-pre-wrap">{job.desc}</p>
         </div>
 
         {/* crew notes */}
@@ -564,7 +564,7 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
             {(job.messages || []).map((m, i) => (
               <div key={i} className={`flex ${m.from === "bronco" ? "justify-end" : "justify-start"}`}>
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3 py-1.5 text-xs leading-snug ${
+                  className={`min-w-0 max-w-[85%] rounded-2xl px-3 py-1.5 text-xs leading-snug [overflow-wrap:anywhere] ${
                     m.from === "bronco" ? "bg-brand/90 text-white" : "bg-white/10 text-chrome"
                   }`}
                 >

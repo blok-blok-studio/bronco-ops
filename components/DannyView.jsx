@@ -574,9 +574,9 @@ export default function DannyView({ state, tech = "luke" }) {
                   Stop {i + 1}
                   {j.urgent && <span className="ml-2 text-brand-bright">URGENT</span>}
                 </p>
-                <h3 className="font-display text-xl font-bold">{j.service}</h3>
-                <p className="text-sm text-silver">{j.customer.name}</p>
-                <p className="text-sm text-slate-500">
+                <h3 className="font-display text-xl font-bold break-words">{j.service}</h3>
+                <p className="text-sm text-silver break-words">{j.customer.name}</p>
+                <p className="text-sm text-slate-500 break-words">
                   {j.customer.address}, {j.customer.city}
                 </p>
                 {j.scheduledFor && (
@@ -595,14 +595,14 @@ export default function DannyView({ state, tech = "luke" }) {
             </div>
 
             {j.desc && (
-              <p className="mt-2 rounded-lg bg-black/30 p-2.5 text-sm leading-snug text-slate-400">
+              <p className="mt-2 rounded-lg bg-black/30 p-2.5 text-sm leading-snug text-slate-400 break-words whitespace-pre-wrap">
                 {j.desc}
               </p>
             )}
             {(j.notes || []).length > 0 && (
               <div className="mt-2 rounded-lg border border-silver/20 bg-silver/5 p-2.5">
                 {(j.notes || []).map((n, i) => (
-                  <p key={i} className="text-xs leading-snug text-silver">
+                  <p key={i} className="text-xs leading-snug text-silver break-words whitespace-pre-wrap">
                     📌 {n.body} <span className="text-[10px] text-slate-600">· {n.by}</span>
                   </p>
                 ))}
