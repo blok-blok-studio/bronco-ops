@@ -22,42 +22,104 @@ import QuoteBuilder from "./QuoteBuilder";
 // While a job is en route, stream this phone's real GPS into the job so the
 // customer's tracking page follows the actual truck. Throttled to a write
 // every ~5s or 20m of movement.
+// Keeps the customer's map fed while the tech drives.
+//
+// watchPosition only fires while the page is visible. A phone that locks, or
+// an app switched away from, stops reporting within seconds — and a driving
+// technician pockets his phone. So on its own this feature freezes the
+// customer's map into "signal lost" for most of the actual journey.
+//
+// Two things keep it alive:
+//   Screen Wake Lock  holds the screen on while a job is enroute, which is
+//                     what keeps the page visible and the watch firing. The
+//                     lock is released by the browser whenever the page
+//                     hides, so it has to be re-taken on every return.
+//   Visibility restart  iOS may tear the watch down while backgrounded and
+//                     not resume it. Rebuilding the watch on return is
+//                     cheaper than trusting it survived.
+//
+// Neither can survive a locked phone — no web API can. The banner below
+// tells the tech that in plain words rather than claiming more than we do.
 function useLiveGps(enrouteJobId) {
   const [status, setStatus] = useState("off"); // off | on | denied | unsupported
+  const [screenHeld, setScreenHeld] = useState(false);
   const lastRef = useRef({ at: 0, pos: null });
 
   useEffect(() => {
     if (!enrouteJobId) {
       setStatus("off");
+      setScreenHeld(false);
       return;
     }
     if (!navigator.geolocation) {
       setStatus("unsupported");
       return;
     }
-    const watch = navigator.geolocation.watchPosition(
-      (pos) => {
-        setStatus("on");
-        const p = [pos.coords.latitude, pos.coords.longitude];
-        const { at, pos: prev } = lastRef.current;
-        const moved = prev ? haversineM(prev, p) : Infinity;
-        if (Date.now() - at < 5000 && moved < 20) return;
-        lastRef.current = { at: Date.now(), pos: p };
-        updateLiveLocation(enrouteJobId, {
-          lat: p[0],
-          lng: p[1],
-          heading: pos.coords.heading,
-          speed: pos.coords.speed,
-          accuracy: pos.coords.accuracy,
-        });
-      },
-      (err) => setStatus(err.code === 1 ? "denied" : "off"),
-      { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 }
-    );
-    return () => navigator.geolocation.clearWatch(watch);
+
+    let watch = null;
+    let sentinel = null;
+    let cancelled = false;
+
+    const startWatch = () => {
+      if (watch !== null) navigator.geolocation.clearWatch(watch);
+      watch = navigator.geolocation.watchPosition(
+        (pos) => {
+          setStatus("on");
+          const p = [pos.coords.latitude, pos.coords.longitude];
+          const { at, pos: prev } = lastRef.current;
+          const moved = prev ? haversineM(prev, p) : Infinity;
+          if (Date.now() - at < 5000 && moved < 20) return;
+          lastRef.current = { at: Date.now(), pos: p };
+          updateLiveLocation(enrouteJobId, {
+            lat: p[0],
+            lng: p[1],
+            heading: pos.coords.heading,
+            speed: pos.coords.speed,
+            accuracy: pos.coords.accuracy,
+          });
+        },
+        (err) => setStatus(err.code === 1 ? "denied" : "off"),
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 }
+      );
+    };
+
+    const acquireLock = async () => {
+      if (!("wakeLock" in navigator) || document.visibilityState !== "visible") return;
+      try {
+        sentinel = await navigator.wakeLock.request("screen");
+        if (cancelled) {
+          sentinel.release().catch(() => {});
+          sentinel = null;
+          return;
+        }
+        setScreenHeld(true);
+        sentinel.addEventListener("release", () => setScreenHeld(false));
+      } catch {
+        // Denied, unsupported, or the tab lost focus mid-request. Tracking
+        // still works whenever the screen happens to be on.
+        setScreenHeld(false);
+      }
+    };
+
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      startWatch();
+      acquireLock();
+    };
+
+    startWatch();
+    acquireLock();
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", onVisible);
+      if (watch !== null) navigator.geolocation.clearWatch(watch);
+      if (sentinel) sentinel.release().catch(() => {});
+    };
   }, [enrouteJobId]);
 
-  return status;
+  return { status, screenHeld };
 }
 
 function SignaturePad({ onInk }) {
@@ -511,7 +573,7 @@ export default function DannyView({ state, tech = "luke" }) {
     });
 
   const enrouteJob = jobs.find((j) => j.enroute);
-  const gpsStatus = useLiveGps(enrouteJob?.id || null);
+  const { status: gpsStatus, screenHeld } = useLiveGps(enrouteJob?.id || null);
 
   return (
     <div className="mx-auto max-w-md">
@@ -546,13 +608,23 @@ export default function DannyView({ state, tech = "luke" }) {
                 : "border-white/10 bg-white/5 text-slate-400"
           }`}
         >
-          {gpsStatus === "on"
-            ? `📡 Live GPS on. ${enrouteJob.customer.name.split(" ")[0]}'s tracking map is following this phone.`
-            : gpsStatus === "denied"
-              ? "Location permission is blocked. Allow location for this site so the customer's map can follow the truck."
-              : gpsStatus === "unsupported"
-                ? "This browser has no GPS. The customer sees the estimated route instead."
-                : "📡 Starting GPS…"}
+          {gpsStatus === "on" ? (
+            <>
+              📡 Live GPS on. {enrouteJob.customer.name.split(" ")[0]}&rsquo;s map is following
+              this phone.
+              <span className="mt-1 block font-normal opacity-80">
+                {screenHeld
+                  ? "Screen is being kept awake so tracking keeps running. Leave this open while you drive."
+                  : "Keep this screen open while you drive — tracking pauses if the phone locks."}
+              </span>
+            </>
+          ) : gpsStatus === "denied" ? (
+            "Location permission is blocked. Allow location for this site so the customer's map can follow the truck."
+          ) : gpsStatus === "unsupported" ? (
+            "This browser has no GPS. The customer sees the estimated route instead."
+          ) : (
+            "📡 Starting GPS…"
+          )}
         </div>
       )}
 

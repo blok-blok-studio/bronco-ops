@@ -134,11 +134,11 @@ export default function TrackPage() {
         <div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-charcoal/95 p-4 shadow-2xl backdrop-blur">
           <div className="flex items-center gap-3">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand text-xl font-bold">
-              {job.assignedTo === "colton" ? "C" : job.assignedTo === "luke" ? "L" : "B"}
+              {job.assignedName ? job.assignedName.charAt(0).toUpperCase() : "B"}
             </span>
             <div className="min-w-0 flex-1">
               <p className="font-semibold">
-                {job.assignedTo === "colton" ? "Colton" : job.assignedTo === "luke" ? "Luke" : "Bronco Plumbing"} · Bronco Plumbing
+                {job.assignedName ? `${job.assignedName} · ` : ""}Bronco Plumbing
               </p>
               <p className="text-xs text-slate-500">Licensed & insured · Lic. M-40213</p>
             </div>
