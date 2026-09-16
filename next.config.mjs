@@ -14,7 +14,9 @@ const csp = [
   "img-src 'self' data: https://*.basemaps.cartocdn.com https://*.public.blob.vercel-storage.com",
   "font-src 'self'",
   "media-src 'self' https://*.public.blob.vercel-storage.com",
-  "connect-src 'self' https://router.project-osrm.org https://nominatim.openstreetmap.org https://vercel.com https://*.blob.vercel-storage.com",
+  // Geocoding and routing now go through /api/geo/*, so the browser never
+  // talks to Nominatim or OSRM directly and neither needs an allowlist entry.
+  "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
