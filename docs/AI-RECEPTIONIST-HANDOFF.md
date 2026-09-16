@@ -1,9 +1,17 @@
 # AI receptionist — handoff
 
-**Date:** 2026-08-27
+**Date:** 2026-08-27 · **Status updated 2026-09-16**
 **Author:** Chase (Blok Blok Studio)
-**Status:** Agent built and published. **Not live.** Nothing is deployed and no
-customer can reach it yet. Two blockers, both on the client — see §6.
+
+**Status: DEPLOYED AND ARMED.** The environment variables below are live in the
+running production deployment, verified by the §8 webhook probe returning
+**403** (signature verification active) rather than 503 (secret missing).
+
+Calling **(682) 345-8899** and letting it ring past 18 seconds reaches the
+agent today. What is *not* true yet is that a real customer can reach it: the
+published number **(682) 540-5053** is still not in the Twilio account, so
+anyone dialling Bronco never touches this flow. See §5 and §6 — the port is
+the single remaining blocker, and it sits with the client.
 
 This is the companion to [`ai-receptionist-setup.md`](ai-receptionist-setup.md)
 (the how-to) and [`A2P-HANDOFF.md`](A2P-HANDOFF.md) (the phone-number history).
@@ -185,16 +193,16 @@ Set in Vercel `bronco-ops` **Production**. Values are not in this document.
 | `TWILIO_NUMBER` | ✅ `+16823458899` — correct until the port, see §5 |
 | `PUBLIC_BASE_URL` | ✅ `https://ops.broncoplumbingdfw.com` |
 
-> ⚠️ **None of this is deployed.** Environment variables only take effect on a
-> new deployment. The production deployment currently running predates all of
-> them, so the AI receptionist is inert and missed calls still go to voicemail.
+> ✅ **Deployed as of 2026-08-28** and confirmed still live 2026-09-16. The
+> warning that used to sit here — that none of this had reached a running
+> deployment — no longer applies. Environment variables only take effect on a
+> new deployment, and several have happened since.
 
-> ⚠️ **`FORWARD_TO_NUMBER` is a latent change.** It was previously unset, which
-> meant `voice/route.js` returned the voicemail TwiML immediately and never
-> dialled. It is now set. **The next deploy — for any reason, including an
-> unrelated feature — will start ringing Colton's cell** on calls to
-> 345-8899. Near-zero risk today because nobody has that number, but know it
-> is armed.
+> ⚠️ **`FORWARD_TO_NUMBER` is now armed, not latent.** Calls to 345-8899 ring
+> Colton's cell for 18 seconds before the agent picks up. Confirmed by the
+> call log: an inbound call on 2026-08-27 forwarded and was answered (122s).
+> When demoing the agent, **do not answer** — picking up ends the call
+> normally and the handoff never happens.
 
 `aiReceptionistEnabled()` requires all three `ELEVENLABS_*` vars together. A
 partial set falls back to voicemail by design, which loses nothing.

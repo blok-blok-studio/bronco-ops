@@ -47,13 +47,47 @@ Required in production today (the app fails closed / degrades without them):
 | `TWILIO_API_KEY` / `TWILIO_API_SECRET` | Preferred production credentials for outbound SMS; a partial pair fails closed |
 | `TWILIO_AUTH_TOKEN` | Validates Twilio webhook signatures; also retained as a legacy outbound fallback during API-key rollout |
 | `FORWARD_TO_NUMBER` | Voice: ring this cell first; missed calls auto-text + voicemail→job |
-| `CREW_NOTIFY_NUMBERS` | Comma-separated E.164 crew cells texted on leads/replies/missed calls |
+| `CREW_NOTIFY_NUMBERS` | Comma-separated E.164 crew cells texted on leads/replies/missed calls. Set on **production only** — preview is deliberately empty so PR builds can't text a real person. Store as encrypted, not Vercel "sensitive", or the value can never be read back and audited |
 | `STRIPE_SECRET_KEY` | Server-only Stripe key for the Money tab's live balances, activity, fees, and payouts |
 | `ELEVENLABS_API_KEY` / `ELEVENLABS_AGENT_ID` / `ELEVENLABS_WEBHOOK_SECRET` | AI receptionist takes missed calls and books jobs; **absent = voicemail flow** (see `docs/ai-receptionist-setup.md`) |
 | `STRIPE_INVOICE_SECRET_KEY` | Separate restricted Stripe key with write access to Customers and Invoices (including invoice items/finalization); creates dynamic hosted invoices |
 | `STRIPE_WEBHOOK_SECRET` | Verifies `invoice.paid` / `invoice.payment_failed` events before Bronco Ops changes payment state |
 | `STRIPE_INVOICE_DAYS_UNTIL_DUE` | Optional invoice due window; defaults to `7` days |
-| `ELEVENLABS_API_KEY` / `ELEVENLABS_AGENT_ID` / `ELEVENLABS_WEBHOOK_SECRET` | AI receptionist takes missed calls and books jobs; **absent = voicemail flow** (see `docs/ai-receptionist-setup.md`) |
+
+## Maps, geocoding and routing
+
+**No API key, and deliberately so.** All three pieces are free and keyless:
+
+| Piece | Service | Notes |
+| --- | --- | --- |
+| Map tiles | CARTO dark basemaps | Keyless, allowlisted in `img-src`. Leaflet loads these as `<img>`, not `fetch` — a `fetch()` to the tile host is blocked by CSP and that is correct, not a bug |
+| Address → coordinates | Nominatim (OpenStreetMap) | Via `/api/geo/geocode` |
+| Route line + ETA | OSRM | Via `/api/geo/directions` |
+
+Geocoding and routing go through **our own API routes**, never the browser. That is what
+makes them reliable, because both upstreams are community services governed by usage
+policies rather than contracts:
+
+- Nominatim **returns 403 without a User-Agent** identifying the app, and asks for at most
+  one request per second. Calling it from the browser sent the visitor's own User-Agent and
+  could be neither cached nor throttled.
+- `router.project-osrm.org` is explicitly a **demo server with no SLA**. Treat every call to
+  it as optional.
+
+So `lib/server/geo.js` caches, times out, and always has a second answer:
+
+- **Geocodes are cached** in the `Setting` table. Hits are kept indefinitely — an address
+  that resolved once resolves the same way forever. Misses expire after a week, so a street
+  OSM has since imported gets another chance. A repeat customer costs no upstream call.
+- **Run-order optimization degrades instead of throwing.** With the router unreachable it
+  falls back to straight-line estimates over an assumed surface-street average. Those are
+  wrong in the same direction for every pair, so the resulting *order* still holds, which is
+  all the optimizer uses them for. The notification then says "estimated distance" rather
+  than reporting a minutes-saved figure it cannot actually measure.
+- **The tracking map** falls back to its own synthetic grid route when the router is down.
+
+If volume ever outgrows these services, the swap is a keyed provider behind the same two
+routes. Nothing outside `lib/server/geo.js` would change.
 
 ## Docs
 
