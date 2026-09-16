@@ -96,9 +96,6 @@ export default function ContractModal({ job, onClose }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-[10px] text-slate-600">
-              Simulated for the demo. In production this drafts with the Claude API.
-            </p>
           </div>
         ) : signed ? (
           <div className="rounded-xl border border-brand/30 bg-brand/10 p-4">
@@ -247,7 +244,7 @@ export default function ContractModal({ job, onClose }) {
                 Preview contract ↗
               </a>
               <p className="text-[10px] text-slate-600">
-                Demo template, not legal advice.
+                Template agreement, not legal advice.
               </p>
             </div>
           </>

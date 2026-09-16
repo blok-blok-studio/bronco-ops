@@ -248,9 +248,8 @@ export default function SettingsPage() {
       </Section>
 
       <p className="text-center text-[10px] leading-relaxed text-slate-600">
-        Demo: these switches drive the app&rsquo;s behavior but no external account is touched. In
-        production each section connects to the real Twilio, ElevenLabs and Stripe accounts with
-        API keys.
+        These switches drive the app&rsquo;s behavior. Twilio, ElevenLabs and Stripe are
+        connected, so those sections affect real texts, calls and payments.
       </p>
     </div>
   );
