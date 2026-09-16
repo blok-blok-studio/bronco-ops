@@ -35,6 +35,10 @@ model Job {
   confirmed       Boolean   @default(false)
   value           Int       @default(0)
   materialsCost   Int       @default(0)
+  // Whether sales tax is added to this job's Stripe invoices. Per job, not
+  // global, because Texas treats new construction and repair/remodel work
+  // differently. Defaults to false so no existing job changes what it charges.
+  taxable         Boolean   @default(false)
   assignedTo      String?
   sortOrder       Int?
   scheduledFor    String?

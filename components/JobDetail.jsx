@@ -10,6 +10,7 @@ import {
   markDepositPaid,
   markPaid,
   moveJob,
+  setJobTaxable,
   setJobValue,
   setMaterialsCost,
   setSchedule,
@@ -210,7 +211,41 @@ function TextComposer({ job }) {
   );
 }
 
-export default function JobDetail({ job, priceBook = [], customers = [], jobs = [], smsLive = false, onClose }) {
+// Sales tax is per job because Texas treats new construction and
+// repair/remodel work differently, and lump-sum and separated contracts
+// differently again. Which bucket a job falls in is Colton's call with his
+// accountant, so the app asks rather than assumes.
+function TaxToggle({ job }) {
+  const issued = Boolean(job.invoice || job.depositInvoice);
+  return (
+    <div className="mb-3 rounded-xl border border-white/10 bg-graphite p-3">
+      <label className="flex items-start gap-2.5">
+        <input
+          type="checkbox"
+          checked={Boolean(job.taxable)}
+          onChange={(e) => setJobTaxable(job.id, e.target.checked)}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-[#1e88e5]"
+        />
+        <span className="min-w-0">
+          <span className="text-sm font-semibold">Add sales tax to invoices</span>
+          <span className="mt-0.5 block text-[10px] leading-snug text-slate-500">
+            {job.taxable
+              ? "Tax is added at the configured rate when this job is invoiced."
+              : "Off. The customer is charged exactly the quoted amount."}
+          </span>
+          {issued && (
+            <span className="mt-1 block text-[10px] font-semibold leading-snug text-amber-300">
+              An invoice has already been sent. It keeps the tax treatment it was sent with —
+              changing this affects the next invoice, not that one.
+            </span>
+          )}
+        </span>
+      </label>
+    </div>
+  );
+}
+
+export default function JobDetail({ job, priceBook = [], customers = [], jobs = [], smsLive = false, taxLive = false, onClose }) {
   const [showContract, setShowContract] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   if (!job) return null;
@@ -476,6 +511,10 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
 
         {/* job costs */}
         <MaterialsRow job={job} />
+
+        {/* Only shown once a tax rate exists in Stripe — without one the
+            toggle would be a switch that does nothing. */}
+        {taxLive && <TaxToggle job={job} />}
 
         {/* completion */}
         {job.completion && (

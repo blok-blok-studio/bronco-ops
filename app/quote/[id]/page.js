@@ -180,6 +180,13 @@ export default function QuotePage() {
           </p>
           <p className="font-display text-2xl font-bold text-brand-bright">{fmtMoney(total)}</p>
         </div>
+        {/* Said here rather than sprung on the invoice. The customer approves a
+            number on this page; if tax gets added later they should know now. */}
+        {job.taxable && (
+          <p className="bg-charcoal px-4 pb-3 text-[11px] text-slate-500">
+            Sales tax is added when this job is invoiced.
+          </p>
+        )}
       </div>
 
       {deposit > 0 && (
