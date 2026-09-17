@@ -112,17 +112,21 @@ model AuditLog {
 }
 
 model Payment {
-  id         String   @id @default(cuid())
-  jobId      String?
-  job        Job?     @relation(fields: [jobId], references: [id], onDelete: SetNull)
-  kind       String
-  method     String
-  amount     Int
-  status     String   @default("succeeded")
-  stripeId   String?  @unique
-  note       String?
-  recordedBy String?
-  createdAt  DateTime @default(now())
+  id          String   @id @default(cuid())
+  jobId       String?
+  job         Job?     @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  kind        String
+  method      String
+  // Whole dollars, kept for every reader that predates sales tax.
+  amount      Int
+  // What Stripe actually collected, to the cent. Null on rows written before
+  // this existed, and on manual entries, where amount is already exact.
+  amountCents Int?
+  status      String   @default("succeeded")
+  stripeId    String?  @unique
+  note        String?
+  recordedBy  String?
+  createdAt   DateTime @default(now())
 }
 
 model Expense {
