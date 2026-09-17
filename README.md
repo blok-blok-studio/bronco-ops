@@ -50,7 +50,7 @@ Required in production today (the app fails closed / degrades without them):
 | `CREW_NOTIFY_NUMBERS` | Comma-separated E.164 crew cells texted on leads/replies/missed calls. Set on **production only** — preview is deliberately empty so PR builds can't text a real person. Store as encrypted, not Vercel "sensitive", or the value can never be read back and audited |
 | `STRIPE_SECRET_KEY` | Server-only Stripe key for the Money tab's live balances, activity, fees, and payouts |
 | `ELEVENLABS_API_KEY` / `ELEVENLABS_AGENT_ID` / `ELEVENLABS_WEBHOOK_SECRET` | AI receptionist takes missed calls and books jobs; **absent = voicemail flow** (see `docs/ai-receptionist-setup.md`) |
-| `STRIPE_INVOICE_SECRET_KEY` | Separate restricted Stripe key with write access to Customers and Invoices (including invoice items/finalization); creates dynamic hosted invoices |
+| `STRIPE_INVOICE_SECRET_KEY` | Separate restricted Stripe key with write access to Customers and Invoices (including invoice items/finalization); creates dynamic hosted invoices. **Holding a card as security also needs SetupIntents write and PaymentMethods read+write** (see `docs/card-on-file.md`) |
 | `STRIPE_WEBHOOK_SECRET` | Verifies `invoice.paid` / `invoice.payment_failed` events before Bronco Ops changes payment state |
 | `STRIPE_INVOICE_DAYS_UNTIL_DUE` | Optional invoice due window; defaults to `7` days |
 | `STRIPE_TAX_RATE_ID` | Optional Stripe TaxRate id (`txr_…`) for sales tax. **Absent = no job is ever taxed**, and the per-job toggle is hidden. Tax applies only when this is set *and* the individual job is flagged taxable |

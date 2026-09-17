@@ -20,6 +20,7 @@ import {
 import { SourceBadge } from "./Board";
 import { MEMBERSHIP_PLANS, addJobNote, sellMembership, sendCustomerText } from "@/lib/actions";
 import ContractModal from "./ContractModal";
+import CardOnFile from "./CardOnFile";
 import CardPayment from "./CardPayment";
 import InvoiceSender from "./InvoiceSender";
 import QuoteBuilder from "./QuoteBuilder";
@@ -575,6 +576,14 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
                 <p key={c} className="text-[10px] text-brand-bright">✓ {c}</p>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* card held as security — available before the work is done, which
+            is the only time holding one is any use */}
+        {cardLive && job.status !== "paid" && (
+          <div className="mb-3">
+            <CardOnFile job={job} amount={jobTotal(job)} />
           </div>
         )}
 

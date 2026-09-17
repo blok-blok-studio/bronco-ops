@@ -15,6 +15,7 @@ import {
 import { haversineM } from "@/lib/geo";
 import { uploadMedia } from "@/lib/media";
 import { periodOptions, techMetrics } from "@/lib/metrics";
+import CardOnFile from "./CardOnFile";
 import CardPayment from "./CardPayment";
 import ContractModal from "./ContractModal";
 import InvoiceSender from "./InvoiceSender";
@@ -476,6 +477,9 @@ function TechQuoteModal({ job, priceBook, cardLive, onClose }) {
                   money. Texting the invoice is the fallback, and "Collected
                   on site" stays for cash and checks. */}
               {cardLive && <CardPayment job={job} amount={total} />}
+              {/* And for work that isn't done yet: hold the card up front so
+                  the job can't be taken for free. */}
+              {cardLive && <CardOnFile job={job} amount={total} />}
               <InvoiceSender job={job} initialEmail={job.customer.email} />
               <button
                 onClick={() => markPaid(job.id, "on-site")}
