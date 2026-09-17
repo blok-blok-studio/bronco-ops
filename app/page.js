@@ -285,6 +285,7 @@ export default function Home() {
           jobs={state.jobs}
           smsLive={Boolean(state.smsLive)}
           taxLive={Boolean(state.taxLive)}
+          cardLive={Boolean(state.cardLive)}
           onClose={() => setOpenJobId(null)}
         />
       )}
