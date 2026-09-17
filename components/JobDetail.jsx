@@ -18,6 +18,7 @@ import {
 import { SourceBadge } from "./Board";
 import { MEMBERSHIP_PLANS, addJobNote, sellMembership, sendCustomerText } from "@/lib/actions";
 import ContractModal from "./ContractModal";
+import CardPayment from "./CardPayment";
 import InvoiceSender from "./InvoiceSender";
 import QuoteBuilder from "./QuoteBuilder";
 import SchedulePicker from "./SchedulePicker";
@@ -245,7 +246,7 @@ function TaxToggle({ job }) {
   );
 }
 
-export default function JobDetail({ job, priceBook = [], customers = [], jobs = [], smsLive = false, taxLive = false, onClose }) {
+export default function JobDetail({ job, priceBook = [], customers = [], jobs = [], smsLive = false, taxLive = false, cardLive = false, onClose }) {
   const [showContract, setShowContract] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   if (!job) return null;
@@ -563,7 +564,11 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
             {!job.invoice || (job.invoice.status === "pending" && !job.invoice.hostedUrl) ? (
               <InvoiceSender job={job} initialEmail={customerEmail} />
             ) : job.invoice.status === "pending" ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-silver/25 bg-silver/10 p-3 text-sm">
+              <div className="space-y-2">
+                {cardLive && (
+                  <CardPayment job={job} amount={job.invoice.amount} label="💳 Take a card now" />
+                )}
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-silver/25 bg-silver/10 p-3 text-sm">
                 <span className="text-silver">
                   Invoice sent · <span className="font-bold">{fmtMoney(job.invoice.amount)}</span> · pending
                 </span>
@@ -582,6 +587,7 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
                     Mark paid manually
                   </button>
                 </span>
+                </div>
               </div>
             ) : (
               <div className="rounded-xl border border-brand/30 bg-brand/10 p-3 text-sm font-semibold text-brand-bright">

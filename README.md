@@ -54,6 +54,7 @@ Required in production today (the app fails closed / degrades without them):
 | `STRIPE_WEBHOOK_SECRET` | Verifies `invoice.paid` / `invoice.payment_failed` events before Bronco Ops changes payment state |
 | `STRIPE_INVOICE_DAYS_UNTIL_DUE` | Optional invoice due window; defaults to `7` days |
 | `STRIPE_TAX_RATE_ID` | Optional Stripe TaxRate id (`txr_…`) for sales tax. **Absent = no job is ever taxed**, and the per-job toggle is hidden. Tax applies only when this is set *and* the individual job is flagged taxable |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Publishable key (`pk_live_…` / `pk_test_…`) for the in-person card form. Safe in the browser by design, so store it **encrypted, never Vercel "sensitive"**. **Absent = the Take a card now button never renders** and every other payment path is unchanged. Must be from the same Stripe account and mode as `STRIPE_INVOICE_SECRET_KEY`, or the client secret will not match the key |
 
 ## Maps, geocoding and routing
 

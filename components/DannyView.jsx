@@ -15,6 +15,7 @@ import {
 import { haversineM } from "@/lib/geo";
 import { uploadMedia } from "@/lib/media";
 import { periodOptions, techMetrics } from "@/lib/metrics";
+import CardPayment from "./CardPayment";
 import ContractModal from "./ContractModal";
 import InvoiceSender from "./InvoiceSender";
 import QuoteBuilder from "./QuoteBuilder";
@@ -397,7 +398,7 @@ function CompleteModal({ job, onClose }) {
 
 // On-site quoting + collection for the tech: same unified quote module the
 // office uses (with the full-screen customer preview), plus the money buttons.
-function TechQuoteModal({ job, priceBook, onClose }) {
+function TechQuoteModal({ job, priceBook, cardLive, onClose }) {
   const total = jobTotal(job);
   const paid = job.status === "paid" || job.invoice?.status === "paid";
   return (
@@ -437,13 +438,17 @@ function TechQuoteModal({ job, priceBook, onClose }) {
             </p>
           ) : (
             <div className="space-y-2">
+              {/* Card first: the whole point is not leaving without the
+                  money. Texting the invoice is the fallback, and "Collected
+                  on site" stays for cash and checks. */}
+              {cardLive && <CardPayment job={job} amount={total} />}
               <InvoiceSender job={job} initialEmail={job.customer.email} />
               <button
                 onClick={() => markPaid(job.id, "on-site")}
                 disabled={total <= 0}
                 className="w-full rounded-xl bg-brand py-2.5 text-xs font-bold hover:bg-brand-bright disabled:opacity-40"
               >
-                Collected on site · {fmtMoney(total)} ✓
+                Cash or check on site · {fmtMoney(total)} ✓
               </button>
             </div>
           )}
@@ -755,6 +760,7 @@ export default function DannyView({ state, tech = "luke" }) {
         <TechQuoteModal
           job={state.jobs.find((j) => j.id === quoteJobId)}
           priceBook={state.priceBook || []}
+          cardLive={Boolean(state.cardLive)}
           onClose={() => setQuoteJobId(null)}
         />
       )}
