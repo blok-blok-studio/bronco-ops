@@ -34,7 +34,7 @@ export default function ReviewQrPopup({ onClose }) {
           ★★★★★
         </div>
         <p className="mt-1 text-[10px] text-slate-500">
-          Opens our review page: tips signup, then straight to Google stars
+          Opens our review page: Google stars first, tips signup underneath
         </p>
         <button
           onClick={onClose}
