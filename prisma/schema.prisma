@@ -57,6 +57,10 @@ model Job {
   invoice         Json?
   completion      Json?
   review          Json?
+  // A card kept as security against the work: { paymentMethodId, brand,
+  // last4, expMonth, expYear, authorizedBy, authorizedAt, authorizedIp,
+  // chargedAt }. Never the card number — that stays at Stripe.
+  cardOnFile      Json?
   tracking        Json?
   liveLocation    Json?
   messages        Json      @default("[]")
