@@ -1,0 +1,11 @@
+-- The exact amount Stripe actually collected, in cents.
+--
+-- Payment.amount is whole dollars, which was true of every payment this app
+-- had ever taken. Sales tax breaks that: a taxed invoice settles at something
+-- like $1,342.35, which no integer dollar column can hold. This keeps the
+-- true figure alongside the rounded one.
+--
+-- Nullable with no backfill on purpose: every existing row was a whole number
+-- of dollars, so amount already IS the exact amount for all of them, and
+-- readers fall back to it when this is null.
+ALTER TABLE "Payment" ADD COLUMN "amountCents" INTEGER;

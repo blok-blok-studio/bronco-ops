@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { paymentDollars } from "@/lib/server/ops";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,8 @@ export async function GET(req) {
       "in",
       p.kind,
       p.method,
-      p.amount,
+      // The bookkeeping export above all must not round a taxed sale.
+      paymentDollars(p),
       p.job?.customer?.name || "",
       p.jobId || "",
       p.note || "",
