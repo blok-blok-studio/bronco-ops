@@ -7,6 +7,8 @@ import {
   fmtMoney,
   jobTotal,
   deleteJob,
+  archiveJob,
+  unarchiveJob,
   markDepositPaid,
   markPaid,
   moveJob,
@@ -637,8 +639,32 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
           {smsLive && <TextComposer job={job} />}
         </div>
 
-        {/* delete */}
+        {/* archive — reversible, unlike the delete below it */}
         <div className="mt-4 border-t border-white/10 pt-3">
+          {job.archivedAt ? (
+            <button
+              onClick={() => unarchiveJob(job.id)}
+              className="w-full rounded-lg border border-brand/30 py-2.5 text-xs font-semibold text-brand-bright hover:bg-brand/10"
+            >
+              Filed off the board · put it back
+            </button>
+          ) : (
+            job.status === "paid" && (
+              <button
+                onClick={() => {
+                  archiveJob(job.id);
+                  onClose();
+                }}
+                className="w-full rounded-lg border border-white/10 py-2.5 text-xs font-semibold text-slate-500 hover:border-white/25 hover:text-silver"
+              >
+                File it now · keeps it in {job.customer.name.split(" ")[0]}&rsquo;s history
+              </button>
+            )
+          )}
+        </div>
+
+        {/* delete */}
+        <div className="mt-3 border-t border-white/10 pt-3">
           {confirmDelete ? (
             <div className="flex items-center gap-2">
               <button

@@ -231,8 +231,11 @@ export default function Board({ state, onOpen }) {
   return (
     <div className="scroll-thin -mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-4 sm:mx-0 sm:snap-none sm:px-0 xl:grid xl:grid-cols-5 xl:overflow-visible">
       {COLS.map(([key, label]) => {
+        // Archived jobs are filed in the customer history, not gone. The
+        // nightly sweep files a job a full day after it was paid, which is
+        // the only reason the Paid column stays a readable length.
         const jobs = state.jobs
-          .filter((j) => j.status === key)
+          .filter((j) => j.status === key && !j.archivedAt)
           .sort((a, b) => (a.order || 99) - (b.order || 99));
         const colTotal = jobs.reduce((s, j) => s + jobTotal(j), 0);
         return (

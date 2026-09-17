@@ -5,12 +5,26 @@ import { fmtMoney } from "@/lib/actions";
 
 const STATUS_LABEL = {
   new: "New",
-  quoted: "Quoted",
   scheduled: "Scheduled",
   in_progress: "In progress",
   done: "Done",
   paid: "Paid",
 };
+
+// Jobs here go back to the beginning, including the ones the nightly sweep
+// filed off the board, so the date is what tells a repeat call apart from
+// last winter's.
+function jobDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const sameYear = d.getFullYear() === new Date().getFullYear();
+  return d.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    ...(sameYear ? {} : { year: "numeric" }),
+  });
+}
 
 export default function CustomersView({ state, onOpen }) {
   const [openId, setOpenId] = useState(null);
@@ -18,7 +32,10 @@ export default function CustomersView({ state, onOpen }) {
   const customers = (state.customers || []).filter((c) => {
     const s = q.trim().toLowerCase();
     if (!s) return true;
-    return `${c.name} ${c.phone} ${c.address} ${c.city}`.toLowerCase().includes(s);
+    // Search the work too, not just the person: "water heater" should find
+    // every customer who has ever had one done.
+    const services = (c.jobs || []).map((j) => j.service).join(" ");
+    return `${c.name} ${c.phone} ${c.address} ${c.city} ${services}`.toLowerCase().includes(s);
   });
 
   return (
@@ -26,7 +43,7 @@ export default function CustomersView({ state, onOpen }) {
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search name, phone, address…"
+        placeholder="Search name, phone, address, service…"
         className="mb-3 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-sm outline-none placeholder:text-slate-600 focus:border-brand/60"
       />
       <div className="space-y-2">
@@ -81,8 +98,21 @@ export default function CustomersView({ state, onOpen }) {
                     onClick={() => onOpen(j.id)}
                     className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-sm hover:bg-white/5"
                   >
-                    <span className="truncate text-silver">{j.service}</span>
+                    <span className="min-w-0 truncate text-left text-silver">
+                      {j.service}
+                      {jobDate(j.createdAt) && (
+                        <span className="ml-2 text-[10px] text-slate-600">{jobDate(j.createdAt)}</span>
+                      )}
+                    </span>
                     <span className="ml-2 flex shrink-0 items-center gap-2">
+                      {j.archived && (
+                        <span
+                          title="Filed off the board"
+                          className="rounded bg-white/5 px-1.5 py-0.5 text-[9px] font-bold uppercase text-slate-500"
+                        >
+                          Filed
+                        </span>
+                      )}
                       <span
                         className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${
                           j.status === "paid" ? "bg-brand/15 text-brand-bright" : "bg-white/10 text-silver"
