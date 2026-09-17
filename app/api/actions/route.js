@@ -5,6 +5,17 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
+// Signing evidence for the public quote/contract pages. A customer has no
+// session, so app/api/actions writes no AuditLog row for them — the only
+// record that a particular person signed is what the op stores on the job.
+function signingContext(req) {
+  const fwd = req.headers.get("x-forwarded-for") || "";
+  return {
+    ip: fwd.split(",")[0].trim() || null,
+    userAgent: (req.headers.get("user-agent") || "").slice(0, 200) || null,
+  };
+}
+
 function requestOrigin(req) {
   if (process.env.PUBLIC_BASE_URL) return process.env.PUBLIC_BASE_URL.replace(/\/$/, "");
   const proto = req.headers.get("x-forwarded-proto") || "https";
@@ -47,7 +58,8 @@ export async function POST(req) {
 
   const toasts = [];
   try {
-    const out = (await op(args || {}, { origin: requestOrigin(req), user }, toasts)) || {};
+    const out =
+      (await op(args || {}, { origin: requestOrigin(req), user, signing: signingContext(req) }, toasts)) || {};
     // GPS pings are high-frequency and not board-visible: skip the rev bump
     // so idle dashboards stay on the 1-query fast path while a truck drives.
     if (action !== "updateLiveLocation") await bumpRev();

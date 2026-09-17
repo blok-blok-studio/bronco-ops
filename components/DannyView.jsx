@@ -122,8 +122,9 @@ function useLiveGps(enrouteJobId) {
   return { status, screenHeld };
 }
 
-function SignaturePad({ onInk }) {
-  const canvasRef = useRef(null);
+// The parent owns the canvas ref: the drawn signature is uploaded with the
+// close-out, so the ink has to outlive this component's own state.
+function SignaturePad({ onInk, canvasRef }) {
   const drawing = useRef(false);
 
   useEffect(() => {
@@ -205,6 +206,8 @@ function CompleteModal({ job, onClose }) {
   const [checks, setChecks] = useState(CLOSEOUT_CHECKLIST.map(() => false));
   const photoRef = useRef(null);
   const videoRef = useRef(null);
+  const sigRef = useRef(null);
+  const [finishing, setFinishing] = useState(false);
 
   const upload = async (file, note) => {
     const { url } = await uploadMedia(file, { jobId: job.id, note });
@@ -226,6 +229,25 @@ function CompleteModal({ job, onClose }) {
     }
     setUploading(false);
     e.target.value = "";
+  };
+
+  // The pad draws white ink on a transparent bitmap, which would be invisible
+  // anywhere with a light background. Compositing it onto white with the
+  // "difference" blend flips the strokes to black and leaves the untouched
+  // pixels white, so what gets filed is an ordinary black-on-white signature.
+  const signatureFile = async () => {
+    const c = sigRef.current;
+    if (!c) return null;
+    const out = document.createElement("canvas");
+    out.width = c.width;
+    out.height = c.height;
+    const octx = out.getContext("2d");
+    octx.fillStyle = "#ffffff";
+    octx.fillRect(0, 0, out.width, out.height);
+    octx.globalCompositeOperation = "difference";
+    octx.drawImage(c, 0, 0);
+    const blob = await new Promise((r) => out.toBlob(r, "image/png"));
+    return blob ? new File([blob], "signature.png", { type: "image/png" }) : null;
   };
 
   const onVideo = async (e) => {
@@ -257,7 +279,7 @@ function CompleteModal({ job, onClose }) {
             {job.service} · finished{" "}
             {new Date().toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
           </p>
-          <SignaturePad onInk={setInk} />
+          <SignaturePad onInk={setInk} canvasRef={sigRef} />
           <p className="mt-2 text-xs leading-relaxed text-slate-400">
             By signing, you confirm the job has been completed and you are satisfied with the
             work. Your signature is timestamped and kept with the job record.
@@ -270,18 +292,30 @@ function CompleteModal({ job, onClose }) {
               ← Back
             </button>
             <button
-              disabled={!ink}
-              onClick={() => {
+              disabled={!ink || finishing}
+              onClick={async () => {
+                setFinishing(true);
+                // A blob outage must not strand a tech on the customer's
+                // doorstep with a job it will not let them close, so the
+                // signature upload is best-effort and the close-out is not.
+                let signatureUrl = null;
+                try {
+                  const file = await signatureFile();
+                  if (file) signatureUrl = (await uploadMedia(file, { jobId: job.id, note: `Signature: ${job.service}` })).url;
+                } catch {
+                  signatureUrl = null;
+                }
                 completeJob(job.id, {
                   photoUrls: photos,
                   videoUrl,
+                  signatureUrl,
                   checklist: CLOSEOUT_CHECKLIST.filter((_, i) => checks[i]),
                 });
                 onClose();
               }}
               className="flex-[2] rounded-xl bg-brand py-3 text-sm font-bold transition hover:bg-brand-bright disabled:opacity-40"
             >
-              Sign & finish job ✓
+              {finishing ? "Saving…" : "Sign & finish job ✓"}
             </button>
           </div>
         </div>

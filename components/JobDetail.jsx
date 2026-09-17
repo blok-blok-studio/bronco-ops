@@ -439,6 +439,15 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
                 Signed by <span className="font-semibold">{job.contract.signedBy}</span> ·{" "}
                 {job.contract.signedAt}
               </p>
+              {/* Crew-only. Stripped from the public contract page, because a
+                  shared link is not proof it is still in the signer's hands. */}
+              {(job.contract.signedIp || job.contract.signedUserAgent) && (
+                <p className="mt-1 break-words text-[10px] leading-relaxed text-slate-500">
+                  {job.contract.signedIp && <>From {job.contract.signedIp}</>}
+                  {job.contract.signedIp && job.contract.signedUserAgent && " · "}
+                  {job.contract.signedUserAgent}
+                </p>
+              )}
             </div>
           ) : (
             <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-graphite p-3">
@@ -544,6 +553,15 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
               </div>
             )}
             <div className="mt-2 text-sm">
+              {job.completion.signatureUrl && (
+                <a href={job.completion.signatureUrl} target="_blank" className="mb-2 block">
+                  <img
+                    src={job.completion.signatureUrl}
+                    alt={`${job.completion.signedBy}'s signature`}
+                    className="h-16 w-full rounded-lg bg-white object-contain p-1"
+                  />
+                </a>
+              )}
               <p className="text-silver">
                 Signed: <span className="font-semibold text-white">{job.completion.signedBy}</span>
               </p>

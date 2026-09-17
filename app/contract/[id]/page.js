@@ -10,6 +10,7 @@ import {
   jobTotal,
   quoteItems,
   signContract,
+  warrantyPhrase,
 } from "@/lib/actions";
 
 function Section({ n, title, children }) {
@@ -40,6 +41,7 @@ export default function ContractPage() {
   }
 
   const c = { ...contractDefaults(job), ...(job.contract || {}) };
+  const warranty = warrantyPhrase(job);
   const status = job.contract?.status;
   const signed = status === "signed";
   const total = jobTotal(job);
@@ -90,7 +92,9 @@ export default function ContractPage() {
         </Section>
 
         <Section n={2} title="Scope of work">
-          {c.scope}
+          {/* whitespace-pre-line so a scope written as several paragraphs
+              arrives as several paragraphs instead of one run-on block. */}
+          <span className="whitespace-pre-line">{c.scope}</span>
           {quoteItems(job.quote).length > 0 && (
             <ul className="mt-1.5 list-disc pl-5">
               {quoteItems(job.quote).map((li, i) => (
@@ -141,14 +145,20 @@ export default function ContractPage() {
         </Section>
 
         <Section n={7} title="Warranty">
-          The Contractor warrants its workmanship for one year from completion. Parts and fixtures
-          carry the manufacturer&rsquo;s warranty. The warranty does not cover damage from misuse,
-          freezing or work performed by others.
+          The Contractor warrants its workmanship <b>{warranty}</b>. Parts and fixtures carry the
+          manufacturer&rsquo;s warranty. The warranty does not cover damage from misuse, freezing
+          or work performed by others.
         </Section>
 
-        <Section n={8} title="Exclusions">{c.exclusions}</Section>
+        <Section n={8} title="Exclusions">
+          <span className="whitespace-pre-line">{c.exclusions}</span>
+        </Section>
 
-        {c.notes && <Section n={9} title="Job notes">{c.notes}</Section>}
+        {c.notes && (
+          <Section n={9} title="Job notes">
+            <span className="whitespace-pre-line">{c.notes}</span>
+          </Section>
+        )}
 
         <Section n={c.notes ? 10 : 9} title="Cancellation">
           The Customer may cancel without penalty within 3 business days of signing, as provided by

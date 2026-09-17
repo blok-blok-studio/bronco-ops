@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   TECH_NAMES,
+  WARRANTY_TERMS,
   contractDefaults,
   fmtMoney,
   jobTotal,
@@ -145,8 +146,9 @@ export default function ContractModal({ job, onClose }) {
                 <textarea
                   value={form.scope}
                   onChange={set("scope")}
-                  rows={3}
-                  className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm leading-snug outline-none focus:border-brand/60"
+                  rows={10}
+                  placeholder={"As long as the job needs. Blank lines become paragraphs on the contract."}
+                  className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm leading-snug outline-none placeholder:text-slate-600 focus:border-brand/60"
                 />
               </label>
               <div className="flex gap-2.5">
@@ -186,12 +188,32 @@ export default function ContractModal({ job, onClose }) {
               </label>
               <label className="block">
                 <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Workmanship warranty
+                </span>
+                <input
+                  list="warranty-terms"
+                  value={form.warrantyTerm}
+                  onChange={set("warrantyTerm")}
+                  placeholder="1 year"
+                  className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-brand/60"
+                />
+                <datalist id="warranty-terms">
+                  {WARRANTY_TERMS.map((t) => (
+                    <option key={t} value={t} />
+                  ))}
+                </datalist>
+                <span className="mt-1 block text-[10px] text-slate-600">
+                  Prints on the contract and the quote. Pick one or type your own.
+                </span>
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   Exclusions
                 </span>
                 <textarea
                   value={form.exclusions}
                   onChange={set("exclusions")}
-                  rows={2}
+                  rows={4}
                   className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm leading-snug outline-none focus:border-brand/60"
                 />
               </label>
@@ -202,7 +224,7 @@ export default function ContractModal({ job, onClose }) {
                 <textarea
                   value={form.notes}
                   onChange={set("notes")}
-                  rows={2}
+                  rows={4}
                   placeholder="Gate code, dog in the yard, anything job-specific"
                   className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm leading-snug outline-none placeholder:text-slate-600 focus:border-brand/60"
                 />
