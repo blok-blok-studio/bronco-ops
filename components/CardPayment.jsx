@@ -56,7 +56,7 @@ function PayForm({ amount, returnUrl, onDone }) {
 
   return (
     <form onSubmit={submit}>
-      <PaymentElement options={{ layout: "tab" }} onReady={() => setReady(true)} />
+      <PaymentElement options={{ layout: "tabs" }} onReady={() => setReady(true)} />
       {error && <p className="mt-2 rounded-lg bg-red-500/10 p-2 text-xs text-red-300">{error}</p>}
       <button
         type="submit"
