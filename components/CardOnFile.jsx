@@ -60,7 +60,7 @@ function SetupForm({ job, amount, onDone }) {
 
   return (
     <form onSubmit={submit}>
-      <PaymentElement options={{ layout: "tab" }} onReady={() => setReady(true)} />
+      <PaymentElement options={{ layout: "tabs" }} onReady={() => setReady(true)} />
 
       <label className="mt-3 flex items-start gap-2 rounded-lg bg-white/5 p-2.5">
         <input
