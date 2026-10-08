@@ -5,7 +5,9 @@ import { useParams } from "next/navigation";
 import { useJob } from "@/lib/useJob";
 import {
   TECH_NAMES,
+  bodyBlocks,
   contractDefaults,
+  contractSections,
   fmtMoney,
   jobTotal,
   quoteItems,
@@ -21,6 +23,24 @@ function Section({ n, title, children }) {
       </p>
       <div className="mt-1 text-[13px] leading-relaxed text-slate-800">{children}</div>
     </div>
+  );
+}
+
+// A crew-written section body: "* lines" become a real list, other lines are
+// paragraphs, blank lines keep paragraphs apart. Nothing is reworded.
+function Body({ text }) {
+  return bodyBlocks(text).map((block, i) =>
+    block.type === "list" ? (
+      <ul key={i} className="my-1 list-disc pl-5">
+        {block.items.map((item, j) => (
+          <li key={j}>{item}</li>
+        ))}
+      </ul>
+    ) : block.type === "text" ? (
+      <p key={i}>{block.text}</p>
+    ) : (
+      <div key={i} className="h-2" />
+    ),
   );
 }
 
@@ -41,7 +61,13 @@ export default function ContractPage() {
   }
 
   const c = { ...contractDefaults(job), ...(job.contract || {}) };
+  const sections = contractSections(c);
   const warranty = warrantyPhrase(job);
+  const startWindow = (c.startWindow || "").trim();
+  const duration = (c.duration || "").trim();
+  // Fixed sections are numbered after however many the crew wrote.
+  let n = 1 + sections.length;
+  const next = () => ++n;
   const status = job.contract?.status;
   const signed = status === "signed";
   const total = jobTotal(job);
@@ -91,33 +117,27 @@ export default function ContractPage() {
           the Contractor.
         </Section>
 
-        <Section n={2} title="Scope of work">
-          {/* whitespace-pre-line so a scope written as several paragraphs
-              arrives as several paragraphs instead of one run-on block. */}
-          <span className="whitespace-pre-line">{c.scope}</span>
-          {quoteItems(job.quote).length > 0 && (
-            <ul className="mt-1.5 list-disc pl-5">
-              {quoteItems(job.quote).map((li, i) => (
-                <li key={i}>
-                  {li.desc} ({fmtMoney(li.amount)})
-                </li>
-              ))}
-              {job.quote.addOn?.enabled && (
-                <li>
-                  {job.quote.addOn.desc} ({fmtMoney(job.quote.addOn.amount)})
-                </li>
-              )}
-            </ul>
-          )}
-        </Section>
+        {sections.map((s, i) => (
+          <Section key={i} n={2 + i} title={s.title || "Scope of work"}>
+            <Body text={s.body} />
+          </Section>
+        ))}
 
-        <Section n={3} title="Schedule">
-          Work is set to begin <b>{c.startWindow}</b> and is estimated to take{" "}
-          {c.duration.toLowerCase()}. The Contractor will notify the Customer of any delay as soon
-          as practical.
-        </Section>
+        {(startWindow || duration) && (
+          <Section n={next()} title="Schedule">
+            {startWindow && (
+              <>
+                Work is set to begin <b>{startWindow}</b>
+              </>
+            )}
+            {startWindow && duration && " and is "}
+            {!startWindow && duration && "Work is "}
+            {duration && <>estimated to take {duration}</>}. The Contractor will notify the
+            Customer of any delay as soon as practical.
+          </Section>
+        )}
 
-        <Section n={4} title="Price and payment">
+        <Section n={next()} title="Price and payment">
           {total > 0 ? (
             <>
               The total contract price is <b>{fmtMoney(total)}</b>.{" "}
@@ -131,42 +151,41 @@ export default function ContractPage() {
           Payment is accepted by card, ACH or check.
         </Section>
 
-        <Section n={5} title="Change orders">
+        <Section n={next()} title="Change orders">
           Any work outside the scope above requires the Customer&rsquo;s approval (written or by
           text) with a price before that work proceeds. Approved changes become part of this
           agreement.
         </Section>
 
-        <Section n={6} title="Materials and permits">
+        <Section n={next()} title="Materials and permits">
           {c.materials === "customer"
             ? "The Customer supplies the fixtures. The Contractor supplies all other materials"
             : "The Contractor supplies all materials"}
           , and obtains any permits required by the local authority.
         </Section>
 
-        <Section n={7} title="Warranty">
-          The Contractor warrants its workmanship <b>{warranty}</b>. Parts and fixtures carry the
-          manufacturer&rsquo;s warranty. The warranty does not cover damage from misuse, freezing
-          or work performed by others.
+        <Section n={next()} title="Warranty">
+          {warranty ? (
+            <>
+              The Contractor warrants its workmanship <b>{warranty}</b>. Parts and fixtures carry
+              the manufacturer&rsquo;s warranty.{" "}
+            </>
+          ) : (
+            <>
+              Workmanship is warranted as described in the sections above. Parts and fixtures
+              carry the manufacturer&rsquo;s warranty.{" "}
+            </>
+          )}
+          The warranty does not cover damage from misuse, freezing or work performed by others.
         </Section>
 
-        <Section n={8} title="Exclusions">
-          <span className="whitespace-pre-line">{c.exclusions}</span>
-        </Section>
-
-        {c.notes && (
-          <Section n={9} title="Job notes">
-            <span className="whitespace-pre-line">{c.notes}</span>
-          </Section>
-        )}
-
-        <Section n={c.notes ? 10 : 9} title="Cancellation">
+        <Section n={next()} title="Cancellation">
           The Customer may cancel without penalty within 3 business days of signing, as provided by
           Texas law. If work has already begun, the Customer owes for the portion completed and
           materials purchased.
         </Section>
 
-        <Section n={c.notes ? 11 : 10} title="Liability and disputes">
+        <Section n={next()} title="Liability and disputes">
           The Contractor carries liability insurance and is responsible for damage caused by its
           own work. The Contractor is not responsible for pre-existing conditions or defects hidden
           inside walls, slabs or lines. Both parties agree to resolve disputes in good faith first;

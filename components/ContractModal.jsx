@@ -1,50 +1,72 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   TECH_NAMES,
   WARRANTY_TERMS,
   contractDefaults,
+  contractSections,
   fmtMoney,
+  hasSectionText,
   jobTotal,
   saveContract,
   sendContract,
 } from "@/lib/actions";
 
-const GEN_STEPS = [
-  "Reading the job details",
-  "Filling in the legal structure",
-  "Writing the scope of work",
-  "Setting payment and warranty terms",
-];
+const EMPTY_SECTION = { title: "", body: "" };
 
+// Nothing in here is generated. Colton writes or pastes every section himself
+// (2026-10-07 call); the page fills in parties, price, payment and signatures
+// from the job.
 export default function ContractModal({ job, onClose }) {
-  const hasContract = Boolean(job.contract);
   const signed = job.contract?.status === "signed";
-  const [phase, setPhase] = useState(hasContract ? "form" : "generating");
-  const [genStep, setGenStep] = useState(0);
-  const [form, setForm] = useState({ ...contractDefaults(job), ...(job.contract || {}) });
-  const timers = useRef([]);
-  const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-
-  useEffect(() => {
-    if (phase !== "generating") return;
-    if (genStep < GEN_STEPS.length) {
-      later(() => setGenStep((n) => n + 1), 650);
-    } else {
-      later(() => setPhase("form"), 400);
-    }
-  }, [phase, genStep]);
-
-  const regenerate = () => {
-    setForm({ ...contractDefaults(job) });
-    setGenStep(0);
-    setPhase("generating");
-  };
+  const saved = job.contract || {};
+  const [form, setForm] = useState(() => {
+    // Old contracts stored scope / exclusions / notes as separate strings;
+    // contractSections reads those as sections so they edit the same way.
+    const rest = Object.fromEntries(
+      Object.entries(saved).filter(([k]) => !["scope", "exclusions", "notes"].includes(k)),
+    );
+    const sections = contractSections(saved);
+    return {
+      ...contractDefaults(job),
+      ...rest,
+      sections: sections.length ? sections : [{ ...EMPTY_SECTION }],
+    };
+  });
+  const [tried, setTried] = useState(false);
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const setSection = (i, patch) =>
+    setForm({
+      ...form,
+      sections: form.sections.map((s, idx) => (idx === i ? { ...s, ...patch } : s)),
+    });
+  const addSection = () => setForm({ ...form, sections: [...form.sections, { ...EMPTY_SECTION }] });
+  const removeSection = (i) =>
+    setForm({
+      ...form,
+      sections: form.sections.length > 1 ? form.sections.filter((_, idx) => idx !== i) : [{ ...EMPTY_SECTION }],
+    });
+
   const total = jobTotal(job);
+  const hasText = hasSectionText(form.sections);
+  const field =
+    "w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-brand/60";
+  const label = "mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500";
+
+  // Old contracts keep scope / exclusions / notes in the DB; clearing them on
+  // save stops the page falling back to that text once sections exist.
+  const payload = () => ({ ...form, scope: "", exclusions: "", notes: "" });
+
+  const send = () => {
+    if (!hasText) {
+      setTried(true);
+      return;
+    }
+    sendContract(job.id, payload());
+    onClose();
+  };
 
   return (
     <div
@@ -74,31 +96,7 @@ export default function ContractModal({ job, onClose }) {
           </button>
         </div>
 
-        {phase === "generating" ? (
-          <div className="rounded-xl border border-brand/30 bg-graphite p-5">
-            <p className="mb-3 text-sm font-semibold text-brand-bright">
-              ✦ Drafting your agreement with AI
-            </p>
-            <ul className="space-y-2">
-              {GEN_STEPS.map((s, i) => (
-                <li key={s} className="flex items-center gap-2 text-sm">
-                  {i < genStep ? (
-                    <span className="text-brand-bright">✓</span>
-                  ) : i === genStep ? (
-                    <span className="flex gap-0.5">
-                      <span className="typing-dot h-1 w-1 rounded-full bg-brand-bright" />
-                      <span className="typing-dot h-1 w-1 rounded-full bg-brand-bright" />
-                      <span className="typing-dot h-1 w-1 rounded-full bg-brand-bright" />
-                    </span>
-                  ) : (
-                    <span className="text-slate-700">·</span>
-                  )}
-                  <span className={i <= genStep ? "text-chrome" : "text-slate-600"}>{s}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : signed ? (
+        {signed ? (
           <div className="rounded-xl border border-brand/30 bg-brand/10 p-4">
             <p className="text-sm font-semibold text-brand-bright">Contract signed ✓</p>
             <p className="mt-1 text-xs text-silver">
@@ -116,22 +114,16 @@ export default function ContractModal({ job, onClose }) {
         ) : (
           <>
             <p className="mb-3 rounded-lg bg-white/5 p-2.5 text-xs leading-snug text-slate-400">
-              The legal structure is already filled out: parties, license, payment
+              Parties, price
               {total > 0 ? ` (${fmtMoney(total)}${job.quote?.depositPct ? `, ${job.quote.depositPct}% deposit` : ""})` : ""}
-              , change orders, warranty, cancellation rights and signatures. Just check the small
-              details below.
+              , payment terms and signatures come from the job. The sections below are yours:
+              write them or paste them in.
             </p>
 
             <div className="space-y-2.5">
               <label className="block">
-                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  Prepared by
-                </span>
-                <select
-                  value={form.preparedBy}
-                  onChange={set("preparedBy")}
-                  className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none focus:border-brand/60"
-                >
+                <span className={label}>Prepared by</span>
+                <select value={form.preparedBy} onChange={set("preparedBy")} className={field}>
                   {Object.entries(TECH_NAMES).map(([k, v]) => (
                     <option key={k} value={k}>
                       {v}
@@ -139,63 +131,85 @@ export default function ContractModal({ job, onClose }) {
                   ))}
                 </select>
               </label>
-              <label className="block">
-                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  Scope of work
-                </span>
-                <textarea
-                  value={form.scope}
-                  onChange={set("scope")}
-                  rows={10}
-                  placeholder={"As long as the job needs. Blank lines become paragraphs on the contract."}
-                  className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm leading-snug outline-none placeholder:text-slate-600 focus:border-brand/60"
-                />
-              </label>
+
+              <div className="space-y-3">
+                {form.sections.map((s, i) => (
+                  <div key={i} className="rounded-xl border border-white/10 bg-graphite p-2.5">
+                    <div className="mb-1 flex items-center justify-between">
+                      <span className={label + " mb-0"}>Section {i + 1}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeSection(i)}
+                        className="text-[11px] font-semibold text-slate-500 hover:text-white"
+                        aria-label={`Remove section ${i + 1}`}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                    <input
+                      value={s.title}
+                      onChange={(e) => setSection(i, { title: e.target.value })}
+                      placeholder="Title, e.g. Full 10-year warranty on all labor and materials"
+                      className={field + " font-semibold"}
+                    />
+                    <textarea
+                      value={s.body}
+                      onChange={(e) => setSection(i, { body: e.target.value })}
+                      rows={6}
+                      placeholder={"Paste or type. Lines starting with * become bullets."}
+                      className={field + " mt-1.5 leading-snug"}
+                    />
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={addSection}
+                  className="w-full rounded-lg border border-dashed border-white/15 py-2 text-xs font-bold text-slate-400 hover:border-white/30 hover:text-white"
+                >
+                  + Add section
+                </button>
+                {tried && !hasText && (
+                  <p className="text-xs font-semibold text-red-400">
+                    Write at least one section before texting the contract.
+                  </p>
+                )}
+              </div>
+
               <div className="flex gap-2.5">
                 <label className="block flex-1">
-                  <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    Start
-                  </span>
+                  <span className={label}>Start</span>
                   <input
                     value={form.startWindow}
                     onChange={set("startWindow")}
-                    className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none focus:border-brand/60"
+                    placeholder="Optional"
+                    className={field}
                   />
                 </label>
                 <label className="block flex-1">
-                  <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    Est. duration
-                  </span>
+                  <span className={label}>Est. duration</span>
                   <input
                     value={form.duration}
                     onChange={set("duration")}
-                    className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none focus:border-brand/60"
+                    placeholder="Optional"
+                    className={field}
                   />
                 </label>
               </div>
               <label className="block">
-                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  Materials
-                </span>
-                <select
-                  value={form.materials}
-                  onChange={set("materials")}
-                  className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none focus:border-brand/60"
-                >
+                <span className={label}>Materials</span>
+                <select value={form.materials} onChange={set("materials")} className={field}>
                   <option value="bronco">Bronco Plumbing supplies all materials</option>
                   <option value="customer">Customer supplies fixtures, Bronco supplies the rest</option>
                 </select>
               </label>
               <label className="block">
-                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  Workmanship warranty
-                </span>
+                <span className={label}>Workmanship warranty</span>
                 <input
                   list="warranty-terms"
                   value={form.warrantyTerm}
                   onChange={set("warrantyTerm")}
-                  placeholder="1 year"
-                  className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-brand/60"
+                  placeholder="Optional, e.g. 10 years"
+                  className={field}
                 />
                 <datalist id="warranty-terms">
                   {WARRANTY_TERMS.map((t) => (
@@ -203,44 +217,16 @@ export default function ContractModal({ job, onClose }) {
                   ))}
                 </datalist>
                 <span className="mt-1 block text-[10px] text-slate-600">
-                  Prints on the contract and the quote. Pick one or type your own.
+                  Prints on the contract and the quote only when set. Leave blank if your sections
+                  already spell out the warranty.
                 </span>
-              </label>
-              <label className="block">
-                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  Exclusions
-                </span>
-                <textarea
-                  value={form.exclusions}
-                  onChange={set("exclusions")}
-                  rows={4}
-                  className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm leading-snug outline-none focus:border-brand/60"
-                />
-              </label>
-              <label className="block">
-                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  Extra notes (optional)
-                </span>
-                <textarea
-                  value={form.notes}
-                  onChange={set("notes")}
-                  rows={4}
-                  placeholder="Gate code, dog in the yard, anything job-specific"
-                  className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm leading-snug outline-none placeholder:text-slate-600 focus:border-brand/60"
-                />
               </label>
             </div>
 
             <div className="mt-4 flex items-center gap-2">
               <button
-                onClick={regenerate}
-                className="rounded-lg bg-white/5 px-3 py-2 text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white"
-              >
-                ✦ Redraft
-              </button>
-              <button
                 onClick={() => {
-                  saveContract(job.id, form);
+                  saveContract(job.id, payload());
                   onClose();
                 }}
                 className="flex-1 rounded-lg bg-white/10 py-2 text-sm font-bold hover:bg-white/20"
@@ -248,10 +234,7 @@ export default function ContractModal({ job, onClose }) {
                 Save draft
               </button>
               <button
-                onClick={() => {
-                  sendContract(job.id, form);
-                  onClose();
-                }}
+                onClick={send}
                 className="flex-1 rounded-lg bg-brand py-2 text-sm font-bold transition hover:bg-brand-bright"
               >
                 Text to customer
@@ -265,9 +248,7 @@ export default function ContractModal({ job, onClose }) {
               >
                 Preview contract ↗
               </a>
-              <p className="text-[10px] text-slate-600">
-                Template agreement, not legal advice.
-              </p>
+              <p className="text-[10px] text-slate-600">Template agreement, not legal advice.</p>
             </div>
           </>
         )}

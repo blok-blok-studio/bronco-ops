@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { useJob } from "@/lib/useJob";
-import { approveQuote, fmtMoney, setCustomerAddOn, warrantyTermOf } from "@/lib/actions";
+import { approveQuote, bodyBlocks, fmtMoney, setCustomerAddOn, warrantyTermOf } from "@/lib/actions";
 
 const itemsTotal = (list) => (list || []).reduce((s, li) => s + Number(li.amount || 0), 0);
 
@@ -34,7 +34,23 @@ function OptionCard({ option, active, recommended, single, onPick, disabled }) {
       </p>
       {open ? (
         <div className="mt-3 text-left">
-          {option.note && <p className="mb-2 text-xs text-silver">{option.note}</p>}
+          {option.note && (
+            <div className="mb-2 text-xs text-silver">
+              {bodyBlocks(option.note).map((block, i) =>
+                block.type === "list" ? (
+                  <ul key={i} className="my-1 list-disc pl-4">
+                    {block.items.map((item, j) => (
+                      <li key={j}>{item}</li>
+                    ))}
+                  </ul>
+                ) : block.type === "text" ? (
+                  <p key={i}>{block.text}</p>
+                ) : (
+                  <div key={i} className="h-1.5" />
+                ),
+              )}
+            </div>
+          )}
           <ul className="space-y-1">
             {(option.lineItems || []).map((li, i) => (
               <li key={i} className="flex gap-1.5 text-xs text-chrome">
@@ -201,8 +217,8 @@ export default function QuotePage() {
         <p className="mb-1 font-semibold uppercase tracking-wider text-slate-400">Terms</p>
         Work performed by Bronco Plumbing, licensed & insured (TX Lic. M-40213). Quoted price covers
         the scope above; anything discovered outside that scope is approved by you before work
-        continues. Workmanship warranty on all labor: {warrantyTermOf(job)}. Manufacturer warranty
-        applies to parts and fixtures. Payment by card, ACH, or check on completion. This quote is
+        continues.{warrantyTermOf(job) ? ` Workmanship warranty on all labor: ${warrantyTermOf(job)}.` : ""}{" "}
+        Manufacturer warranty applies to parts and fixtures. Payment by card, ACH, or check on completion. This quote is
         valid for 30
         days{q.sentAtTs ? ` from ${new Date(q.sentAtTs).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}` : ""}.
       </div>

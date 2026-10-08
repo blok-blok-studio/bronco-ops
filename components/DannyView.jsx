@@ -774,7 +774,7 @@ export default function DannyView({ state, tech = "luke" }) {
                     ? "📄 Contract signed ✓"
                     : j.contract
                       ? "📄 Contract (edit or send)"
-                      : "✦ Generate contract on site"}
+                      : "📄 Write contract on site"}
                 </button>
               )}
             </div>

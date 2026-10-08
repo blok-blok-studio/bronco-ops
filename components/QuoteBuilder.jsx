@@ -323,11 +323,12 @@ export default function QuoteBuilder({ job, priceBook = [] }) {
           </button>
         )}
       </div>
-      <input
+      <textarea
         value={options[safeTab].note}
         onChange={(e) => setOpt(safeTab, { note: e.target.value })}
-        placeholder="One-liner under the price, optional (e.g. includes haul-away)"
-        className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-brand/60"
+        rows={4}
+        placeholder="Describe this option, optional. Lines starting with * become bullets."
+        className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm leading-snug outline-none placeholder:text-slate-600 focus:border-brand/60"
       />
       <LineItemsEditor
         items={options[safeTab].lineItems}
