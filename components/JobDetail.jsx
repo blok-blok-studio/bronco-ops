@@ -460,13 +460,13 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
                   ? "Sent, waiting on the customer's signature."
                   : job.contract
                     ? "Draft saved, not sent yet."
-                    : "The legal structure is pre-built. AI drafts it, you tweak the small details."}
+                    : "Write the contract, text it, the customer signs online."}
               </p>
               <button
                 onClick={() => setShowContract(true)}
                 className="shrink-0 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold hover:bg-white/20"
               >
-                {job.contract ? "Edit contract" : "✦ Generate contract"}
+                {job.contract ? "Edit contract" : "Write contract"}
               </button>
             </div>
           )}

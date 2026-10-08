@@ -46,7 +46,7 @@ Status legend: [ ] not started · [~] partial/needs fix · [x] done · [?] open 
 
 ## 4. Contracts
 
-- [x] **Keep: AI-generated contract from job scope** — Colton has no existing system, wants it (9:42–10:46)
+- [x] **Removed 2026-10-08: generated contract wording** — Colton asked for it gone on the 2026-10-07 call (9:24–19:24). The contract is fully manual: headed sections he writes or pastes, `*` lines render as bullets, no generated prose, no default warranty. (Originally kept at 9:42–10:46 of the July call.)
 - [x] Flow confirmed: tech/company signs first → send → customer signs
 
 ## 5. Memberships / seasonal visits

@@ -10,8 +10,9 @@ is Colton's daily command center, not a demo.
   (revenue, margin, conversion by lead source)
 - **Call-in intake** and a public **/book** page (Google Business Profile
   appointment link) with real address geocoding
-- **Quotes** with e-signature, renegotiation, deposits; **AI-drafted service
-  agreements** the customer signs at /contract/[id] (one signature covers both)
+- **Quotes** with e-signature, renegotiation, deposits; **service agreements the
+  crew writes** (headed sections, pasted from their own template) and the
+  customer signs at /contract/[id] (one signature covers both)
 - **Dynamic invoicing** from each job: Bronco Ops creates a Stripe customer and
   one-off invoice, then sends Stripe's hosted payment link; signed webhooks
   reconcile deposits/final payments back into the job board and Money ledger
