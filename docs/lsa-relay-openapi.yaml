@@ -1,0 +1,86 @@
+# OpenAPI schema for a ChatGPT custom GPT Action (or any OpenAPI-driven
+# relay) that files Google Local Services Ads leads into Bronco Ops.
+# Paste into the GPT's Actions editor. No authentication: createBookingJob
+# is a public op, the same one the /book page uses.
+openapi: 3.1.0
+info:
+  title: Bronco Ops lead intake
+  version: "1.0"
+  description: Files a Google LSA lead as a new job on the Bronco Ops board.
+servers:
+  - url: https://ops.broncoplumbingdfw.com
+paths:
+  /api/actions:
+    post:
+      operationId: createLsaLead
+      summary: File a Google LSA lead as a new job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action, args]
+              properties:
+                action:
+                  type: string
+                  enum: [createBookingJob]
+                args:
+                  type: object
+                  required: [form]
+                  properties:
+                    form:
+                      type: object
+                      required: [name, phone, source, smsConsent]
+                      properties:
+                        name:
+                          type: string
+                          description: Customer name, at least 2 characters.
+                        phone:
+                          type: string
+                          description: Customer phone, digits, at least 7. US numbers as 10 digits.
+                        email:
+                          type: string
+                        address:
+                          type: string
+                          description: Street address if the lead gave one.
+                        city:
+                          type: string
+                        service:
+                          type: string
+                          description: Short job type, e.g. "Water heater", "Drain cleaning".
+                        desc:
+                          type: string
+                          description: What the customer said is wrong, in their words.
+                        window:
+                          type: string
+                          description: When they want someone, e.g. "Today", "Tomorrow morning".
+                        urgent:
+                          type: boolean
+                          default: false
+                        source:
+                          type: string
+                          enum: [Google LSA]
+                          description: Always "Google LSA" for this action.
+                        lsaLeadId:
+                          type: string
+                          description: The lead ID shown in the Google LSA dashboard.
+                        smsConsent:
+                          type: boolean
+                          enum: [false]
+                          description: Always false. LSA leads have not opted in to texts.
+      responses:
+        "200":
+          description: Job created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  result:
+                    type: string
+                    description: Public job token.
+        "400":
+          description: Malformed request
