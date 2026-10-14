@@ -114,6 +114,7 @@ Each failed outbound text now records why. The thread shows it next to
 | Filtered as spam by the carrier | Carrier receipt 30007. Usually a link or wording the carrier dislikes. | Resend with plainer wording; if it persists, check the A2P campaign. |
 | They blocked texts from us (STOP) | Twilio-side opt-out we did not know about. | Call them. |
 | Our number isn't A2P registered | 30034. Registration lapsed. | Twilio console, Trust Hub. |
+| Our texting number doesn't match the Twilio account | 21660. `TWILIO_NUMBER` is not owned by the account `TWILIO_ACCOUNT_SID` names (number released, moved to a subaccount, or the env var changed). Every text fails, including crew pings. | Twilio console, Phone Numbers: confirm which number the account owns, then set `TWILIO_NUMBER` (and the SID/API key) in Vercel to match. This was the cause of every "Not delivered" booking confirmation in October 2026. |
 | Twilio error NNNNN | Anything else. | Look the code up on twilio.com. |
 
 Texts that failed before this shipped show "Not delivered" with no reason;

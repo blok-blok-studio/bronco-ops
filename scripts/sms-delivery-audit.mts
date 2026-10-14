@@ -21,7 +21,12 @@ const shape = (p: string) => {
   return `raw, ${digits.length} digits${/[a-z]/i.test(v) ? ", has letters" : ""}`;
 };
 
-const jobs = await prisma.job.findMany({ include: { customer: true }, orderBy: { createdAt: "asc" } });
+// Explicit select, so the script also runs against a database that has not
+// had the lead-tracking migration applied yet.
+const jobs = await prisma.job.findMany({
+  select: { id: true, messages: true, customer: { select: { name: true, phone: true } } },
+  orderBy: { createdAt: "asc" },
+});
 let outbound = 0;
 let delivered = 0;
 let failed = 0;
@@ -48,4 +53,27 @@ for (const j of jobs) {
 }
 console.log({ jobs: jobs.length, outbound, delivered, failed });
 console.table(rows);
+
+// Timeline of every outbound text in the last three weeks, so a failure can
+// be read against what did go through around the same time (a config
+// problem fails everything; a bad number fails one customer).
+const since = Date.now() - 21 * 86400000;
+const recent: Record<string, string>[] = [];
+for (const j of jobs) {
+  for (const m of (j.messages as any[]) || []) {
+    if (m.from !== "bronco" || !m.at || Date.parse(m.at) < since) continue;
+    recent.push({
+      when: String(m.at).slice(0, 16),
+      customer: j.customer.name.slice(0, 22),
+      phone: mask(j.customer.phone),
+      sid: m.sid ? "yes" : "no",
+      outcome: m.failed ? "FAILED" : m.optedOut ? "opted out" : m.delivered ? "delivered" : "sent, no receipt",
+      auto: m.auto === false ? "manual" : "auto",
+      text: String(m.body || "").slice(0, 32),
+    });
+  }
+}
+recent.sort((a, b) => a.when.localeCompare(b.when));
+console.log("Outbound texts, last 21 days:");
+console.table(recent);
 await prisma.$disconnect();
