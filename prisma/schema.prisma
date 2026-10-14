@@ -50,6 +50,20 @@ model Job {
   // customer history, and nothing else filters on them.
   archivedAt      DateTime?
   requestedWindow String?
+  // Lead attribution. The Google Local Services Ads lead id, when the lead
+  // came through LSA, so a booked job can be matched back to the LSA
+  // dispute/billing screen. Optional on every path.
+  lsaLeadId       String?
+  // Test records (Chase poking the integrations) stay on the board but are
+  // kept out of Reports, the tech scoreboards and the money export.
+  isTest          Boolean   @default(false)
+  // An inquiry that never became work. Set instead of deleting the job, so
+  // every lead is still counted, with why it went nowhere. Deliberately not
+  // a status value: the board derives its back/forward buttons from the
+  // position of a job's status in its column list.
+  lostAt          DateTime?
+  lostReason      String?
+  lostNote        String?
   coords          Json?
   quote           Json?
   contract        Json?

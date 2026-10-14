@@ -307,8 +307,11 @@ function AddPayment({ jobs }) {
 }
 
 export default function MoneyView({ state }) {
-  const payments = state.payments || [];
-  const expenses = state.expenses || [];
+  // Money on a test job (a relay check, a Stripe dry run) is not money.
+  const testIds = new Set((state.jobs || []).filter((j) => j.isTest).map((j) => j.id));
+  const notTest = (r) => !r.jobId || !testIds.has(r.jobId);
+  const payments = (state.payments || []).filter(notTest);
+  const expenses = (state.expenses || []).filter(notTest);
   const [nowKey] = useState(() => monthKey(Date.now()));
   const inMonth = (rows) => rows.filter((r) => monthKey(r.at) === nowKey);
   // refunds subtract from money-in

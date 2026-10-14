@@ -596,7 +596,10 @@ export default function DannyView({ state, tech = "luke" }) {
   const [quoteJobId, setQuoteJobId] = useState(null);
   const [updated, setUpdated] = useState(false);
   const seenTs = useRef(null);
-  const mine = state.jobs.filter((j) => j.assignedTo === tech);
+  // Test records never reach a tech's numbers; lost leads are not jobs.
+  const mine = state.jobs.filter((j) => j.assignedTo === tech && !j.isTest && !j.lostAt);
+  const testIds = new Set(state.jobs.filter((j) => j.isTest).map((j) => j.id));
+  const realPayments = (state.payments || []).filter((p) => !p.jobId || !testIds.has(p.jobId));
 
   useEffect(() => {
     if (seenTs.current === null) {
@@ -612,7 +615,7 @@ export default function DannyView({ state, tech = "luke" }) {
   }, [state.runOrderTs]);
 
   const jobs = state.jobs
-    .filter((j) => j.assignedTo === tech && ["scheduled", "in_progress", "done"].includes(j.status))
+    .filter((j) => j.assignedTo === tech && !j.lostAt && ["scheduled", "in_progress", "done"].includes(j.status))
     .sort((a, b) => {
       const rank = { in_progress: 0, scheduled: 1, done: 2 };
       return rank[a.status] - rank[b.status] || (a.order || 99) - (b.order || 99);
@@ -636,7 +639,7 @@ export default function DannyView({ state, tech = "luke" }) {
         </span>
       </div>
 
-      <TechStats jobs={mine} payments={state.payments || []} tech={tech} />
+      <TechStats jobs={mine} payments={realPayments} tech={tech} />
 
       {updated && (
         <div className="animate-slide-up mb-3 rounded-xl border border-silver/40 bg-silver/10 px-3 py-2 text-sm font-semibold text-silver">

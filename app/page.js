@@ -94,13 +94,15 @@ export default function Home() {
   const isDispatch = activeRole === dispatchKey;
 
   const openJob = state.jobs.find((j) => j.id === openJobId);
-  const collected = state.jobs
+  // Header totals skip test records and lost leads: neither is money.
+  const counted = state.jobs.filter((j) => !j.isTest && !j.lostAt);
+  const collected = counted
     .filter((j) => j.status === "paid")
     .reduce((s, j) => s + jobTotal(j), 0);
-  const booked = state.jobs
+  const booked = counted
     .filter((j) => ["scheduled", "in_progress", "done"].includes(j.status))
     .reduce((s, j) => s + jobTotal(j), 0);
-  const pipeline = state.jobs
+  const pipeline = counted
     .filter((j) => j.status === "new")
     .reduce((s, j) => s + jobTotal(j), 0);
 

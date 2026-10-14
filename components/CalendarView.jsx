@@ -54,7 +54,7 @@ export default function CalendarView({ state, onOpen }) {
     }),
   }));
 
-  const active = state.jobs.filter((j) => j.status !== "paid" && !j.archivedAt);
+  const active = state.jobs.filter((j) => j.status !== "paid" && !j.archivedAt && !j.lostAt);
   const unscheduled = active.filter((j) => !j.scheduledDate && !j.scheduledFor);
   const inWindow = (j, iso, win) => j.scheduledDate === iso && j.scheduledWindow === win;
   const offGrid = (j, iso) =>

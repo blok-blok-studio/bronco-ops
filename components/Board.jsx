@@ -12,11 +12,17 @@ const COLS = [
   ["paid", "Paid"],
 ];
 
+// "Google" (no suffix) is the label jobs carried before LSA, Search and
+// Organic were told apart; it stays styled so history reads the same.
 const SOURCE_STYLE = {
   Call: "bg-slate-500/20 text-silver",
   "Missed Call": "bg-brand/20 text-brand-bright",
   "Web Form": "bg-silver/15 text-silver",
+  Website: "bg-silver/15 text-silver",
   Google: "bg-brand-deep/40 text-brand-bright",
+  "Google LSA": "bg-emerald-500/20 text-emerald-300",
+  "Google Search": "bg-brand-deep/40 text-brand-bright",
+  "Google Organic": "bg-sky-500/15 text-sky-300",
   "Instagram DM": "bg-chrome/15 text-chrome",
   Referral: "bg-white/10 text-white",
   Membership: "bg-brand/25 text-brand-bright",
@@ -33,6 +39,16 @@ export function SourceBadge({ job }) {
       {job.aiAnswered && (
         <span className="rounded-md bg-brand/10 px-1.5 py-0.5 text-[10px] font-semibold text-brand-bright ring-1 ring-brand/30">
           AI answered
+        </span>
+      )}
+      {job.isTest && (
+        <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-300 ring-1 ring-amber-400/30">
+          TEST
+        </span>
+      )}
+      {job.lostAt && (
+        <span className="rounded-md bg-red-500/15 px-1.5 py-0.5 text-[10px] font-bold text-red-300 ring-1 ring-red-400/30">
+          LOST
         </span>
       )}
     </span>
@@ -233,9 +249,10 @@ export default function Board({ state, onOpen }) {
       {COLS.map(([key, label]) => {
         // Archived jobs are filed in the customer history, not gone. The
         // nightly sweep files a job a full day after it was paid, which is
-        // the only reason the Paid column stays a readable length.
+        // the only reason the Paid column stays a readable length. Lost leads
+        // leave the same way: counted in Reports, off the board.
         const jobs = state.jobs
-          .filter((j) => j.status === key && !j.archivedAt)
+          .filter((j) => j.status === key && !j.archivedAt && !j.lostAt)
           .sort((a, b) => (a.order || 99) - (b.order || 99));
         const colTotal = jobs.reduce((s, j) => s + jobTotal(j), 0);
         return (
