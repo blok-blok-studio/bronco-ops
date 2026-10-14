@@ -10,7 +10,8 @@ const esc = (v) => {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-// Money ledger CSV for taxes/bookkeeping. Crew only.
+// Money ledger CSV for taxes/bookkeeping. Crew only. Rows that belong to a
+// test job (Job.isTest) are left out: a relay check is not revenue.
 export async function GET(req) {
   const user = await verifySessionToken(req.cookies.get(SESSION_COOKIE)?.value);
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -22,6 +23,7 @@ export async function GET(req) {
 
   const rows = [["date", "direction", "type", "method", "amount_usd", "customer", "job_id", "note", "recorded_by"]];
   for (const p of payments) {
+    if (p.job?.isTest) continue;
     rows.push([
       p.createdAt.toISOString().slice(0, 10),
       "in",
@@ -36,6 +38,7 @@ export async function GET(req) {
     ]);
   }
   for (const e of expenses) {
+    if (e.job?.isTest) continue;
     rows.push([
       e.date.toISOString().slice(0, 10),
       "out",

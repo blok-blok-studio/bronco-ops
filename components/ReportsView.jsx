@@ -154,8 +154,16 @@ function Stat({ label, value, sub, accent }) {
   );
 }
 
+// Every number on this screen excludes test records (Job.isTest): a relay
+// check from Chase or a Stripe dry run is not a lead and not revenue. Lost
+// leads stay in: they are inquiries, and the point of tracking them is to
+// see how many there were and why.
 export default function ReportsView({ state }) {
-  const jobs = state.jobs;
+  const testJobs = state.jobs.filter((j) => j.isTest);
+  const testIds = new Set(testJobs.map((j) => j.id));
+  const jobs = state.jobs.filter((j) => !j.isTest);
+  const payments = (state.payments || []).filter((p) => !p.jobId || !testIds.has(p.jobId));
+  const lost = jobs.filter((j) => j.lostAt);
   const paid = jobs.filter((j) => j.status === "paid");
   const bookedPlus = jobs.filter((j) =>
     ["scheduled", "in_progress", "done", "paid"].includes(j.status)
@@ -170,11 +178,25 @@ export default function ReportsView({ state }) {
   const sources = {};
   jobs.forEach((j) => {
     const key = j.source || "Call";
-    sources[key] = sources[key] || { leads: 0, booked: 0, revenue: 0 };
+    sources[key] = sources[key] || { leads: 0, booked: 0, lost: 0, revenue: 0 };
     sources[key].leads += 1;
-    if (["scheduled", "in_progress", "done", "paid"].includes(j.status)) sources[key].booked += 1;
+    if (j.lostAt) sources[key].lost += 1;
+    else if (["scheduled", "in_progress", "done", "paid"].includes(j.status)) sources[key].booked += 1;
     if (j.status === "paid") sources[key].revenue += jobTotal(j);
   });
+
+  // Why leads go nowhere, most common first, with which source they came from.
+  const lossReasons = {};
+  lost.forEach((j) => {
+    const key = j.lostReason || "Other";
+    lossReasons[key] = lossReasons[key] || { count: 0, sources: {} };
+    lossReasons[key].count += 1;
+    const src = j.source || "Call";
+    lossReasons[key].sources[src] = (lossReasons[key].sources[src] || 0) + 1;
+  });
+  const recentLost = [...lost]
+    .sort((a, b) => Date.parse(b.lostAt) - Date.parse(a.lostAt))
+    .slice(0, 8);
 
   return (
     <div>
@@ -185,11 +207,15 @@ export default function ReportsView({ state }) {
           value={fmtMoney(margin)}
           sub={`${fmtMoney(materials)} materials on paid jobs`}
         />
-        <Stat label="Lead → booked" value={`${bookRate}%`} sub={`${bookedPlus.length} of ${jobs.length} leads`} />
+        <Stat
+          label="Lead → booked"
+          value={`${bookRate}%`}
+          sub={`${bookedPlus.length} of ${jobs.length} leads${lost.length ? ` · ${lost.length} lost` : ""}`}
+        />
         <Stat label="Booked → paid" value={`${closeRate}%`} sub={`${paid.length} paid`} />
       </div>
 
-      <TechPerformance jobs={jobs} payments={state.payments || []} />
+      <TechPerformance jobs={jobs} payments={payments} />
 
       <div className="scroll-thin mb-3 overflow-x-auto rounded-xl border border-white/10">
         <table className="w-full min-w-[480px] text-left text-sm">
@@ -198,6 +224,7 @@ export default function ReportsView({ state }) {
               <th className="px-3 py-2">Lead source</th>
               <th className="px-3 py-2 text-right">Leads</th>
               <th className="px-3 py-2 text-right">Booked</th>
+              <th className="px-3 py-2 text-right">Lost</th>
               <th className="px-3 py-2 text-right">Win rate</th>
               <th className="px-3 py-2 text-right">Revenue</th>
             </tr>
@@ -210,6 +237,7 @@ export default function ReportsView({ state }) {
                   <td className="px-3 py-2 font-semibold text-chrome">{src}</td>
                   <td className="px-3 py-2 text-right text-silver">{v.leads}</td>
                   <td className="px-3 py-2 text-right text-silver">{v.booked}</td>
+                  <td className={`px-3 py-2 text-right ${v.lost ? "text-red-300" : "text-slate-600"}`}>{v.lost}</td>
                   <td className="px-3 py-2 text-right text-silver">
                     {v.leads ? Math.round((v.booked / v.leads) * 100) : 0}%
                   </td>
@@ -221,6 +249,60 @@ export default function ReportsView({ state }) {
           </tbody>
         </table>
       </div>
+
+      {lost.length > 0 && (
+        <div className="mb-3 grid gap-2 sm:grid-cols-2">
+          <div className="scroll-thin overflow-x-auto rounded-xl border border-white/10">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="bg-graphite text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th className="px-3 py-2">Why leads were lost</th>
+                  <th className="px-3 py-2 text-right">Leads</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(lossReasons)
+                  .sort((a, b) => b[1].count - a[1].count)
+                  .map(([reason, v]) => (
+                    <tr key={reason} className="border-t border-white/5 bg-graphite/50">
+                      <td className="px-3 py-2">
+                        <span className="font-semibold text-chrome">{reason}</span>
+                        <span className="block text-[10px] text-slate-500">
+                          {Object.entries(v.sources)
+                            .sort((a, b) => b[1] - a[1])
+                            .map(([src, n]) => `${src} ${n}`)
+                            .join(" · ")}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 text-right font-bold text-red-300">{v.count}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-graphite/60 p-3">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              Recently lost
+            </p>
+            <ul className="space-y-1">
+              {recentLost.map((j) => (
+                <li key={j.id} className="rounded-lg bg-black/30 px-2.5 py-1.5 text-xs">
+                  <div className="flex justify-between gap-2">
+                    <span className="truncate font-semibold text-chrome">{j.customer.name}</span>
+                    <span className="shrink-0 text-slate-600">
+                      {new Date(j.lostAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-slate-500">
+                    {j.source} · {j.service} · {j.lostReason}
+                    {j.lostNote ? ` · ${j.lostNote}` : ""}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         <Stat
@@ -264,6 +346,8 @@ export default function ReportsView({ state }) {
       )}
       <p className="mt-2 text-center text-[11px] text-slate-700">
         Live from the board. Every number updates the moment a job moves.
+        {testJobs.length > 0 &&
+          ` ${testJobs.length} test record${testJobs.length === 1 ? "" : "s"} left out.`}
       </p>
     </div>
   );

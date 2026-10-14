@@ -9,6 +9,10 @@ import {
   deleteJob,
   archiveJob,
   unarchiveJob,
+  markLost,
+  reopenLead,
+  setJobTest,
+  setLsaLeadId,
   markDepositPaid,
   markPaid,
   moveJob,
@@ -18,6 +22,7 @@ import {
   setSchedule,
 } from "@/lib/actions";
 import { SourceBadge } from "./Board";
+import { LOST_REASONS } from "@/lib/leads";
 import { MEMBERSHIP_PLANS, addJobNote, sellMembership, sendCustomerText } from "@/lib/actions";
 import ContractModal from "./ContractModal";
 import CardOnFile from "./CardOnFile";
@@ -33,6 +38,143 @@ const STATUSES = [
   ["done", "Done"],
   ["paid", "Paid"],
 ];
+
+// Where the lead came from, in detail: the Google LSA lead id (editable, so
+// one copied from the LSA dashboard after the fact still lands) and the
+// test-record switch. Only renders what applies, so a plain phone call shows
+// nothing extra.
+function LeadDetails({ job }) {
+  const [lsa, setLsa] = useState(job.lsaLeadId || "");
+  const showLsa = job.source === "Google LSA" || Boolean(job.lsaLeadId);
+  const dirty = lsa.trim() !== (job.lsaLeadId || "");
+  return (
+    <div className="mb-3 space-y-2">
+      {showLsa && (
+        <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-graphite p-2.5">
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              Google LSA lead ID
+            </p>
+            <input
+              value={lsa}
+              onChange={(e) => setLsa(e.target.value)}
+              placeholder="Paste from the LSA dashboard"
+              className="mt-0.5 w-full bg-transparent text-sm font-semibold text-chrome outline-none placeholder:font-normal placeholder:text-slate-600"
+            />
+          </div>
+          {dirty && (
+            <button
+              onClick={() => setLsaLeadId(job.id, lsa.trim())}
+              className="shrink-0 rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-bold hover:bg-white/20"
+            >
+              Save
+            </button>
+          )}
+        </div>
+      )}
+      <label className="flex items-start gap-2 rounded-xl border border-white/10 bg-graphite px-2.5 py-2 text-xs text-slate-400">
+        <input
+          type="checkbox"
+          checked={Boolean(job.isTest)}
+          onChange={(e) => setJobTest(job.id, e.target.checked)}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-amber-400"
+        />
+        <span>
+          <span className="font-semibold text-silver">Test record</span>
+          <span className="block text-[10px] leading-snug text-slate-500">
+            Stays on the board and works like any job, but is left out of Reports, the tech
+            scoreboards and the money export.
+          </span>
+        </span>
+      </label>
+    </div>
+  );
+}
+
+// An inquiry that is not going to become work. Keeps the job (every lead
+// counts in Reports, with the reason) and takes it off the board, the way
+// archiving does for a paid job. Reversible.
+function LostControls({ job, onClose }) {
+  const [picking, setPicking] = useState(false);
+  const [reason, setReason] = useState(LOST_REASONS[0]);
+  const [note, setNote] = useState("");
+  if (job.lostAt) {
+    return (
+      <div className="mt-4 border-t border-white/10 pt-3">
+        <div className="rounded-xl border border-red-400/30 bg-red-500/10 p-3">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-red-300">Lost lead</p>
+          <p className="mt-0.5 text-sm font-semibold text-chrome">{job.lostReason}</p>
+          {job.lostNote && <p className="mt-0.5 text-xs text-slate-400 break-words">{job.lostNote}</p>}
+          <p className="mt-0.5 text-[10px] text-slate-500">
+            {new Date(job.lostAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+          </p>
+        </div>
+        <button
+          onClick={() => reopenLead(job.id)}
+          className="mt-2 w-full rounded-lg border border-brand/30 py-2.5 text-xs font-semibold text-brand-bright hover:bg-brand/10"
+        >
+          Reopen &middot; put it back in New
+        </button>
+      </div>
+    );
+  }
+  if (!["new", "scheduled"].includes(job.status)) return null;
+  return (
+    <div className="mt-4 border-t border-white/10 pt-3">
+      {picking ? (
+        <div className="space-y-2 rounded-xl border border-white/10 bg-graphite p-3">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Why did we lose it?
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {LOST_REASONS.map((r) => (
+              <button
+                key={r}
+                onClick={() => setReason(r)}
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                  reason === r ? "bg-red-500/80 text-white" : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+          <input
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder={reason === "Other" ? "What happened? (required)" : "Anything worth remembering? (optional)"}
+            className="w-full rounded-lg bg-black/30 px-2.5 py-2 text-xs text-chrome placeholder:text-slate-600 outline-none focus:ring-1 focus:ring-brand-bright/50"
+          />
+          <div className="flex gap-2">
+            <button
+              disabled={reason === "Other" && !note.trim()}
+              onClick={() => {
+                markLost(job.id, reason, note.trim());
+                onClose();
+              }}
+              className="flex-1 rounded-lg bg-red-600 py-2.5 text-xs font-bold text-white hover:bg-red-500 disabled:opacity-40"
+            >
+              Mark lost
+            </button>
+            <button
+              onClick={() => setPicking(false)}
+              className="flex-1 rounded-lg bg-white/10 py-2.5 text-xs font-semibold hover:bg-white/20"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          onClick={() => setPicking(true)}
+          className="w-full rounded-lg border border-white/10 py-2.5 text-xs font-semibold text-slate-500 hover:border-red-400/40 hover:text-red-300"
+        >
+          Didn&rsquo;t book &middot; mark this lead lost
+        </button>
+      )}
+    </div>
+  );
+}
 
 function PricePoint({ job }) {
   const [val, setVal] = useState(String(job.value || ""));
@@ -295,6 +437,8 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
             </span>
           )}
         </div>
+
+        <LeadDetails job={job} />
 
         <div className="mb-3 rounded-xl border border-white/10 bg-graphite p-3">
           <p className="text-sm font-semibold break-words">{job.service}</p>
@@ -658,7 +802,9 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
                     {m.auto ? "Auto · " : ""}
                     {msgTime(m)}
                     {m.failed ? (
-                      <span className="ml-1 font-bold text-red-300">· Not delivered</span>
+                      <span className="ml-1 font-bold text-red-300">
+                        · Not delivered{m.failureReason ? ` · ${m.failureReason}` : ""}
+                      </span>
                     ) : m.optedOut ? (
                       <span className="ml-1 font-bold text-amber-300">· Opted out — not sent</span>
                     ) : m.delivered ? (
@@ -671,6 +817,9 @@ export default function JobDetail({ job, priceBook = [], customers = [], jobs = 
           </div>
           {smsLive && <TextComposer job={job} />}
         </div>
+
+        {/* lost lead — reversible, keeps the inquiry counted */}
+        <LostControls job={job} onClose={onClose} />
 
         {/* archive — reversible, unlike the delete below it */}
         <div className="mt-4 border-t border-white/10 pt-3">

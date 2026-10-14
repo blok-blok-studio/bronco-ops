@@ -16,6 +16,9 @@ export async function POST(req) {
   await recordSmsStatus({
     sid: String(params.get("MessageSid") || params.get("SmsSid") || ""),
     status: String(params.get("MessageStatus") || params.get("SmsStatus") || ""),
+    // Present on failed/undelivered receipts (30003 unreachable, 30006
+    // landline, 30007 carrier filtering…). The thread shows it in words.
+    errorCode: params.get("ErrorCode") ? String(params.get("ErrorCode")) : null,
   }).catch((e) => console.error("sms status record failed:", e?.message));
   return new NextResponse(null, { status: 204 });
 }

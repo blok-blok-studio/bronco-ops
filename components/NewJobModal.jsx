@@ -8,9 +8,11 @@ import {
   setJobCoords,
 } from "@/lib/actions";
 import { geocodeAddress } from "@/lib/geo";
+import { LEAD_SOURCES } from "@/lib/leads";
+import { textablePhone } from "@/lib/validation";
 import SchedulePicker from "./SchedulePicker";
 
-const SOURCES = ["Call", "Missed Call", "Web Form", "Referral", "Instagram DM", "Google"];
+const SOURCES = LEAD_SOURCES;
 
 export default function NewJobModal({ jobs = [], onClose }) {
   const [form, setForm] = useState({
@@ -23,6 +25,8 @@ export default function NewJobModal({ jobs = [], onClose }) {
     service: SERVICE_TYPES[0],
     desc: "",
     source: "Call",
+    lsaLeadId: "",
+    test: false,
     slot: null,
     assignedTo: null,
     urgent: false,
@@ -36,6 +40,11 @@ export default function NewJobModal({ jobs = [], onClose }) {
     form.phone.replace(/[^0-9]/g, "").length >= 7 &&
     form.address.trim().length >= 4 &&
     form.city.trim().length >= 2;
+  // A number with enough digits to pass "ready" can still be one no text
+  // will ever reach (nine digits, an extension, a typo). Say so here, where
+  // it can be fixed, instead of as "Not delivered" in the thread later.
+  const phoneTyped = form.phone.replace(/[^0-9]/g, "").length >= 7;
+  const phoneTextable = Boolean(textablePhone(form.phone));
 
   const inputCls =
     "w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-brand/60";
@@ -70,6 +79,12 @@ export default function NewJobModal({ jobs = [], onClose }) {
             <input value={form.name} onChange={set("name")} placeholder="Customer name" className={inputCls} />
             <input value={form.phone} onChange={set("phone")} placeholder="Mobile number" inputMode="tel" className={inputCls} />
           </div>
+          {phoneTyped && !phoneTextable && (
+            <p className="rounded-lg border border-amber-400/30 bg-amber-500/10 px-2.5 py-2 text-xs leading-snug text-amber-200">
+              That doesn&rsquo;t look like a number we can text (US numbers need all 10 digits, no
+              extension). The job still saves, but no confirmation text will reach them.
+            </p>
+          )}
           <div className="flex gap-2.5">
             <input value={form.address} onChange={set("address")} placeholder="Street address" className={inputCls + " flex-[2]"} />
             <input value={form.city} onChange={set("city")} placeholder="City" className={inputCls + " flex-1"} />
@@ -105,6 +120,14 @@ export default function NewJobModal({ jobs = [], onClose }) {
               ))}
             </select>
           </div>
+          {form.source === "Google LSA" && (
+            <input
+              value={form.lsaLeadId}
+              onChange={set("lsaLeadId")}
+              placeholder="Google LSA lead ID (optional, from the LSA dashboard)"
+              className={inputCls}
+            />
+          )}
           <textarea
             value={form.desc}
             onChange={set("desc")}
@@ -154,8 +177,18 @@ export default function NewJobModal({ jobs = [], onClose }) {
           </div>
 
           <label className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 p-2.5 text-sm text-silver">
-            <input type="checkbox" checked={form.textConfirm} onChange={set("textConfirm")} className="h-4 w-4 accent-brand" />
+            <input
+              type="checkbox"
+              checked={form.textConfirm && (phoneTextable || !phoneTyped)}
+              disabled={phoneTyped && !phoneTextable}
+              onChange={set("textConfirm")}
+              className="h-4 w-4 accent-brand disabled:opacity-40"
+            />
             Text the customer a booking confirmation (only if scheduled)
+          </label>
+          <label className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 p-2.5 text-xs text-slate-400">
+            <input type="checkbox" checked={form.test} onChange={set("test")} className="h-4 w-4 accent-amber-400" />
+            Test record &middot; stays on the board, left out of Reports and the money numbers
           </label>
 
           <button
