@@ -54,6 +54,18 @@ model Job {
   // came through LSA, so a booked job can be matched back to the LSA
   // dispute/billing screen. Optional on every path.
   lsaLeadId       String?
+  // Google Ads click ids captured by the website form (only one is ever set).
+  // Used to report a booked job back to the Search campaign as an offline
+  // "Booked job" conversion.
+  gclid           String?
+  gbraid          String?
+  wbraid          String?
+  // When the job first reached Scheduled (or any later stage). This is the
+  // "booked" moment the ads reporting counts. Set once, never moved.
+  bookedAt        DateTime?
+  // Google Ads upload bookkeeping for the booked-job conversion.
+  adsUploadedAt   DateTime?
+  adsUploadError  String?
   // Test records (Chase poking the integrations) stay on the board but are
   // kept out of Reports, the tech scoreboards and the money export.
   isTest          Boolean   @default(false)
@@ -89,6 +101,7 @@ model Job {
 
   @@index([archivedAt])
   @@index([status, archivedAt])
+  @@index([bookedAt])
 }
 
 model Notification {

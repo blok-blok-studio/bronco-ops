@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { runDailyAutomations } from "@/lib/server/ops";
+import { runDailyAutomations, stampBookedJobs } from "@/lib/server/ops";
+import { matchLsaLeads, uploadBookedConversions } from "@/lib/server/google-ads";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -14,7 +15,21 @@ export async function GET(req) {
   const origin = process.env.PUBLIC_BASE_URL || `https://${req.headers.get("host")}`;
   try {
     const out = await runDailyAutomations(origin.replace(/\/$/, ""));
-    return NextResponse.json({ ok: true, ...out });
+    // Ads reporting for booked jobs. Each step is isolated so a Google
+    // outage or missing key never stops the customer automations above.
+    const ads = {};
+    for (const [name, fn] of [
+      ["stamped", stampBookedJobs],
+      ["lsaMatch", matchLsaLeads],
+      ["upload", uploadBookedConversions],
+    ]) {
+      try {
+        ads[name] = await fn();
+      } catch (e) {
+        ads[name] = { error: e?.message || "failed" };
+      }
+    }
+    return NextResponse.json({ ok: true, ...out, ads });
   } catch (e) {
     return NextResponse.json({ error: e?.message || "failed" }, { status: 500 });
   }
