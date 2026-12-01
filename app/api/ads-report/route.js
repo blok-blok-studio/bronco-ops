@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
 import { billingWindow, chicagoDayStart, summarizeBooked } from "@/lib/booked";
 import { jobTotal, chicagoToday } from "@/lib/server/ops";
 
@@ -12,8 +13,9 @@ export const dynamic = "force-dynamic";
 //
 //   GET /api/ads-report?from=2026-11-10&to=2026-12-09
 //   GET /api/ads-report            -> the current 10th-to-9th window
-// Auth: "Authorization: Bearer $ADS_REPORT_SECRET" or ?key=$ADS_REPORT_SECRET
-function authorized(req) {
+// Auth: a signed-in crew session (open it in a browser that is logged in to
+// Bronco Ops), "Authorization: Bearer $ADS_REPORT_SECRET", or ?key=.
+function keyAuthorized(req) {
   const secret = process.env.ADS_REPORT_SECRET || "";
   if (secret.length < 16) return false;
   const header = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -23,8 +25,13 @@ function authorized(req) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+async function authorized(req) {
+  if (keyAuthorized(req)) return true;
+  return Boolean(await verifySessionToken(req.cookies.get(SESSION_COOKIE)?.value));
+}
+
 export async function GET(req) {
-  if (!authorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await authorized(req))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const params = new URL(req.url).searchParams;
   const current = billingWindow(chicagoToday());
   const from = params.get("from") || current.from;
