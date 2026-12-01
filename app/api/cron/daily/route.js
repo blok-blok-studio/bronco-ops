@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { runDailyAutomations, stampBookedJobs } from "@/lib/server/ops";
-import { matchLsaLeads, uploadBookedConversions } from "@/lib/server/google-ads";
+import { matchLsaLeads, matchSearchCalls, uploadBookedConversions } from "@/lib/server/google-ads";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -21,6 +21,7 @@ export async function GET(req) {
     for (const [name, fn] of [
       ["stamped", stampBookedJobs],
       ["lsaMatch", matchLsaLeads],
+      ["searchCallMatch", matchSearchCalls],
       ["upload", uploadBookedConversions],
     ]) {
       try {

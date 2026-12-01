@@ -1,7 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { verifyTwilioSignature } from "@/lib/webhook-verify";
 import { twimlResponse, voicemailTwiml } from "@/lib/server/twiml";
-import { recordMissedCall } from "@/lib/server/ops";
+import { recordAnsweredCall, recordMissedCall } from "@/lib/server/ops";
 import { aiReceptionistEnabled, registerAiCall } from "@/lib/server/elevenlabs";
 
 // Dial-result leg of the voice flow (the <Dial action> URL). Twilio calls
@@ -20,6 +20,17 @@ export async function POST(req) {
   }
   const dialStatus = String(params.get("DialCallStatus") || "");
   if (dialStatus === "completed" || dialStatus === "answered") {
+    // Log the answered call as a lead so phone leads (ad calls included)
+    // reach the board and the ads reports without anyone typing them in.
+    const caller = String(params.get("From") || "");
+    const durationSec = Number(params.get("DialCallDuration") || 0);
+    if (caller) {
+      after(() =>
+        recordAnsweredCall({ from: caller, durationSec }).catch((e) =>
+          console.error("answered-call record failed:", e?.message)
+        )
+      );
+    }
     return twimlResponse("<Hangup/>");
   }
   // Notifications, crew texts and the booking-link auto-text run after the
